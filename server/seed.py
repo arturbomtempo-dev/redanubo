@@ -480,427 +480,165 @@ PROMPT_SEED_DATA = {
 }
 
 
-def seed_axis(db: Session) -> Axis:
-    existing = db.query(Axis).filter(Axis.id == AXIS_ID).first()
-    if existing:
-        return existing
-    axis = Axis(id=AXIS_ID, title='Tecnologia e Inovação')
-    db.add(axis)
+# ---------------------------------------------------------------------------
+# Seed functions — all idempotent (safe to re-run at every deploy)
+# ---------------------------------------------------------------------------
+
+
+def seed_axes(db: Session) -> None:
+    axes = [
+        (AXIS_ID, 'Tecnologia e Inovação'),
+        (AXIS_INFANCIA_ID, 'Infância e Adolescência na Era Digital'),
+    ]
+    for axis_id, title in axes:
+        if not db.query(Axis).filter(Axis.id == axis_id).first():
+            db.add(Axis(id=axis_id, title=title))
     db.commit()
-    db.refresh(axis)
-    return axis
 
 
-def seed_theme(db: Session) -> Theme:
-    existing = db.query(Theme).filter(Theme.id == THEME_ID).first()
-    if existing:
-        existing.title = 'Os avanços acerca do uso da inteligência artificial na sociedade contemporânea'
-        existing.week_number = 2
-        existing.release_date = date(2026, 1, 1)
-        existing.due_date = date(2026, 12, 31)
-        existing.is_active = True
-        db.commit()
-        db.refresh(existing)
-        return existing
-    theme = Theme(
-        id=THEME_ID,
-        title='Os avanços acerca do uso da inteligência artificial na sociedade contemporânea',
-        week_number=2,
-        release_date=date(2026, 1, 1),
-        due_date=date(2026, 12, 31),
-        is_active=True,
-    )
-    db.add(theme)
+def seed_themes(db: Session) -> None:
+    themes = [
+        {
+            'id': THEME_ID,
+            'title': 'Os avanços acerca do uso da inteligência artificial na sociedade contemporânea',
+            'week_number': 2,
+            'release_date': date(2026, 1, 1),
+            'due_date': date(2026, 12, 31),
+            'is_active': True,
+            'video_url': None,
+        },
+        {
+            'id': THEME_ADULTIZACAO_ID,
+            'title': 'Adultização de crianças e adolescentes: novos desafios da infância na era digital',
+            'week_number': 1,
+            'release_date': date(2026, 1, 1),
+            'due_date': date(2026, 12, 31),
+            'is_active': True,
+            'video_url': 'https://www.youtube.com/watch?v=DnqSdQeOrTc',
+        },
+    ]
+    for data in themes:
+        theme = db.query(Theme).filter(Theme.id == data['id']).first()
+        if theme:
+            for key, value in data.items():
+                if key != 'id':
+                    setattr(theme, key, value)
+        else:
+            db.add(Theme(**data))
     db.commit()
-    db.refresh(theme)
-    return theme
 
 
-def seed_theme_axis(db: Session) -> None:
-    existing = (
-        db.query(ThemeAxis)
-        .filter(ThemeAxis.theme_id == THEME_ID, ThemeAxis.axis_id == AXIS_ID)
-        .first()
-    )
-    if existing:
-        return
-    db.add(ThemeAxis(theme_id=THEME_ID, axis_id=AXIS_ID))
+def seed_theme_axes(db: Session) -> None:
+    pairs = [
+        (THEME_ID, AXIS_ID),
+        (THEME_ADULTIZACAO_ID, AXIS_INFANCIA_ID),
+    ]
+    for theme_id, axis_id in pairs:
+        exists = (
+            db.query(ThemeAxis)
+            .filter(ThemeAxis.theme_id == theme_id, ThemeAxis.axis_id == axis_id)
+            .first()
+        )
+        if not exists:
+            db.add(ThemeAxis(theme_id=theme_id, axis_id=axis_id))
     db.commit()
 
 
 def seed_motivational_texts(db: Session) -> None:
-    existing_count = (
-        db.query(MotivationalText).filter(MotivationalText.theme_id == THEME_ID).count()
-    )
-    if existing_count >= 3:
-        return
-
-    texts = [
-        MotivationalText(
-            theme_id=THEME_ID,
-            title=MOTIVATIONAL_TEXT_1_TITLE,
-            content=MOTIVATIONAL_TEXT_1,
-        ),
-        MotivationalText(
-            theme_id=THEME_ID,
-            title=MOTIVATIONAL_TEXT_3_TITLE,
-            content=MOTIVATIONAL_TEXT_3,
-        ),
-        MotivationalText(
-            theme_id=THEME_ID,
-            title=MOTIVATIONAL_TEXT_4_TITLE,
-            content=MOTIVATIONAL_TEXT_4,
-        ),
+    # Upsert by (theme_id, title) — safe against partial inserts and re-runs.
+    all_texts = [
+        (THEME_ID, MOTIVATIONAL_TEXT_1_TITLE, MOTIVATIONAL_TEXT_1),
+        (THEME_ID, MOTIVATIONAL_TEXT_3_TITLE, MOTIVATIONAL_TEXT_3),
+        (THEME_ID, MOTIVATIONAL_TEXT_4_TITLE, MOTIVATIONAL_TEXT_4),
+        (THEME_ADULTIZACAO_ID, ADULTIZACAO_TEXT_1_TITLE, ADULTIZACAO_TEXT_1),
+        (THEME_ADULTIZACAO_ID, ADULTIZACAO_TEXT_2_TITLE, ADULTIZACAO_TEXT_2),
     ]
-    db.add_all(texts)
-    db.commit()
-
-
-def seed_staff_user(db: Session) -> User:
-    staff = db.query(User).filter(User.id == STAFF_ID).first()
-    if not staff:
-        staff = User(
-            id=STAFF_ID,
-            name='Funcionario Teste',
-            email='funcionario@redanubo.com',
-            password=hash_password('Senha@123'),
-            role=UserRole.STAFF,
-            status=UserStatus.ACTIVE,
-        )
-        db.add(staff)
-        db.commit()
-        db.refresh(staff)
-    return staff
-
-
-def seed_users(db: Session) -> tuple[User, User]:
-    student = db.query(User).filter(User.id == STUDENT_ID).first()
-    if not student:
-        student = User(
-            id=STUDENT_ID,
-            name='Aluno Teste',
-            email='aluno@redanubo.com',
-            password=hash_password('Senha@123'),
-            role=UserRole.STUDENT,
-            status=UserStatus.ACTIVE,
-        )
-        db.add(student)
-
-    teacher = db.query(User).filter(User.id == TEACHER_ID).first()
-    if not teacher:
-        teacher = User(
-            id=TEACHER_ID,
-            name='Professor Teste',
-            email='professor@redanubo.com',
-            password=hash_password('Senha@123'),
-            role=UserRole.TEACHER,
-            status=UserStatus.ACTIVE,
-        )
-        db.add(teacher)
-
-    db.commit()
-    db.refresh(student)
-    db.refresh(teacher)
-    return student, teacher
-
-
-def seed_prompts(db: Session) -> list[Prompt]:
-    touched_prompts: list[Prompt] = []
-
-    for competency_code, seed_data in PROMPT_SEED_DATA.items():
-        active_prompt = (
-            db.query(Prompt)
+    for theme_id, title, content in all_texts:
+        existing = (
+            db.query(MotivationalText)
             .filter(
-                Prompt.competency_code == competency_code,
-                Prompt.is_active.is_(True),
+                MotivationalText.theme_id == theme_id,
+                MotivationalText.title == title,
             )
             .first()
         )
-        if active_prompt:
-            continue
-
-        latest_prompt = (
-            db.query(Prompt)
-            .filter(Prompt.competency_code == competency_code)
-            .order_by(Prompt.version.desc(), Prompt.created_at.desc())
-            .first()
-        )
-
-        if latest_prompt:
-            latest_prompt.is_active = True
-            touched_prompts.append(latest_prompt)
-            continue
-
-        prompt = Prompt(
-            id=seed_data['id'],
-            competency_code=competency_code,
-            title=seed_data['title'],
-            content=seed_data['content'],
-            version=1,
-            is_active=True,
-        )
-        db.add(prompt)
-        touched_prompts.append(prompt)
-
-    if touched_prompts:
-        db.commit()
-        for prompt in touched_prompts:
-            db.refresh(prompt)
-
-    return touched_prompts
-
-
-def seed_prompt_c2(db: Session) -> Prompt:
-    existing = db.query(Prompt).filter(Prompt.id == PROMPT_C2_ID).first()
-    if existing:
-        existing.competency_code = CompetencyCode.C2
-        existing.title = 'Avaliador Competência 2 — Tema e Repertório'
-        existing.content = C2_PROMPT_CONTENT
-        existing.version = max(existing.version or 1, 2)
-        existing.is_active = True
-        db.commit()
-        db.refresh(existing)
-        return existing
-    prompt = Prompt(
-        id=PROMPT_C2_ID,
-        competency_code=CompetencyCode.C2,
-        title='Avaliador Competência 2 — Tema e Repertório',
-        content=C2_PROMPT_CONTENT,
-        version=1,
-        is_active=True,
-    )
-    db.add(prompt)
-    db.commit()
-    db.refresh(prompt)
-    return prompt
-
-
-def seed_prompt_c4(db: Session) -> Prompt:
-    existing = db.query(Prompt).filter(Prompt.id == PROMPT_C4_ID).first()
-    if existing:
-        existing.competency_code = CompetencyCode.C4
-        existing.title = 'Avaliador Competência 4 — Coesão'
-        existing.content = C4_PROMPT_CONTENT
-        existing.version = (existing.version or 0) + 1
-        existing.is_active = True
-        db.commit()
-        db.refresh(existing)
-        return existing
-    prompt = Prompt(
-        id=PROMPT_C4_ID,
-        competency_code=CompetencyCode.C4,
-        title='Avaliador Competência 4 — Coesão',
-        content=C4_PROMPT_CONTENT,
-        version=1,
-        is_active=True,
-    )
-    db.add(prompt)
-    db.commit()
-    db.refresh(prompt)
-    return prompt
-
-
-def seed_prompt_c3(db: Session) -> Prompt:
-    existing = db.query(Prompt).filter(Prompt.id == PROMPT_C3_ID).first()
-    if existing:
-        existing.competency_code = CompetencyCode.C3
-        existing.title = 'Avaliador Competência 3 — Argumentação'
-        existing.content = C3_PROMPT_CONTENT
-        existing.version = max(existing.version or 1, 6)
-        existing.is_active = True
-        db.commit()
-        db.refresh(existing)
-        return existing
-    prompt = Prompt(
-        id=PROMPT_C3_ID,
-        competency_code=CompetencyCode.C3,
-        title='Avaliador Competência 3 — Argumentação',
-        content=C3_PROMPT_CONTENT,
-        version=1,
-        is_active=True,
-    )
-    db.add(prompt)
-    db.commit()
-    db.refresh(prompt)
-    return prompt
-
-
-def seed_prompt_c5(db: Session) -> Prompt:
-    existing = db.query(Prompt).filter(Prompt.id == PROMPT_C5_ID).first()
-    if existing:
-        existing.competency_code = CompetencyCode.C5
-        existing.title = 'Avaliador Competência 5 — Intervenção'
-        existing.content = C5_PROMPT_CONTENT
-        existing.version = (existing.version or 0) + 1
-        existing.is_active = True
-        db.commit()
-        db.refresh(existing)
-        return existing
-    prompt = Prompt(
-        id=PROMPT_C5_ID,
-        competency_code=CompetencyCode.C5,
-        title='Avaliador Competência 5 — Intervenção',
-        content=C5_PROMPT_CONTENT,
-        version=1,
-        is_active=True,
-    )
-    db.add(prompt)
-    db.commit()
-    db.refresh(prompt)
-    return prompt
-
-
-def seed_axis_infancia(db: Session) -> Axis:
-    existing = db.query(Axis).filter(Axis.id == AXIS_INFANCIA_ID).first()
-    if existing:
-        return existing
-    axis = Axis(id=AXIS_INFANCIA_ID, title='Infância e Adolescência na Era Digital')
-    db.add(axis)
-    db.commit()
-    db.refresh(axis)
-    return axis
-
-
-def seed_theme_adultizacao(db: Session) -> Theme:
-    existing = db.query(Theme).filter(Theme.id == THEME_ADULTIZACAO_ID).first()
-    if existing:
-        existing.title = 'Adultização de crianças e adolescentes: novos desafios da infância na era digital'
-        existing.week_number = 1
-        existing.release_date = date(2026, 1, 1)
-        existing.due_date = date(2026, 12, 31)
-        existing.is_active = True
-        existing.video_url = 'https://www.youtube.com/watch?v=DnqSdQeOrTc'
-        db.commit()
-        db.refresh(existing)
-        return existing
-    theme = Theme(
-        id=THEME_ADULTIZACAO_ID,
-        title='Adultização de crianças e adolescentes: novos desafios da infância na era digital',
-        week_number=1,
-        release_date=date(2026, 1, 1),
-        due_date=date(2026, 12, 31),
-        is_active=True,
-        video_url='https://www.youtube.com/watch?v=DnqSdQeOrTc',
-    )
-    db.add(theme)
-    db.commit()
-    db.refresh(theme)
-    return theme
-
-
-def seed_theme_axis_adultizacao(db: Session) -> None:
-    existing = (
-        db.query(ThemeAxis)
-        .filter(
-            ThemeAxis.theme_id == THEME_ADULTIZACAO_ID,
-            ThemeAxis.axis_id == AXIS_INFANCIA_ID,
-        )
-        .first()
-    )
-    if existing:
-        return
-    db.add(ThemeAxis(theme_id=THEME_ADULTIZACAO_ID, axis_id=AXIS_INFANCIA_ID))
+        if existing:
+            existing.content = content
+        else:
+            db.add(MotivationalText(theme_id=theme_id, title=title, content=content))
     db.commit()
 
 
-def seed_motivational_texts_adultizacao(db: Session) -> None:
-    existing_count = (
-        db.query(MotivationalText)
-        .filter(MotivationalText.theme_id == THEME_ADULTIZACAO_ID)
-        .count()
-    )
-    if existing_count >= 2:
-        return
-
-    texts = [
-        MotivationalText(
-            theme_id=THEME_ADULTIZACAO_ID,
-            title=ADULTIZACAO_TEXT_1_TITLE,
-            content=ADULTIZACAO_TEXT_1,
-        ),
-        MotivationalText(
-            theme_id=THEME_ADULTIZACAO_ID,
-            title=ADULTIZACAO_TEXT_2_TITLE,
-            content=ADULTIZACAO_TEXT_2,
-        ),
+def seed_users(db: Session) -> None:
+    # Users are never updated — passwords changed in production must not be overwritten.
+    users = [
+        (STUDENT_ID, 'Aluno Teste', 'aluno@redanubo.com', UserRole.STUDENT),
+        (TEACHER_ID, 'Professor Teste', 'professor@redanubo.com', UserRole.TEACHER),
+        (STAFF_ID, 'Funcionario Teste', 'funcionario@redanubo.com', UserRole.STAFF),
+        (LAURA_ID, 'Laura Pontara', 'laura@pracaoficial.com', UserRole.STUDENT),
     ]
-    db.add_all(texts)
+    for user_id, name, email, role in users:
+        if not db.query(User).filter(User.id == user_id).first():
+            db.add(
+                User(
+                    id=user_id,
+                    name=name,
+                    email=email,
+                    password=hash_password('Senha@123'),
+                    role=role,
+                    status=UserStatus.ACTIVE,
+                )
+            )
     db.commit()
 
 
-def seed_laura_user(db: Session) -> User:
-    laura = db.query(User).filter(User.email == 'laura@pracaoficial.com').first()
-    if not laura:
-        laura = User(
-            id=LAURA_ID,
-            name='Laura Pontara',
-            email='laura@pracaoficial.com',
-            password=hash_password('Senha@123'),
-            role=UserRole.STUDENT,
-            status=UserStatus.ACTIVE,
-        )
-        db.add(laura)
-        db.commit()
-        db.refresh(laura)
-    return laura
+def seed_prompts(db: Session) -> None:
+    # Upsert by canonical ID: update content/title if prompt exists, create otherwise.
+    # Version is never auto-incremented — changes are intentional, not accidental.
+    for competency_code, seed_data in PROMPT_SEED_DATA.items():
+        prompt = db.query(Prompt).filter(Prompt.id == seed_data['id']).first()
+        if prompt:
+            prompt.title = seed_data['title']
+            prompt.content = seed_data['content']
+            prompt.is_active = True
+        else:
+            # Deactivate any orphaned active prompts for this competency before inserting.
+            db.query(Prompt).filter(
+                Prompt.competency_code == competency_code,
+                Prompt.is_active.is_(True),
+            ).update({'is_active': False})
+            db.add(
+                Prompt(
+                    id=seed_data['id'],
+                    competency_code=competency_code,
+                    title=seed_data['title'],
+                    content=seed_data['content'],
+                    version=1,
+                    is_active=True,
+                )
+            )
+    db.commit()
 
 
 def run() -> None:
     db: Session = SessionLocal()
+    steps = [
+        ('axes', seed_axes),
+        ('themes', seed_themes),
+        ('theme axes', seed_theme_axes),
+        ('motivational texts', seed_motivational_texts),
+        ('users', seed_users),
+        ('prompts', seed_prompts),
+    ]
     try:
-        print('Seeding axes...')
-        seed_axis(db)
-
-        print('Seeding themes...')
-        seed_theme(db)
-
-        print('Seeding theme_axes...')
-        seed_theme_axis(db)
-
-        print('Seeding motivational texts...')
-        seed_motivational_texts(db)
-
-        print('Seeding users...')
-        seed_users(db)
-
-        print('Seeding staff user...')
-        seed_staff_user(db)
-
-        print('Seeding prompts C1-C5...')
-        seed_prompts(db)
-
-        print('Seeding C2 prompt...')
-        seed_prompt_c2(db)
-
-        print('Seeding C4 prompt...')
-        seed_prompt_c4(db)
-
-        print('Seeding C3 prompt...')
-        seed_prompt_c3(db)
-
-        print('Seeding C5 prompt...')
-        seed_prompt_c5(db)
-
-        print('Seeding adultização axis...')
-        seed_axis_infancia(db)
-
-        print('Seeding adultização theme...')
-        seed_theme_adultizacao(db)
-
-        print('Seeding adultização theme_axis...')
-        seed_theme_axis_adultizacao(db)
-
-        print('Seeding adultização motivational texts...')
-        seed_motivational_texts_adultizacao(db)
-
-        print('Seeding Laura user...')
-        seed_laura_user(db)
-
-        print('Seed completed successfully.')
+        for name, fn in steps:
+            print(f'[seed] Seeding {name}...')
+            fn(db)
+        print('[seed] Seed completed successfully.')
     except Exception as exc:
         db.rollback()
-        print(f'Seed failed: {exc}', file=sys.stderr)
-        raise
+        print(f'[seed] FAILED: {exc}', file=sys.stderr)
+        sys.exit(1)
     finally:
         db.close()
 

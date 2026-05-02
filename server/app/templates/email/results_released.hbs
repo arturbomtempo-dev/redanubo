@@ -1,0 +1,173 @@
+<html lang='pt-BR'>
+    <head>
+        <meta charset='UTF-8' />
+        <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+        <title>Resultado da Redação Disponível</title>
+    </head>
+    <body
+        style="margin:0;padding:0;background-color:#f8f9fb;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;"
+    >
+        <table
+            role='presentation'
+            width='100%'
+            cellpadding='0'
+            cellspacing='0'
+            style='background-color:#f8f9fb;padding:40px 0;'
+        >
+            <tr>
+                <td align='center'>
+                    <table
+                        role='presentation'
+                        width='560'
+                        cellpadding='0'
+                        cellspacing='0'
+                        style='background-color:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.08);'
+                    >
+
+                        <tr>
+                            <td
+                                style='background:linear-gradient(135deg,#38b1e4 0%,#3092bb 100%);padding:32px 40px;text-align:center;'
+                            >
+                                <h1
+                                    style='margin:0;color:#ffffff;font-size:26px;font-weight:700;letter-spacing:-0.5px;'
+                                >
+                                    ☁ RedaNubo
+                                </h1>
+                                <p
+                                    style='margin:8px 0 0;color:rgba(255,255,255,0.85);font-size:13px;font-weight:500;'
+                                >
+                                    Plataforma de Redação Inteligente
+                                </p>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style='padding:36px 40px 24px;'>
+                                <p style='margin:0;color:#3a424e;font-size:16px;line-height:1.5;'>
+                                    Olá,
+                                    <strong>{{student_name}}</strong>! 👋
+                                </p>
+                                <p
+                                    style='margin:16px 0 0;color:rgba(58,66,78,0.9);font-size:15px;line-height:1.6;'
+                                >
+                                    O resultado da correção da sua redação está disponível para
+                                    consulta.
+                                </p>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style='padding:0 40px;'>
+                                <table
+                                    role='presentation'
+                                    width='100%'
+                                    cellpadding='0'
+                                    cellspacing='0'
+                                    style='background-color:#f8f9fb;border:1px solid #dadada;border-radius:12px;overflow:hidden;'
+                                >
+                                    <tr>
+                                        <td style='padding:20px 24px;'>
+                                            <p
+                                                style='margin:0;color:rgba(58,66,78,0.5);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;'
+                                            >
+                                                Tema da Redação
+                                            </p>
+                                            <p
+                                                style='margin:6px 0 0;color:#3a424e;font-size:16px;font-weight:600;'
+                                            >
+                                                {{theme_title}}
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style='padding:0 24px;'>
+                                            <hr
+                                                style='margin:0;border:none;border-top:1px solid #dadada;'
+                                            />
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style='padding:16px 24px 20px;'>
+                                            <table
+                                                role='presentation'
+                                                width='100%'
+                                                cellpadding='0'
+                                                cellspacing='0'
+                                            >
+                                                <tr>
+                                                    <td width='50%'>
+                                                        <p
+                                                            style='margin:0;color:rgba(58,66,78,0.5);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;'
+                                                        >
+                                                            Status
+                                                        </p>
+                                                        <p
+                                                            style='margin:4px 0 0;color:#12b937;font-size:14px;font-weight:600;'
+                                                        >
+                                                            ✓ Liberado
+                                                        </p>
+                                                    </td>
+                                                    <td width='50%'>
+                                                        <p
+                                                            style='margin:0;color:rgba(58,66,78,0.5);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;'
+                                                        >
+                                                            Data de Envio
+                                                        </p>
+                                                        <p
+                                                            style='margin:4px 0 0;color:#3a424e;font-size:14px;font-weight:600;'
+                                                        >
+                                                            {{submitted_at}}
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style='padding:28px 40px;' align='center'>
+                                <a
+                                    href='{{correction_url}}'
+                                    target='_blank'
+                                    style='display:inline-block;background-color:#38b1e4;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:14px 36px;border-radius:10px;'
+                                >
+                                    Ver Resultado da Correção
+                                </a>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style='padding:0 40px 32px;'>
+                                <p
+                                    style='margin:0;color:rgba(58,66,78,0.6);font-size:13px;line-height:1.6;text-align:center;'
+                                >
+                                    Acesse o sistema para visualizar sua nota total, comentários
+                                    detalhados e a nota de cada competência (C1 a C5).
+                                </p>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td
+                                style='background-color:#f8f9fb;padding:20px 40px;border-top:1px solid #dadada;'
+                            >
+                                <p
+                                    style='margin:0;color:rgba(58,66,78,0.4);font-size:11px;text-align:center;line-height:1.5;'
+                                >
+                                    Este e-mail foi enviado automaticamente pela plataforma
+                                    RedaNubo.<br />
+                                    Caso não tenha enviado nenhuma redação, desconsidere esta
+                                    mensagem.
+                                </p>
+                            </td>
+                        </tr>
+
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </body>
+</html>

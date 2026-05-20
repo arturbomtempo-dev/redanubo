@@ -12,8 +12,12 @@ jobs:
     steps:
       - name: Ping /health
         run: |
+          # Render free tier can take up to 60 s to wake from sleep.
+          # --connect-timeout: TCP handshake limit
+          # --max-time: total request time limit (must cover cold-start)
           STATUS=$(curl --silent --output /dev/null --write-out "%{http_code}" \
-            --max-time 30 \
+            --connect-timeout 10 \
+            --max-time 90 \
             https://redanubo-api.onrender.com/health)
           echo "Response status: $STATUS"
           if [ "$STATUS" != "200" ]; then

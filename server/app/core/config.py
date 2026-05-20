@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     rabbitmq_port: int = 5672
     rabbitmq_user: str = 'guest'
     rabbitmq_password: str = 'guest'
+    # CloudAMQP virtual host = username on shared plans; '/' for local dev
+    rabbitmq_vhost: str = '/'
     correction_queue: str = 'essay_corrections'
 
     smtp_host: str = 'smtp.gmail.com'

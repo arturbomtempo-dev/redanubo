@@ -118,31 +118,41 @@ def on_message(
         )
 
 
-def main() -> None:
-    """Start the correction worker and begin consuming messages."""
-    logger.info(
-        'Connecting to RabbitMQ at %s:%s',
-        settings.rabbitmq_host,
-        settings.rabbitmq_port,
-    )
-    connection = get_rabbitmq_connection()
-    channel = connection.channel()
-    channel.queue_declare(queue=settings.correction_queue, durable=True)
-    channel.basic_qos(prefetch_count=1)
-    channel.basic_consume(
-        queue=settings.correction_queue,
-        on_message_callback=on_message,
-    )
-    logger.info(
-        'Correction worker started. Waiting for messages on queue "%s"...',
-        settings.correction_queue,
-    )
+_WORKER_RECONNECT_DELAY = 15  # seconds between reconnection attempts
 
-    try:
-        channel.start_consuming()
-    except KeyboardInterrupt:
-        logger.info('Worker interrupted, shutting down.')
-        channel.stop_consuming()
+
+def main() -> None:
+    """Start the correction worker, reconnecting automatically on failure."""
+    while True:
+        try:
+            logger.info(
+                'Connecting to RabbitMQ at %s:%s (vhost=%s)',
+                settings.rabbitmq_host,
+                settings.rabbitmq_port,
+                settings.rabbitmq_vhost,
+            )
+            connection = get_rabbitmq_connection()
+            channel = connection.channel()
+            channel.queue_declare(queue=settings.correction_queue, durable=True)
+            channel.basic_qos(prefetch_count=1)
+            channel.basic_consume(
+                queue=settings.correction_queue,
+                on_message_callback=on_message,
+            )
+            logger.info(
+                'Correction worker started. Waiting for messages on queue "%s"...',
+                settings.correction_queue,
+            )
+            channel.start_consuming()
+        except KeyboardInterrupt:
+            logger.info('Worker interrupted, shutting down.')
+            break
+        except Exception:
+            logger.exception(
+                'Worker connection lost. Reconnecting in %ds...',
+                _WORKER_RECONNECT_DELAY,
+            )
+            time.sleep(_WORKER_RECONNECT_DELAY)
     finally:
         connection.close()
 

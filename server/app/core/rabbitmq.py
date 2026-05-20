@@ -29,6 +29,7 @@ def get_rabbitmq_connection() -> pika.BlockingConnection:
     parameters = pika.ConnectionParameters(
         host=settings.rabbitmq_host,
         port=settings.rabbitmq_port,
+        virtual_host=settings.rabbitmq_vhost,
         credentials=credentials,
         ssl_options=ssl_options,
         heartbeat=600,

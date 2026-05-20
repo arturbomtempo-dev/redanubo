@@ -1,10 +1,33 @@
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from jose import JWTError
 from pydantic import ValidationError
 
+from app.core.config import settings
 from app.exceptions.base import DomainValidationError
+
+logger = logging.getLogger(__name__)
+
+
+def _cors_headers(request: Request) -> dict[str, str]:
+    """Return CORS headers if the request origin is in the allowed list."""
+    origin = request.headers.get("origin", "")
+    if not origin:
+        return {}
+    allowed = [
+        o.strip()
+        for o in settings.cors_allowed_origins.split(",")
+        if o.strip()
+    ]
+    if origin in allowed or "*" in allowed:
+        return {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Credentials": "true",
+        }
+    return {}
 
 
 def _clean_message(message: str) -> str:
@@ -78,8 +101,10 @@ async def request_validation_exception_handler(
 
 
 async def generic_exception_handler(request: Request, exc: Exception):
+    logger.exception("Unhandled exception on %s %s", request.method, request.url.path)
     return JSONResponse(
         status_code=500,
+        headers=_cors_headers(request),
         content={
             'type': 'internal_error',
             'title': 'Internal server error',
@@ -98,7 +123,6 @@ def register_exception_handlers(app: FastAPI) -> None:
         RequestValidationError, request_validation_exception_handler
     )
     app.add_exception_handler(JWTError, jwt_exception_handler)
-    app.add_exception_handler(Exception, generic_exception_handler)
     app.add_exception_handler(Exception, generic_exception_handler)
 
 

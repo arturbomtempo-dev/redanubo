@@ -124,6 +124,7 @@ _WORKER_RECONNECT_DELAY = 15  # seconds between reconnection attempts
 def main() -> None:
     """Start the correction worker, reconnecting automatically on failure."""
     while True:
+        connection = None
         try:
             logger.info(
                 'Connecting to RabbitMQ at %s:%s (vhost=%s)',
@@ -153,8 +154,12 @@ def main() -> None:
                 _WORKER_RECONNECT_DELAY,
             )
             time.sleep(_WORKER_RECONNECT_DELAY)
-    finally:
-        connection.close()
+        finally:
+            if connection is not None and connection.is_open:
+                try:
+                    connection.close()
+                except Exception:
+                    pass
 
 
 if __name__ == '__main__':

@@ -99,6 +99,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     )
     app.add_exception_handler(JWTError, jwt_exception_handler)
     app.add_exception_handler(Exception, generic_exception_handler)
+    app.add_exception_handler(Exception, generic_exception_handler)
 
 
 async def jwt_exception_handler(request: Request, exc: JWTError):

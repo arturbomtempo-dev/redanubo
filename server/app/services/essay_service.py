@@ -169,6 +169,16 @@ class EssayService:
 
         return self.repository.update_status(essay, EssayStatus.UNDER_REVIEW)
 
+    def rollback_submission(self, essay_id: UUID) -> None:
+        """Revert an essay from UNDER_REVIEW back to SUBMITTED.
+
+        Called when publishing the correction task to RabbitMQ fails so the
+        student can retry the submission instead of being stuck in UNDER_REVIEW.
+        """
+        essay = self.get_essay(essay_id)
+        if essay.status == EssayStatus.UNDER_REVIEW:
+            self.repository.update_status(essay, EssayStatus.SUBMITTED)
+
     def get_correction_results(self, essay_id: UUID) -> list[dict]:
         """
         Return stored competency scores for an essay.

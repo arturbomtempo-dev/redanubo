@@ -166,7 +166,12 @@ def submit_for_correction(essay_id: UUID, db: Session = Depends(get_db)):
     """
     service = EssayService(db)
     essay = service.submit_for_correction(essay_id)
-    publish_correction_task(str(essay.id))
+    try:
+        publish_correction_task(str(essay.id))
+    except Exception:
+        logger.exception('Failed to publish correction task for essay %s — rolling back status', essay_id)
+        service.rollback_submission(essay_id)
+        raise
     return essay
 
 

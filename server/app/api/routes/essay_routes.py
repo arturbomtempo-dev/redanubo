@@ -1,4 +1,5 @@
 import logging
+import threading
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -169,9 +170,17 @@ def submit_for_correction(essay_id: UUID, db: Session = Depends(get_db)):
     try:
         publish_correction_task(str(essay.id))
     except Exception:
-        logger.exception('Failed to publish correction task for essay %s — rolling back status', essay_id)
-        service.rollback_submission(essay_id)
-        raise
+        logger.warning(
+            'RabbitMQ unavailable for essay %s — falling back to synchronous correction',
+            essay_id,
+        )
+        from app.worker import process_correction
+        thread = threading.Thread(
+            target=process_correction,
+            args=(str(essay.id),),
+            daemon=True,
+        )
+        thread.start()
     return essay
 
 

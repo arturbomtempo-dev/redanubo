@@ -1,4 +1,4 @@
-from pydantic import computed_field
+from pydantic import computed_field, model_validator
 from pydantic_settings import BaseSettings
 
 
@@ -34,6 +34,15 @@ class Settings(BaseSettings):
     # CloudAMQP virtual host = username on shared plans; '/' for local dev
     rabbitmq_vhost: str = '/'
     correction_queue: str = 'essay_corrections'
+
+    @model_validator(mode='after')
+    def set_rabbitmq_vhost(self) -> 'Settings':
+        """On CloudAMQP shared plans the vhost equals the username.
+        If RABBITMQ_VHOST was not explicitly set (still the default '/'),
+        and the user is not the local guest, use the username as vhost."""
+        if self.rabbitmq_vhost == '/' and self.rabbitmq_user not in ('guest', ''):
+            self.rabbitmq_vhost = self.rabbitmq_user
+        return self
 
     smtp_host: str = 'smtp.gmail.com'
     smtp_port: int = 587

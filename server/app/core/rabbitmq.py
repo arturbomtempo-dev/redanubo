@@ -1,6 +1,5 @@
 import json
 import logging
-import ssl
 
 import pika
 
@@ -8,30 +7,17 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
-_AMQPS_PORT = 5671
-
 
 def get_rabbitmq_connection() -> pika.BlockingConnection:
-    """Create a new blocking connection to RabbitMQ.
-
-    Automatically enables TLS when the configured port is 5671 (AMQPS),
-    which is required by CloudAMQP and other managed brokers in production.
-    """
+    """Create a new blocking connection to RabbitMQ."""
     credentials = pika.PlainCredentials(
         settings.rabbitmq_user, settings.rabbitmq_password
     )
-
-    ssl_options = None
-    if settings.rabbitmq_port == _AMQPS_PORT:
-        ssl_context = ssl.create_default_context()
-        ssl_options = pika.SSLOptions(ssl_context, settings.rabbitmq_host)
-
     parameters = pika.ConnectionParameters(
         host=settings.rabbitmq_host,
         port=settings.rabbitmq_port,
         virtual_host=settings.rabbitmq_vhost,
         credentials=credentials,
-        ssl_options=ssl_options,
         heartbeat=600,
         blocked_connection_timeout=300,
     )

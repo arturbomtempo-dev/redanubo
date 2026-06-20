@@ -3,6 +3,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.models.enums import MotivationalTextKind
+
 
 class AxisCreate(BaseModel):
     """Schema for creating a new axis."""
@@ -21,10 +23,25 @@ class AxisResponse(BaseModel):
 
 
 class MotivationalTextCreate(BaseModel):
-    """Schema for adding a motivational text to a theme."""
+    """Schema for adding a motivational text to a theme.
+
+    For ``kind=IMAGE``, ``image_url`` is required and ``content`` holds the
+    image description used by the correction agents.
+    """
 
     title: str | None = Field(None, max_length=300)
     content: str = Field(..., min_length=10, max_length=5000)
+    kind: MotivationalTextKind = MotivationalTextKind.TEXT
+    image_url: str | None = Field(None, max_length=500)
+
+    @model_validator(mode='after')
+    def validate_kind_consistency(self):
+        if self.kind == MotivationalTextKind.IMAGE:
+            if not self.image_url:
+                raise ValueError('image_url is required when kind is IMAGE.')
+        elif self.image_url is not None:
+            raise ValueError('image_url must be empty when kind is TEXT.')
+        return self
 
 
 class MotivationalTextUpdate(BaseModel):
@@ -33,11 +50,20 @@ class MotivationalTextUpdate(BaseModel):
     id: UUID
     title: str | None = Field(None, max_length=300)
     content: str | None = Field(None, min_length=10, max_length=5000)
+    kind: MotivationalTextKind | None = None
+    image_url: str | None = Field(None, max_length=500)
 
     @model_validator(mode='after')
     def validate_non_empty_update(self):
-        if self.title is None and self.content is None:
-            raise ValueError('At least one of title or content must be provided.')
+        if (
+            self.title is None
+            and self.content is None
+            and self.kind is None
+            and self.image_url is None
+        ):
+            raise ValueError('At least one field must be provided.')
+        if self.kind == MotivationalTextKind.IMAGE and not self.image_url:
+            raise ValueError('image_url is required when kind is IMAGE.')
         return self
 
 
@@ -69,6 +95,8 @@ class MotivationalTextResponse(BaseModel):
     theme_id: UUID
     title: str | None
     content: str
+    kind: MotivationalTextKind = MotivationalTextKind.TEXT
+    image_url: str | None = None
 
 
 class ThemeCreate(BaseModel):

@@ -1,12 +1,14 @@
 import logging
 
 from fastapi import status
+from sqlalchemy.orm import Session
 
 from app.adapters.mock.fallback_data import MOCK_TRANSCRIPTION
 from app.adapters.transcription.gemini_vision_adapter import GeminiVisionAdapter
 from app.core.config import settings
 from app.exceptions.base import DomainValidationError
 from app.schemas.transcription_schema import TranscriptionResult
+from app.services.model_config_service import ModelConfigService
 
 logger = logging.getLogger(__name__)
 
@@ -28,8 +30,15 @@ class TranscriptionService:
     If Gemini is unavailable or fails, returns a clear error to the client.
     """
 
-    def __init__(self) -> None:
-        self._vision = GeminiVisionAdapter()
+    def __init__(self, db: Session | None = None) -> None:
+        self.db = db
+        model_name = (
+            ModelConfigService(db).get_runtime_model_name() if db else None
+        )
+        self._vision = GeminiVisionAdapter(model_name=model_name)
+        logger.info(
+            'Transcription service initialized with model=%s', self._vision.model
+        )
 
     def transcribe(self, image_bytes: bytes, content_type: str) -> TranscriptionResult:
         """

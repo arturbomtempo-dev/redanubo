@@ -48,9 +48,25 @@ export function MotivationalTextModal({
                 </div>
 
                 <div className="flex-1 overflow-y-auto px-6 py-5">
-                    <p className="text-text-body text-base leading-relaxed whitespace-pre-line">
-                        {current.content}
-                    </p>
+                    {current.kind === 'IMAGE' && current.image_url ? (
+                        <div className="flex flex-col gap-4">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src={current.image_url}
+                                alt={current.title ?? `Imagem ${activeIndex + 1}`}
+                                className="mx-auto max-h-[55vh] w-auto rounded-lg object-contain"
+                            />
+                            {current.content && (
+                                <p className="text-text-body text-sm leading-relaxed whitespace-pre-line">
+                                    {current.content}
+                                </p>
+                            )}
+                        </div>
+                    ) : (
+                        <p className="text-text-body text-base leading-relaxed whitespace-pre-line">
+                            {current.content}
+                        </p>
+                    )}
                 </div>
 
                 <div className="border-line-1 flex items-center justify-between border-t px-6 py-4">

@@ -1,11 +1,11 @@
+from datetime import date
 from uuid import UUID
 
-from datetime import date
-
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi import status as http_status
 from sqlalchemy.orm import Session
 
+from app.core.cloudinary import upload_image
 from app.core.deps import (
     get_current_staff_user,
     get_current_teacher_user,
@@ -25,6 +25,8 @@ from app.schemas.theme_schema import (
 from app.services.theme_service import ThemeService
 
 router = APIRouter(prefix='/themes', tags=['themes'])
+
+ALLOWED_IMAGE_CONTENT_TYPES = {'image/jpeg', 'image/png', 'image/webp'}
 
 
 @router.post(
@@ -49,6 +51,25 @@ def create_theme(
     - is_active: Theme visibility flag
     """
     return ThemeService(db).create_theme(payload)
+
+
+@router.post('/motivational-image', status_code=http_status.HTTP_201_CREATED)
+def upload_motivational_image(
+    image: UploadFile = File(...),
+    _: User = Depends(get_current_teacher_user),
+):
+    """
+    Upload an image to be used as an image-kind motivational text.
+
+    Returns the hosted image URL, which the client then sends back inside the
+    theme payload (as ``image_url`` of a motivational text with kind IMAGE).
+    """
+    if image.content_type not in ALLOWED_IMAGE_CONTENT_TYPES:
+        raise HTTPException(
+            status_code=http_status.HTTP_400_BAD_REQUEST,
+            detail='Uploaded file must be a JPEG, PNG or WebP image.',
+        )
+    return {'image_url': upload_image(image)}
 
 
 @router.get('/', response_model=list[ThemeResponse])

@@ -1,0 +1,24 @@
+TEMA: A invisibilidade da violência psicológica contra a mulher no Brasil
+
+NOTA_ESPERADA_TOTAL: 600
+NOTA_ESPERADA_C1: 120
+NOTA_ESPERADA_C2: 120
+NOTA_ESPERADA_C3: 120
+NOTA_ESPERADA_C4: 120
+NOTA_ESPERADA_C5: 120
+
+TEXTOS_MOTIVADORES:
+Texto 1:
+A Lei Maria da Penha (Lei nº 11.340/2006) define violência doméstica e familiar contra a mulher em diversas formas: física, psicológica, sexual, patrimonial e moral. A violência psicológica é caracterizada por condutas que causem dano emocional e diminuição da autoestima ou que prejudiquem e perturbem o pleno desenvolvimento da mulher. (Adaptado da Lei nº 11.340/2006)
+---
+Texto 2:
+Pesquisa do Fórum Brasileiro de Segurança Pública (2023) aponta que 52% das mulheres brasileiras já sofreram alguma forma de violência psicológica. Apesar disso, esse tipo de violência ainda é amplamente subnotificado, pois muitas vítimas não reconhecem as situações abusivas como violência, e o sistema de proteção ainda prioriza casos de agressão física.
+
+REDACAO:
+A violência contra a mulher é um problema grave no Brasil. Muitas mulheres sofrem agressões físicas e psicológicas todos os dias. A violência psicológica é aquela que machuca emocionalmente a mulher, com xingamentos e humilhações. Mas esse tipo de violência não é muito visível para a sociedade.
+
+Primeiramente, a sociedade brasileira ainda não reconhece a violência psicológica como algo sério. As pessoas acham que só a agressão física é violência de verdade. Isso faz com que muitas mulheres não denunciem o que estão passando. Além disso, elas mesmas não percebem que estão sendo vítimas, porque acharam que aquilo é normal no relacionamento.
+
+Em segundo lugar, o sistema de proteção do Brasil não está preparado para lidar com a violência psicológica. As delegacias e os juízes muitas vezes não levam a sério as denúncias que não tem marca física. Isso desestimula as mulheres de buscar ajuda e faz com que os agressores fiquem impunes.
+
+Portanto, o governo deve criar campanhas de conscientização para que as mulheres e a sociedade saibam reconhecer a violência psicológica. Também é preciso que as autoridades sejam treinadas para atender melhor as vítimas e que as leis sejam mais rigorosas com esse tipo de violência, garantindo assim mais proteção para as mulheres brasileiras.

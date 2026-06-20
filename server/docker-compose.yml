@@ -4,7 +4,7 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     ports:
-      - "${DB_PORT:-5433}:5432"
+      - "${DB_PORT:-5434}:5432"
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -20,13 +20,25 @@ services:
     networks:
       - app-network
 
+  qdrant:
+    container_name: qdrant-reda-nubo
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    ports:
+      - "${QDRANT_PORT:-6333}:6333"
+      - "${QDRANT_GRPC_PORT:-6334}:6334"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    networks:
+      - app-network
+
   rabbitmq:
     container_name: rabbitmq-reda-nubo
     image: rabbitmq:4-management-alpine
     restart: unless-stopped
     ports:
-      - "${RABBITMQ_PORT:-5672}:5672"
-      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+      - "${RABBITMQ_PORT:-5673}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15673}:15672"
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
@@ -44,6 +56,8 @@ volumes:
   pg-data:
     driver: local
   rabbitmq-data:
+    driver: local
+  qdrant-data:
     driver: local
 
 networks:

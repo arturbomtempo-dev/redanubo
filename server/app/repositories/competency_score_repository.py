@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.exceptions.base import NotFoundError
@@ -48,3 +49,48 @@ class CompetencyScoreRepository:
         self.db.commit()
         self.db.refresh(competency_score)
         return competency_score
+
+    def get_by_id(self, score_id: UUID) -> CompetencyScore | None:
+        return (
+            self.db.query(CompetencyScore)
+            .filter(CompetencyScore.id == score_id)
+            .first()
+        )
+
+    def update_score_and_comment(
+        self,
+        score: CompetencyScore,
+        new_score: int | None,
+        update_score: bool,
+        new_comment: str | None,
+        update_comment: bool,
+    ) -> CompetencyScore:
+        if update_score:
+            score.score = new_score
+        if update_comment:
+            score.comment = new_comment
+        self.db.commit()
+        self.db.refresh(score)
+        return score
+
+    def recalculate_total_score(self, correction_id: UUID) -> int | None:
+        result = (
+            self.db.query(func.sum(CompetencyScore.score))
+            .filter(
+                CompetencyScore.correction_id == correction_id,
+                CompetencyScore.score.isnot(None),
+            )
+            .scalar()
+        )
+        new_total = int(result) if result is not None else None
+
+        correction = (
+            self.db.query(EssayCorrection)
+            .filter(EssayCorrection.id == correction_id)
+            .first()
+        )
+        if correction:
+            correction.total_score = new_total
+            self.db.commit()
+
+        return new_total

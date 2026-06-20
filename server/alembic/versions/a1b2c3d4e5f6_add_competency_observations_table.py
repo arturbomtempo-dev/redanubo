@@ -41,5 +41,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_index('ix_competency_observations_score_id', table_name='competency_observations')
+    op.drop_index(
+        'ix_competency_observations_score_id', table_name='competency_observations'
+    )
     op.drop_table('competency_observations')

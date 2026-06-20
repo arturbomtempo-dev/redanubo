@@ -37,10 +37,18 @@ export function PromptEditor({
         titleInputRef.current?.focus();
     }, [focusOnTitle]);
 
+    const trimmedTitle = title.trim();
+    const trimmedContent = content.trim();
+    const isDirty =
+        trimmedTitle !== defaultTitle.trim() || trimmedContent !== defaultContent.trim();
+    const hasContent = trimmedTitle.length > 0 && trimmedContent.length > 0;
+    const canCreateVersion = !isSaving && isDirty && hasContent;
+    const canDiscard = !isSaving && isDirty;
+
     async function handleCreateVersion() {
         await onCreateVersion({
-            title: title.trim(),
-            content: content.trim(),
+            title: trimmedTitle,
+            content: trimmedContent,
         });
     }
 
@@ -87,15 +95,15 @@ export function PromptEditor({
             <footer className="border-border flex items-center justify-end gap-4 border-t px-5 py-4">
                 <button
                     onClick={handleDiscard}
-                    disabled={isSaving}
-                    className="text-text-secondary hover:text-text-heading cursor-pointer text-sm font-semibold tracking-wide uppercase"
+                    disabled={!canDiscard}
+                    className="text-text-secondary hover:text-text-heading cursor-pointer text-sm font-semibold tracking-wide uppercase disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     Descartar
                 </button>
                 <button
                     onClick={handleCreateVersion}
-                    disabled={isSaving}
-                    className="bg-primary hover:bg-primary-dark text-surface flex cursor-pointer items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold tracking-wide uppercase"
+                    disabled={!canCreateVersion}
+                    className="bg-primary hover:bg-primary-dark text-surface flex cursor-pointer items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold tracking-wide uppercase disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     <Zap className="h-4 w-4" />
                     {isSaving ? 'Criando...' : 'Criar Versão'}

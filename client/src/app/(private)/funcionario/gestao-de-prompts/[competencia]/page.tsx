@@ -1,5 +1,6 @@
 'use client';
 
+import { AxiosError } from 'axios';
 import { ArrowLeft } from 'lucide-react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -137,7 +138,16 @@ export default function PromptCompetencyPage() {
             });
             await reloadFirstPage(currentCompetencyCode);
             toast.success('Nova versão criada e ativada com sucesso.');
-        } catch {
+        } catch (error) {
+            if (error instanceof AxiosError) {
+                const errorType = error.response?.data?.type;
+                if (errorType === 'duplicate_prompt_version') {
+                    toast.error(
+                        'Esta versão é idêntica à versão ativa. Edite o título ou o conteúdo antes de salvar.',
+                    );
+                    return;
+                }
+            }
             toast.error('Não foi possível criar a nova versão.');
         } finally {
             setIsSavingVersion(false);

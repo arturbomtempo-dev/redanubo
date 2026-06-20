@@ -1,7 +1,5 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
-
-from datetime import date
 
 from sqlalchemy.orm import Session
 

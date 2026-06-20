@@ -6,16 +6,20 @@ from fastapi import status as http_status
 from sqlalchemy.orm import Session
 
 from app.core.cloudinary import upload_image
+from app.core.deps import get_current_staff_user
 from app.core.jwt import create_access_token, verify_token
 from app.db.dependencies import get_db
 from app.models.enums import UserRole
+from app.models.user import User
 from app.schemas.login_schema import LoginRequest, LoginResponse, RefreshRequest
 from app.schemas.user_schema import (
+    AlumniBroadcastResponse,
     UserCreate,
     UserListResponse,
     UserResponse,
     UserUpdate,
 )
+from app.services.notification_service import NotificationService
 from app.services.user_service import UserService
 from app.utils.parsers import parse_optional_role, parse_optional_status
 
@@ -74,6 +78,47 @@ def get_users(db: Session = Depends(get_db)):
     """
     service = UserService(db)
     return service.get_users()
+
+
+@router.get('/alumni', response_model=list[UserListResponse])
+def get_alumni(
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_staff_user),
+):
+    """
+    Get all alumni users (STAFF only).
+    Returns alumni list for the engagement CRM dashboard.
+    """
+    service = UserService(db)
+    return service.get_alumni()
+
+
+@router.post('/alumni/broadcast', response_model=AlumniBroadcastResponse)
+def broadcast_alumni_email(
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_staff_user),
+):
+    """
+    Send a testimonial-request email to alumni who haven't been notified yet (STAFF only).
+    Content is pre-templated — no body required.
+    """
+    notification_service = NotificationService(db)
+    result = notification_service.broadcast_testimonial_request()
+    return result
+
+
+@router.post('/alumni/{user_id}/notify', response_model=AlumniBroadcastResponse)
+def notify_single_alumni(
+    user_id: UUID,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_staff_user),
+):
+    """
+    Send a testimonial-request email to a single alumni by ID (STAFF only).
+    """
+    notification_service = NotificationService(db)
+    result = notification_service.send_testimonial_request_to_single_alumni(user_id)
+    return result
 
 
 @router.get('/{user_id}', response_model=UserResponse)

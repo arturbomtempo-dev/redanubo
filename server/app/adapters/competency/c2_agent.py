@@ -3,8 +3,10 @@ import logging
 
 import httpx
 
+from app.adapters.competency.base import extract_token_usage
 from app.core.config import settings
 from app.exceptions.base import DomainValidationError
+from app.rag.formatting import format_competency_grounding
 from app.schemas.competency_schema import (
     CompetencyEvaluationRequest,
     CompetencyEvaluationResult,
@@ -74,6 +76,14 @@ class C2Agent:
             parts.append('\nTextos motivadores:')
             for index, text in enumerate(payload.motivational_texts, start=1):
                 parts.append(f'\nTexto {index}:\n{text}')
+
+        grounding = format_competency_grounding(
+            payload.rag_references,
+            self.competency_code,
+            char_limit=settings.rag_justification_char_limit,
+        )
+        if grounding:
+            parts.append(grounding)
 
         parts.append(f'\nRedação do aluno:\n{payload.essay_text}')
         return '\n'.join(parts)
@@ -352,8 +362,13 @@ class C2Agent:
                 title='Competency provider error',
             ) from exc
 
-        raw_text = self._extract_text_output(response.json())
+        response_json = response.json()
+        raw_text = self._extract_text_output(response_json)
         result = self._parse_response(raw_text, selected_model)
+        input_tokens, output_tokens = extract_token_usage(response_json)
+        result = result.model_copy(
+            update={'input_tokens': input_tokens, 'output_tokens': output_tokens}
+        )
 
         if (
             result.status == 'evaluated'

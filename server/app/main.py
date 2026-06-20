@@ -6,13 +6,16 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 import app.db.registry
+from app.api.routes.auth_routes import router as auth_router
 from app.api.routes.axis_routes import router as axis_router
 from app.api.routes.competency_routes import router as competency_router
 from app.api.routes.config_routes import router as config_router
 from app.api.routes.correction_routes import router as correction_router
 from app.api.routes.essay_routes import router as essay_router
-from app.api.routes.health_routes import router as health_router
+from app.api.routes.model_pricing_routes import router as model_pricing_router
 from app.api.routes.prompt_routes import router as prompt_router
+from app.api.routes.teacher_routes import router as teacher_router
+from app.api.routes.testimonial_routes import router as testimonial_router
 from app.api.routes.theme_routes import router as theme_router
 from app.api.routes.transcription_routes import router as transcription_router
 from app.api.routes.user_routes import router as user_router
@@ -55,7 +58,6 @@ app.add_middleware(
 )
 
 register_exception_handlers(app)
-app.include_router(health_router)
 app.include_router(user_router)
 app.include_router(axis_router)
 app.include_router(theme_router)
@@ -65,6 +67,10 @@ app.include_router(competency_router)
 app.include_router(transcription_router)
 app.include_router(prompt_router)
 app.include_router(config_router)
+app.include_router(teacher_router)
+app.include_router(auth_router)
+app.include_router(testimonial_router)
+app.include_router(model_pricing_router)
 
 
 @app.get('/', tags=['root'])

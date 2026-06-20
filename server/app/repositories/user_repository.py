@@ -2,6 +2,7 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from app.models.enums import UserRole
 from app.models.user import User
 
 
@@ -28,6 +29,10 @@ class UserRepository:
     def get_all(self) -> list[User]:
         """Get all users from the database"""
         return self.db.query(User).all()
+
+    def get_alumni(self) -> list[User]:
+        """Get all users with the ALUMNI role"""
+        return self.db.query(User).filter(User.role == UserRole.ALUMNI).all()
 
     def create(self, user: User) -> User:
         """Create and persist a new user"""

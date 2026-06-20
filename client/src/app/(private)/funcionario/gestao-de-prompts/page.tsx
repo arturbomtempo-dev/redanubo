@@ -8,6 +8,7 @@ import { ModelSelectorSection } from '@/components/prompts/ModelSelectorSection'
 import { PromptAgentGrid } from '@/components/prompts/PromptAgentGrid';
 import { PromptWorkspaceHeader } from '@/components/prompts/PromptWorkspaceHeader';
 import type { AiModelId } from '@/lib/model-cost-service';
+import { getAiModelOptions } from '@/lib/model-cost-service';
 import type { CompetencyCode, PromptAgentSummary } from '@/lib/prompt-service';
 import { getSelectedAiModel, listPromptAgents, updateSelectedAiModel } from '@/lib/prompt-service';
 
@@ -45,7 +46,12 @@ export default function GestaoDePromptsPage() {
             setIsSavingModel(true);
             const updatedModel = await updateSelectedAiModel(modelId);
             setSelectedModel(updatedModel);
-            toast.success('Modelo de IA atualizado com sucesso.');
+            const friendlyName =
+                getAiModelOptions().find((option) => option.id === updatedModel)?.name ??
+                updatedModel;
+            toast.success(
+                `Modelo trocado para ${friendlyName}. As próximas correções usarão este modelo.`,
+            );
         } catch {
             toast.error('Erro ao atualizar modelo de IA.');
         } finally {

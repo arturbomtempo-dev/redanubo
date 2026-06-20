@@ -1,6 +1,6 @@
 'use client';
 
-import { Document, Link, Page, StyleSheet, Text, View, pdf } from '@react-pdf/renderer';
+import { Document, Image, Link, Page, StyleSheet, Text, View, pdf } from '@react-pdf/renderer';
 
 import type { Theme } from '@/lib/essay-service';
 
@@ -166,6 +166,18 @@ const styles = StyleSheet.create({
         color: PDF_COLORS.textBody,
         lineHeight: 1.6,
     },
+    motivationalImage: {
+        maxHeight: 220,
+        objectFit: 'contain',
+        alignSelf: 'flex-start',
+        borderRadius: 4,
+    },
+    imageDescription: {
+        fontSize: 9,
+        color: PDF_COLORS.textBody,
+        lineHeight: 1.6,
+        marginTop: 6,
+    },
     footerNote: {
         marginTop: 20,
         padding: 10,
@@ -242,7 +254,21 @@ export function ThemeReportPDF({ theme }: ThemeReportPDFProps) {
                                 <Text style={styles.textTitle}>
                                     {text.title ?? `Texto ${i + 1}`}
                                 </Text>
-                                <Text style={styles.textContent}>{text.content}</Text>
+                                {text.kind === 'IMAGE' && text.image_url ? (
+                                    <View>
+                                        <Image
+                                            src={text.image_url}
+                                            style={styles.motivationalImage}
+                                        />
+                                        {text.content ? (
+                                            <Text style={styles.imageDescription}>
+                                                {text.content}
+                                            </Text>
+                                        ) : null}
+                                    </View>
+                                ) : (
+                                    <Text style={styles.textContent}>{text.content}</Text>
+                                )}
                             </View>
                         ))}
                     </>

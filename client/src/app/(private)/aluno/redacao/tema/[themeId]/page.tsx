@@ -19,6 +19,7 @@ export default function TemaPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [modalIndex, setModalIndex] = useState<number | null>(null);
     const [submittedEssay, setSubmittedEssay] = useState<StudentEssay | null>(null);
+    const [draftEssay, setDraftEssay] = useState<StudentEssay | null>(null);
     const [isPdfLoading, setIsPdfLoading] = useState(false);
 
     useEffect(() => {
@@ -42,10 +43,15 @@ export default function TemaPage() {
         if (!user?.id || !themeId) return;
         (async () => {
             const essays = await getStudentEssays(user.id);
-            const found = essays.find(
-                (e) => e.theme_id === themeId && e.status?.toUpperCase() !== 'DRAFT'
+            const themeEssays = essays.filter((e) => e.theme_id === themeId);
+            // Só conta como "enviada" depois de confirmar o envio para correção.
+            // SUBMITTED ainda é rascunho editável; o aluno pode continuar a redação.
+            const sent = themeEssays.find((e) =>
+                ['UNDER_REVIEW', 'CORRECTED'].includes(e.status?.toUpperCase() ?? '')
             );
-            setSubmittedEssay(found ?? null);
+            const draft = themeEssays.find((e) => e.status?.toUpperCase() === 'SUBMITTED');
+            setSubmittedEssay(sent ?? null);
+            setDraftEssay(draft ?? null);
         })();
     }, [user?.id, themeId]);
 
@@ -118,11 +124,17 @@ export default function TemaPage() {
                             {/* Start essay — only if can submit */}
                             {canSubmit && (
                                 <button
-                                    onClick={() => router.push(`/aluno/redacao?themeId=${themeId}`)}
+                                    onClick={() =>
+                                        router.push(
+                                            draftEssay
+                                                ? `/aluno/redacao/revisao?essayId=${draftEssay.id}&resume=true`
+                                                : `/aluno/redacao?themeId=${themeId}`
+                                        )
+                                    }
                                     className="bg-primary hover:bg-primary-dark text-surface flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold shadow-md transition-colors sm:w-auto md:w-full"
                                 >
                                     <FileText className="h-4 w-4" />
-                                    Começar redação
+                                    {draftEssay ? 'Continuar redação' : 'Começar redação'}
                                 </button>
                             )}
                             {/* PDF button — always shown */}

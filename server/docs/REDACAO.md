@@ -103,7 +103,7 @@ Se `photo` for enviado, a imagem é carregada no Cloudinary e a URL resultante �
 **Curl de exemplo — com upload de foto:**
 
 ```bash
-curl -X POST http://localhost:8000/essays \
+curl -X POST http://localhost:8001/essays \
   -F "transcription=A inteligência artificial representa um dos maiores avanços tecnológicos do século XXI." \
   -F "user_id=33333333-0000-0000-0000-000000000001" \
   -F "theme_id=22222222-0000-0000-0000-000000000001" \
@@ -113,7 +113,7 @@ curl -X POST http://localhost:8000/essays \
 **Curl de exemplo — sem foto:**
 
 ```bash
-curl -X POST http://localhost:8000/essays \
+curl -X POST http://localhost:8001/essays \
   -F "transcription=A inteligência artificial representa um dos maiores avanços tecnológicos do século XXI." \
   -F "user_id=33333333-0000-0000-0000-000000000001" \
   -F "theme_id=22222222-0000-0000-0000-000000000001"
@@ -128,7 +128,7 @@ Retorna uma lista de todas as redações no sistema, ordenadas por data de envio
 **Curl de exemplo:**
 
 ```bash
-curl http://localhost:8000/essays
+curl http://localhost:8001/essays
 ```
 
 **Resposta (200 OK):**
@@ -165,7 +165,7 @@ Retorna os dados completos de uma redação, incluindo o texto atual.
 **Curl de exemplo:**
 
 ```bash
-curl http://localhost:8000/essays/44444444-0000-0000-0000-000000000001
+curl http://localhost:8001/essays/44444444-0000-0000-0000-000000000001
 ```
 
 ---
@@ -187,7 +187,7 @@ ele corrige no front-end e envia o texto atualizado aqui.
 **Curl de exemplo:**
 
 ```bash
-curl -X PATCH http://localhost:8000/essays/44444444-0000-0000-0000-000000000001/transcription \
+curl -X PATCH http://localhost:8001/essays/44444444-0000-0000-0000-000000000001/transcription \
   -H "Content-Type: application/json" \
   -d '{
     "transcription": "Texto corrigido pelo usuário com parágrafos preservados.\n\nSegundo parágrafo da redação aqui."
@@ -209,7 +209,7 @@ Após esta chamada, o front-end deve chamar as rotas de correção passando o
 **Curl de exemplo:**
 
 ```bash
-curl -X PATCH http://localhost:8000/essays/44444444-0000-0000-0000-000000000001/submit
+curl -X PATCH http://localhost:8001/essays/44444444-0000-0000-0000-000000000001/submit
 ```
 
 **Resposta (200 OK):**
@@ -235,7 +235,7 @@ Retorna **lista vazia** se a redação ainda não tiver sido corrigida.
 **Curl de exemplo:**
 
 ```bash
-curl http://localhost:8000/essays/44444444-0000-0000-0000-000000000001/correction-results
+curl http://localhost:8001/essays/44444444-0000-0000-0000-000000000001/correction-results
 ```
 
 **Resposta (200 OK):**

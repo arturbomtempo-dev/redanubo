@@ -1,13 +1,23 @@
 import re
 from uuid import UUID
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
+from pydantic import (
+    AliasChoices,
+    BaseModel,
+    ConfigDict,
+    Field,
+    PrivateAttr,
+    field_validator,
+)
+
+from app.rag.interfaces import RetrievedReference
 
 
 class CompetencyEvaluationRequest(BaseModel):
     """Request payload for evaluating a single competency."""
 
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+    _rag_references: list[RetrievedReference] = PrivateAttr(default_factory=list)
 
     essay_text: str = Field(
         ...,
@@ -21,6 +31,18 @@ class CompetencyEvaluationRequest(BaseModel):
     theme: str | None = Field(default=None, max_length=300)
     motivational_texts: list[str] = Field(default_factory=list)
     essay_id: UUID | None = Field(default=None)
+
+    @property
+    def rag_references(self) -> list[RetrievedReference]:
+        """Internal RAG calibration references; never accepted from API input."""
+        return self._rag_references
+
+    def with_rag_references(
+        self, references: list[RetrievedReference]
+    ) -> 'CompetencyEvaluationRequest':
+        payload = self.model_copy()
+        payload._rag_references = list(references)
+        return payload
 
     @field_validator('essay_text')
     @classmethod
@@ -68,6 +90,21 @@ class CompetencyEvaluationResult(BaseModel):
     provider: str | None = None
     model: str | None = None
     competency_score_id: UUID | None = None
+    input_tokens: int | None = Field(default=None, ge=0)
+    output_tokens: int | None = Field(default=None, ge=0)
+
+
+class JudgeEvaluationResult(BaseModel):
+    """Result returned by the LLM-as-a-Judge agent (C6)."""
+
+    model_config = ConfigDict(extra='forbid')
+
+    status: str = Field(default='not_executed', min_length=2, max_length=60)
+    adjusted: bool = False
+    rationale: str | None = Field(default=None, max_length=2000)
+    provider: str | None = None
+    model: str | None = None
+    suggested_scores: dict[str, int] = Field(default_factory=dict)
 
 
 class FullCorrectionResult(BaseModel):
@@ -80,4 +117,5 @@ class FullCorrectionResult(BaseModel):
     summary: str
     overall_score: float | None = Field(default=None, ge=0, le=1000)
     competency_results: list[CompetencyEvaluationResult] = Field(default_factory=list)
+    judge_result: JudgeEvaluationResult | None = None
     raw_response: str | None = None

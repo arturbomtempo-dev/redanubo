@@ -14,6 +14,7 @@ import json
 import logging
 import sys
 import time
+from typing import TYPE_CHECKING
 
 import pika
 
@@ -24,6 +25,9 @@ from app.models.enums import EssayStatus
 from app.repositories.essay_repository import EssayRepository
 from app.services.competency_service import CompetencyService
 
+if TYPE_CHECKING:
+    from app.rag.retriever import Retriever
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s [%(levelname)s] %(name)s: %(message)s',
@@ -33,6 +37,10 @@ logger = logging.getLogger('correction_worker')
 
 MAX_RETRIES = 3
 RETRY_DELAY_SECONDS = 10
+
+# Built once at startup (loads the embedding model lazily on first use) and
+# reused across messages. None when RAG is disabled or its backend is down.
+_retriever: 'Retriever | None' = None
 
 
 def process_correction(essay_id: str) -> None:
@@ -52,7 +60,7 @@ def process_correction(essay_id: str) -> None:
 
         logger.info('Starting correction for essay %s', essay_id)
 
-        service = CompetencyService(db=db)
+        service = CompetencyService(db=db, retriever=_retriever)
         payload = service._build_payload_from_essay(essay.id)
         service.evaluate_all(payload)
 
@@ -118,48 +126,45 @@ def on_message(
         )
 
 
-_WORKER_RECONNECT_DELAY = 15  # seconds between reconnection attempts
-
-
 def main() -> None:
-    """Start the correction worker, reconnecting automatically on failure."""
-    while True:
-        connection = None
-        try:
-            logger.info(
-                'Connecting to RabbitMQ at %s:%s (vhost=%s)',
-                settings.rabbitmq_host,
-                settings.rabbitmq_port,
-                settings.rabbitmq_vhost,
-            )
-            connection = get_rabbitmq_connection()
-            channel = connection.channel()
-            channel.queue_declare(queue=settings.correction_queue, durable=True)
-            channel.basic_qos(prefetch_count=1)
-            channel.basic_consume(
-                queue=settings.correction_queue,
-                on_message_callback=on_message,
-            )
-            logger.info(
-                'Correction worker started. Waiting for messages on queue "%s"...',
-                settings.correction_queue,
-            )
-            channel.start_consuming()
-        except KeyboardInterrupt:
-            logger.info('Worker interrupted, shutting down.')
-            break
-        except Exception:
-            logger.exception(
-                'Worker connection lost. Reconnecting in %ds...',
-                _WORKER_RECONNECT_DELAY,
-            )
-            time.sleep(_WORKER_RECONNECT_DELAY)
-        finally:
-            if connection is not None and connection.is_open:
-                try:
-                    connection.close()
-                except Exception:
-                    pass
+    """Start the correction worker and begin consuming messages."""
+    global _retriever
+    if settings.rag_enabled:
+        from app.rag.factory import build_retriever
+
+        _retriever = build_retriever()
+        logger.info(
+            'RAG %s.',
+            'enabled'
+            if _retriever
+            else 'requested but unavailable (grading without it)',
+        )
+
+    logger.info(
+        'Connecting to RabbitMQ at %s:%s',
+        settings.rabbitmq_host,
+        settings.rabbitmq_port,
+    )
+    connection = get_rabbitmq_connection()
+    channel = connection.channel()
+    channel.queue_declare(queue=settings.correction_queue, durable=True)
+    channel.basic_qos(prefetch_count=1)
+    channel.basic_consume(
+        queue=settings.correction_queue,
+        on_message_callback=on_message,
+    )
+    logger.info(
+        'Correction worker started. Waiting for messages on queue "%s"...',
+        settings.correction_queue,
+    )
+
+    try:
+        channel.start_consuming()
+    except KeyboardInterrupt:
+        logger.info('Worker interrupted, shutting down.')
+        channel.stop_consuming()
+    finally:
+        connection.close()
 
 
 if __name__ == '__main__':

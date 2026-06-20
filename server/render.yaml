@@ -4,8 +4,9 @@ services:
     runtime: python
     region: ohio
     plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: alembic upgrade head && python seed.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    buildCommand: pip install -r requirements-rag.txt
+    preDeployCommand: alembic upgrade head
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.0
@@ -30,7 +31,7 @@ services:
       - key: RABBITMQ_HOST
         sync: false
       - key: RABBITMQ_PORT
-        value: "5671"
+        value: "5672"
       - key: RABBITMQ_USER
         sync: false
       - key: RABBITMQ_PASSWORD
@@ -49,6 +50,10 @@ services:
         value: gemini-2.5-flash
       - key: GEMINI_TIMEOUT_SECONDS
         value: "200"
+      - key: ENABLE_JUDGE_AGENT
+        value: "true"
+      - key: JUDGE_MAX_SCORE_DELTA
+        value: "40"
       - key: SMTP_HOST
         value: smtp.gmail.com
       - key: SMTP_PORT
@@ -57,3 +62,68 @@ services:
         sync: false
       - key: SMTP_PASSWORD
         sync: false
+      - key: RAG_ENABLED
+        value: "true"
+      - key: RAG_EMBEDDING_PROVIDER
+        value: gemini
+      - key: RAG_EMBEDDING_MODEL
+        value: text-embedding-004
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: QDRANT_COLLECTION
+        value: redacoes_referencia
+
+  - type: worker
+    name: redanubo-worker
+    runtime: python
+    region: ohio
+    plan: starter
+    buildCommand: pip install -r requirements-rag.txt
+    startCommand: python -m app.worker
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_NAME
+        sync: false
+      - key: RABBITMQ_HOST
+        sync: false
+      - key: RABBITMQ_PORT
+        value: "5672"
+      - key: RABBITMQ_USER
+        sync: false
+      - key: RABBITMQ_PASSWORD
+        sync: false
+      - key: RABBITMQ_VHOST
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_TIMEOUT_SECONDS
+        value: "200"
+      - key: ENABLE_JUDGE_AGENT
+        value: "true"
+      - key: JUDGE_MAX_SCORE_DELTA
+        value: "40"
+      - key: RAG_ENABLED
+        value: "true"
+      - key: RAG_EMBEDDING_PROVIDER
+        value: gemini
+      - key: RAG_EMBEDDING_MODEL
+        value: text-embedding-004
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: QDRANT_COLLECTION
+        value: redacoes_referencia

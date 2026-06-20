@@ -43,3 +43,11 @@ async def get_current_teacher_user(request: Request, db: Session = db_dependency
     if user.role != UserRole.TEACHER:
         raise HTTPException(status_code=403, detail='Forbidden: teacher only')
     return user
+
+
+async def get_current_alumni_user(request: Request, db: Session = db_dependency):
+    """Dependency that only allows authenticated alumni users."""
+    user = await get_current_user(request, db)
+    if user.role != UserRole.ALUMNI:
+        raise HTTPException(status_code=403, detail='Forbidden: alumni only')
+    return user

@@ -1,4 +1,4 @@
-from pydantic import computed_field, model_validator
+from pydantic import computed_field
 from pydantic_settings import BaseSettings
 
 
@@ -22,32 +22,41 @@ class Settings(BaseSettings):
     gemini_api_key: str | None = None
     gemini_model: str = 'gemini-2.5-flash'
     gemini_timeout_seconds: int = 20
+    enable_judge_agent: bool = True
+    judge_max_score_delta: int = 40
 
     cors_allowed_origins: str = 'http://localhost:3000'
 
     use_mock_fallback: bool = True
 
+    # RAG (retrieval-augmented grading). Off by default; see HANDOFF_RAG.md.
+    rag_enabled: bool = False
+    rag_top_k: int = 3
+    rag_score_floor: float = 0.5
+    rag_justification_char_limit: int = 600
+    rag_embedding_provider: str = 'gemini'
+    rag_embedding_model: str = 'text-embedding-004'
+    rag_vector_store: str = 'qdrant'
+    qdrant_host: str = 'localhost'
+    qdrant_port: int = 6333
+    qdrant_collection: str = 'redacoes_referencia'
+    qdrant_url: str | None = None
+    qdrant_api_key: str | None = None
+
     rabbitmq_host: str = 'localhost'
     rabbitmq_port: int = 5672
     rabbitmq_user: str = 'guest'
     rabbitmq_password: str = 'guest'
-    # CloudAMQP virtual host = username on shared plans; '/' for local dev
     rabbitmq_vhost: str = '/'
     correction_queue: str = 'essay_corrections'
-
-    @model_validator(mode='after')
-    def set_rabbitmq_vhost(self) -> 'Settings':
-        """On CloudAMQP shared plans the vhost equals the username.
-        If RABBITMQ_VHOST was not explicitly set (still the default '/'),
-        and the user is not the local guest, use the username as vhost."""
-        if self.rabbitmq_vhost == '/' and self.rabbitmq_user not in ('guest', ''):
-            self.rabbitmq_vhost = self.rabbitmq_user
-        return self
 
     smtp_host: str = 'smtp.gmail.com'
     smtp_port: int = 587
     smtp_user: str | None = None
     smtp_password: str | None = None
+
+    usd_to_brl: float = 5.0
+    cost_estimate_window_size: int = 50
 
     class Config:
         env_file = '.env'

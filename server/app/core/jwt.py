@@ -38,6 +38,21 @@ def create_access_token(
     return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
 
 
+def create_magic_link_token(user_id: str, role: UserRole | str) -> str:
+    """Create a 7-day JWT for magic-link email authentication.
+
+    The ``token_type`` is set to ``'magic_link'`` so it cannot be used as a
+    regular access token. Exchange it at ``GET /auth/magic-link?token=<token>``
+    to obtain a standard access + refresh token pair.
+    """
+    return create_access_token(
+        user_id=user_id,
+        role=role,
+        token_duration=timedelta(days=7),
+        token_type='magic_link',
+    )
+
+
 def verify_token(token: str, expected_type: str | None = None) -> dict:
     """Decode and verify JWT, returning its payload dict.
 

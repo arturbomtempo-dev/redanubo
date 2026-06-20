@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-A correção de redação do RedaNubo utiliza uma **arquitetura multi-agente em cascata**. Em vez de um único agente de IA, existem **5 agentes independentes**, cada um responsável por avaliar uma competência do ENEM:
+A correção de redação do RedaNubo utiliza uma **arquitetura multi-agente em cascata**. Em vez de um único agente de IA, existem **6 agentes no fluxo**: 5 agentes de competência (C1-C5) + 1 agente auditor final (C6, LLM-as-a-Judge):
 
 | Agente | Competência                         | Descrição                                                |
 | ------ | ----------------------------------- | -------------------------------------------------------- |
@@ -11,8 +11,9 @@ A correção de redação do RedaNubo utiliza uma **arquitetura multi-agente em 
 | C3     | Seleção e organização de argumentos | Qualidade argumentativa e informatividade                |
 | C4     | Coesão e mecanismos linguísticos    | Uso de conectivos e elementos coesivos                   |
 | C5     | Proposta de intervenção             | Solução detalhada e viável para o problema               |
+| C6     | LLM-as-a-Judge                      | Auditoria final de consistência antes da nota final      |
 
-Cada agente é executado de forma **independente e sequencial (cascata)**: C1 → C2 → C3 → C4 → C5. Isso permite maior performance, prompts especializados por competência e facilidade de manutenção.
+Cada agente é executado de forma **independente e sequencial (cascata)**: C2 (prioridade) → C1 → C3 → C4 → C5 → C6 (Judge). Isso permite maior performance, prompts especializados por competência e uma auditoria final de qualidade.
 
 ## Estado atual
 
@@ -20,8 +21,9 @@ Cada agente é executado de forma **independente e sequencial (cascata)**: C1 �
 - **C2 implementado**: avalia a competência 2 (compreensão da proposta, tipo textual e repertório sociocultural) via Gemini. **Regra de anulação**: se C2 atribui nota 0, toda a redação é anulada e as demais competências recebem 0 automaticamente.
 - **C3 implementado**: avalia a competência 3 via Gemini com calibração dupla.
 - **C4 implementado**: avalia a competência 4 via Gemini com prompt versionado no banco.
-- C5 está criado como **placeholder** (retorna `status: pending_module`).
-- A rota geral `/corrections/essay` continua funcional (correção bruta via Gemini + cascata dos 5 agentes).
+- **C5 implementado**: avalia a competência 5 via Gemini e aplica calibração interna.
+- **C6 implementado**: executa o padrão **LLM-as-a-Judge** depois do C5 e antes da nota final.
+- A rota geral `/corrections/essay` continua funcional (correção bruta via Gemini + cascata completa).
 - As rotas individuais por competência estão disponíveis.
 - A **rota de transcrição `/transcription`** está totalmente implementada com pipeline multimodal (Gemini Vision + EasyOCR com fallback).
 
@@ -38,7 +40,7 @@ Conforme as regras oficiais do ENEM, a Competência 2 é avaliada com **priorida
 
 ### Ordem de execução na cascata
 
-A cascata de correção executa na seguinte ordem: **C2 (prioridade) → C1 → C3 → C4 → C5**. Os resultados são retornados na ordem canônica: C1, C2, C3, C4, C5.
+A cascata de correção executa na seguinte ordem: **C2 (prioridade) → C1 → C3 → C4 → C5 → C6 (Judge)**. Os resultados de competência continuam sendo retornados na ordem canônica: C1, C2, C3, C4, C5.
 
 ## Correção assíncrona com RabbitMQ
 
@@ -52,7 +54,7 @@ Aluno submete redação (PATCH /essays/{id}/submit)
 
 Worker (python -m app.worker)
   └─→ Consome mensagem da fila
-  └─→ Executa cascata completa (C2 → C1 → C3 → C4 → C5)
+  └─→ Executa cascata completa (C2 → C1 → C3 → C4 → C5 → C6)
   └─→ Persiste notas em essay_corrections + competency_scores
   └─→ Muda status da redação para CORRECTED
 
@@ -83,7 +85,7 @@ O fluxo anterior fazia o frontend chamar a IA 5 vezes em sequência (uma por com
 | Variável            | Padrão              | Descrição                 |
 | ------------------- | ------------------- | ------------------------- |
 | `RABBITMQ_HOST`     | `localhost`         | Host do broker RabbitMQ   |
-| `RABBITMQ_PORT`     | `5672`              | Porta AMQP                |
+| `RABBITMQ_PORT`     | `5673`              | Porta AMQP                |
 | `RABBITMQ_USER`     | `guest`             | Usuário de autenticação   |
 | `RABBITMQ_PASSWORD` | `guest`             | Senha de autenticação     |
 | `CORRECTION_QUEUE`  | `essay_corrections` | Nome da fila de correções |
@@ -173,8 +175,16 @@ Use o arquivo `.env.example` como referência e preencha no `.env`:
 - `GEMINI_API_KEY`
 - `GEMINI_MODEL` (padrão: `gemini-2.5-flash`)
 - `GEMINI_TIMEOUT_SECONDS` (padrão: `200`)
+- `ENABLE_JUDGE_AGENT` (padrão: `true`)
+- `JUDGE_MAX_SCORE_DELTA` (padrão: `40`)
 
 > **Atenção ao timeout:** o valor padrão foi aumentado para `200` segundos. O modelo `gemini-2.5-flash` realiza raciocínio mais profundo e, com prompts longos (rubrica completa da competência + textos motivadores + redação), pode levar entre 30 e 90 segundos para responder. Valores abaixo de 60 segundos causam erros 504 em avaliações completas.
+
+## Preço por token e estimativa de custo
+
+Cada chamada do Gemini retorna `usageMetadata.{promptTokenCount, candidatesTokenCount}`. Esses valores são persistidos em `ai_token_usage` pelos agentes C1–C5 e pela transcrição, por `CompetencyService.evaluate_all` (gravação best-effort: falhas de telemetria nunca abortam a correção).
+
+A tabela `ai_model_pricing` armazena `input_price_per_million_tokens` e `output_price_per_million_tokens` em USD, atualizadas pelo funcionário via modal em `/funcionario/gestao-de-prompts`. As rotas em `/config/precos-modelos/*` (staff-only) cobrem listagem, upsert e a estimativa de custo (`GET /config/precos-modelos/estimativa/{model_name}`), calculada como `(avg_input * input_price + avg_output * output_price) / 1_000_000 * USD_TO_BRL` sobre as últimas `COST_ESTIMATE_WINDOW_SIZE` corrigidas do modelo (default 50). O câmbio `USD_TO_BRL` é configurável via env (default 5.0).
 
 ## Endpoints
 
@@ -183,7 +193,7 @@ Use o arquivo `.env.example` como referência e preencha no `.env`:
 - Método: `POST`
 - URL: `/corrections/essay`
 - Body: `application/json`
-- Descrição: Executa a correção geral via Gemini + cascata dos 5 agentes de competência. Retorna nota final agregada.
+- Descrição: Executa a correção geral via Gemini + cascata com C1-C5 e auditoria final C6. Retorna nota final agregada.
 
 ### Competências individuais
 
@@ -208,8 +218,8 @@ docker compose up -d
 
 Isso sobe dois containers:
 
-- **postgres-reda-nubo** na porta `5433` (configurável via `DB_PORT` no `.env`)
-- **rabbitmq-reda-nubo** na porta `5672` (AMQP) e `15672` (painel web de gerenciamento)
+- **postgres-reda-nubo** na porta `5434` (configurável via `DB_PORT` no `.env`)
+- **rabbitmq-reda-nubo** na porta `5673` (AMQP) e `15673` (painel web de gerenciamento)
 
 ### Executar as migrations
 
@@ -265,7 +275,7 @@ Configuração de conexão:
 | Campo        | Valor          |
 | ------------ | -------------- |
 | **Host**     | `localhost`    |
-| **Port**     | `5433`         |
+| **Port**     | `5434`         |
 | **Database** | `reda-nubo-db` |
 | **User**     | `admin`        |
 | **Password** | `admin`        |
@@ -312,7 +322,7 @@ Se a validação falhar, a API responde no padrão já centralizado de erros da 
 ### Endpoint
 
 - **Método:** `POST`
-- **URL:** `http://localhost:8000/corrections/competency/c1`
+- URL:** `http://localhost:8001/corrections/competency/c1`
 - **Content-Type:** `application/json`
 
 ### Campos do body
@@ -329,7 +339,7 @@ Se a validação falhar, a API responde no padrão já centralizado de erros da 
 Usa a redação com `essay_id = 44444444-0000-0000-0000-000000000001` já inserida pela seed, junto com os três textos motivadores do tema de IA.
 
 ```
-POST http://localhost:8000/corrections/competency/c1
+POST http://localhost:8001/corrections/competency/c1
 ```
 
 ```json
@@ -457,8 +467,8 @@ O fluxo segue camadas, SRP e padrão Adapter:
    - `theme_routes.py`: CRUD de temas com eixos e textos motivadores (`/themes`)
    - `axis_routes.py`: CRUD de eixos temáticos (`/axes`)
 2. **Serviços** (`app/services/`): orquestram lógica de negócio.
-   - `correction_service.py`: correção geral + cascata dos 5 agentes
-   - `competency_service.py`: orquestra os 5 agentes de competência
+   - `correction_service.py`: correção geral + cascata com auditoria final C6
+   - `competency_service.py`: orquestra C1-C5 e aplica o C6 (Judge)
    - `transcription_service.py`: transcrição via Gemini Vision
    - `essay_service.py`: ciclo de vida da redação (salvar → editar → submeter)
    - `theme_service.py`: criação e gestão de temas com eixos e textos motivadores
@@ -467,7 +477,8 @@ O fluxo segue camadas, SRP e padrão Adapter:
    - `correction/base.py`: Protocol do provider de correção geral
    - `correction/gemini_adapter.py`: integração com Gemini
    - `competency/base.py`: Protocol do agente de competência
-   - `competency/c1_agent.py..c5_agent.py`: 5 agentes independentes (placeholders)
+   - `competency/c1_agent.py..c5_agent.py`: 5 agentes de competência
+   - `competency/c6_judge_agent.py`: agente auditor LLM-as-a-Judge
    - `transcription/gemini_vision_adapter.py`: Gemini Vision para transcrição de imagens
 4. **Schemas** (`app/schemas/`): contratos de entrada/saída.
    - `correction_schema.py`: schemas da correção geral

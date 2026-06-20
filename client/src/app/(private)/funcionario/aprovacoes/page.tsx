@@ -11,6 +11,7 @@ import {
     getThemesReleaseStatus,
     releaseThemeResults,
 } from '@/lib/result-release-service';
+import { BulkReleaseDialog } from '@/components/themes/BulkReleaseDialog';
 
 const ITEMS_PER_PAGE = 4;
 
@@ -19,6 +20,7 @@ export default function LiberacaoDeNotasPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [releasingThemeId, setReleasingThemeId] = useState<string | null>(null);
     const [isReleasingBulk, setIsReleasingBulk] = useState(false);
+    const [isBulkReleaseOpen, setIsBulkReleaseOpen] = useState(false);
     const [titleFilter, setTitleFilter] = useState('');
     const [weekFilter, setWeekFilter] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
@@ -73,9 +75,13 @@ export default function LiberacaoDeNotasPage() {
         currentPage * ITEMS_PER_PAGE
     );
 
-    const pendingThemeIds = filteredThemes
-        .filter((t) => t.has_pending_release && t.all_corrected)
-        .map((t) => t.id);
+    const pendingThemes = useMemo(() => {
+        return filteredThemes.filter((t) => t.has_pending_release && t.all_corrected);
+    }, [filteredThemes]);
+
+    const pendingThemeIds = useMemo(() => {
+        return pendingThemes.map((t) => t.id);
+    }, [pendingThemes]);
 
     function handleClearFilters() {
         setTitleFilter('');
@@ -134,8 +140,8 @@ export default function LiberacaoDeNotasPage() {
                         </p>
                     </div>
                     <button
-                        onClick={handleBulkRelease}
-                        disabled={isReleasingBulk || pendingThemeIds.length === 0}
+                        onClick={() => setIsBulkReleaseOpen(true)}
+                        disabled={isReleasingBulk || pendingThemes.length === 0}
                         className="bg-primary hover:bg-primary-dark text-surface flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition disabled:opacity-50"
                     >
                         {isReleasingBulk ? (
@@ -314,6 +320,13 @@ export default function LiberacaoDeNotasPage() {
                     )}
                 </div>
             </div>
+
+            <BulkReleaseDialog
+                open={isBulkReleaseOpen}
+                onOpenChange={setIsBulkReleaseOpen}
+                pendingThemes={pendingThemes}
+                onConfirm={handleBulkRelease}
+            />
         </div>
     );
 }

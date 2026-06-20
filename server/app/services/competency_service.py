@@ -1,4 +1,5 @@
 import logging
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 from sqlalchemy.orm import Session
@@ -9,11 +10,14 @@ from app.adapters.competency.c2_agent import C2Agent
 from app.adapters.competency.c3_agent import C3Agent
 from app.adapters.competency.c4_agent import C4Agent
 from app.adapters.competency.c5_agent import C5Agent
+from app.adapters.competency.c6_judge_agent import C6JudgeAgent
 from app.adapters.mock.fallback_data import MOCK_COMPETENCY_RESULTS
 from app.core.config import settings
 from app.exceptions.base import DomainValidationError, NotFoundError
 from app.models.enums import CompetencyCode
-from app.repositories.competency_observation_repository import CompetencyObservationRepository
+from app.repositories.competency_observation_repository import (
+    CompetencyObservationRepository,
+)
 from app.repositories.competency_score_repository import CompetencyScoreRepository
 from app.repositories.essay_repository import EssayRepository
 from app.repositories.prompt_repository import PromptRepository
@@ -22,8 +26,13 @@ from app.schemas.competency_schema import (
     CompetencyEvaluationRequest,
     CompetencyEvaluationResult,
     FullCorrectionResult,
+    JudgeEvaluationResult,
 )
 from app.services.model_config_service import ModelConfigService
+from app.services.model_pricing_service import ModelPricingService
+
+if TYPE_CHECKING:
+    from app.rag.retriever import Retriever
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +43,8 @@ COMPETENCY_AGENTS: dict[str, type[CompetencyAgent]] = {
     'C4': C4Agent,
     'C5': C5Agent,
 }
+CANONICAL_COMPETENCY_ORDER = ['C1', 'C2', 'C3', 'C4', 'C5']
+VALID_ENEM_SCORES = [0, 40, 80, 120, 160, 200]
 
 
 class CompetencyService:
@@ -44,10 +55,19 @@ class CompetencyService:
         agents: dict[str, CompetencyAgent] | None = None,
         db: Session | None = None,
         model_name: str | None = None,
+        judge_agent: C6JudgeAgent | None = None,
+        retriever: 'Retriever | None' = None,
     ):
         self.db = db
         self.agents = agents or {}
         self.model_name = model_name or self._resolve_model_name()
+        self.judge_agent = judge_agent
+        self.retriever = retriever
+        self._last_judge_result: JudgeEvaluationResult | None = None
+
+    @property
+    def last_judge_result(self) -> JudgeEvaluationResult | None:
+        return self._last_judge_result
 
     def _resolve_model_name(self) -> str | None:
         if not self.db:
@@ -78,6 +98,11 @@ class CompetencyService:
             )
 
         return agent_class(model_name=self.model_name)
+
+    def _build_judge_agent(self) -> C6JudgeAgent:
+        if self.judge_agent is not None:
+            return self.judge_agent
+        return C6JudgeAgent(model_name=self.model_name)
 
     def _build_payload_from_essay(self, essay_id: UUID) -> CompetencyEvaluationRequest:
         if not self.db:
@@ -120,7 +145,6 @@ class CompetencyService:
         )
 
     def _build_mock_result(self, competency_code: str) -> CompetencyEvaluationResult:
-        """Build a mock result from fallback data for a given competency."""
         code_upper = competency_code.upper()
         mock = MOCK_COMPETENCY_RESULTS[code_upper]
         agent_class = COMPETENCY_AGENTS.get(code_upper)
@@ -138,18 +162,12 @@ class CompetencyService:
         )
 
     def _build_all_mock_results(self) -> list[CompetencyEvaluationResult]:
-        """Build mock results for ALL competencies (all-or-nothing fallback)."""
-        canonical_order = ['C1', 'C2', 'C3', 'C4', 'C5']
-        return [self._build_mock_result(code) for code in canonical_order]
+        return [self._build_mock_result(code) for code in CANONICAL_COMPETENCY_ORDER]
 
     def evaluate_single(
         self, competency_code: str, payload: CompetencyEvaluationRequest
     ) -> CompetencyEvaluationResult:
-        """Evaluate a single competency.
-
-        When called individually (not from ``evaluate_all``), falls back to
-        mock data on API errors if ``USE_MOCK_FALLBACK`` is enabled.
-        """
+        """Evaluate a single competency with independent fallback support."""
         agent = self._build_agent(competency_code)
 
         try:
@@ -158,7 +176,7 @@ class CompetencyService:
             code_upper = competency_code.upper()
             if settings.use_mock_fallback and code_upper in MOCK_COMPETENCY_RESULTS:
                 logger.warning(
-                    '%s agent failed (%s) — using mock fallback '
+                    '%s agent failed (%s) - using mock fallback '
                     '(USE_MOCK_FALLBACK=true).',
                     code_upper,
                     exc,
@@ -179,6 +197,7 @@ class CompetencyService:
             )
             if result.details:
                 obs_repo.create_observations(saved_score.id, result.details)
+            score_repo.recalculate_total_score(correction.id)
             result = result.model_copy(update={'competency_score_id': saved_score.id})
 
         return result
@@ -186,25 +205,9 @@ class CompetencyService:
     def _evaluate_without_fallback(
         self, competency_code: str, payload: CompetencyEvaluationRequest
     ) -> CompetencyEvaluationResult:
-        """Evaluate a single competency letting exceptions propagate."""
+        """Evaluate a single competency without fallback and without persistence."""
         agent = self._build_agent(competency_code)
-        result = agent.evaluate(payload)
-
-        if self.db and payload.essay_id and result.status == 'evaluated':
-            score_repo = CompetencyScoreRepository(self.db)
-            obs_repo = CompetencyObservationRepository(self.db)
-            correction = score_repo.get_or_create_correction(payload.essay_id)
-            saved_score = score_repo.create_competency_score(
-                correction_id=correction.id,
-                competency_code=competency_code.upper(),
-                score=int(result.score) if result.score is not None else None,
-                comment=result.justification,
-            )
-            if result.details:
-                obs_repo.create_observations(saved_score.id, result.details)
-            result = result.model_copy(update={'competency_score_id': saved_score.id})
-
-        return result
+        return agent.evaluate(payload)
 
     def evaluate_single_from_essay(
         self, competency_code: str, essay_id: UUID
@@ -215,7 +218,6 @@ class CompetencyService:
     def _build_nullified_result(
         self, competency_code: str, c2_justification: str | None
     ) -> CompetencyEvaluationResult:
-        """Build a zero-score result for a competency nullified by C2."""
         agent_class = COMPETENCY_AGENTS.get(competency_code)
         title = agent_class.competency_title if agent_class else competency_code
 
@@ -225,72 +227,18 @@ class CompetencyService:
             score=0,
             status='nullified_by_c2',
             justification=(
-                'Competência anulada: a Competência 2 (Compreensão da proposta) '
-                'recebeu nota 0, o que anula toda a redação conforme as regras '
-                'do ENEM. Motivo da anulação na C2: '
-                + (c2_justification or 'não informado.')
+                'Competência anulada: a Competência 2 recebeu nota 0, '
+                'o que anula toda a redação conforme as regras do ENEM. '
+                'Motivo: ' + (c2_justification or 'não informado.')
             ),
             details=[],
             provider=None,
             model=None,
         )
 
-    def evaluate_all(
-        self, payload: CompetencyEvaluationRequest
-    ) -> list[CompetencyEvaluationResult]:
-        """Evaluate all competencies in cascade with C2-priority nullification.
-
-        The cascade evaluates C2 first. If C2 scores 0 (off-topic, wrong text
-        type, blank essay), the entire essay is nullified: all remaining
-        competencies automatically receive score 0.
-
-        Mock fallback is **all-or-nothing**: if any competency agent fails and
-        ``USE_MOCK_FALLBACK`` is enabled, ALL competencies use mock data to
-        ensure consistency (no partial real/mock mix in a single correction).
-
-        Execution order: C2 (priority) → C1 → C3 → C4 → C5.
-        Results are returned in canonical order: C1, C2, C3, C4, C5.
-        """
-        try:
-            return self._evaluate_all_cascade(payload)
-        except Exception as exc:
-            if not settings.use_mock_fallback:
-                raise
-            logger.warning(
-                'Cascade evaluation failed (%s) — falling back to '
-                'mock data for ALL competencies (USE_MOCK_FALLBACK=true).',
-                exc,
-            )
-            results = self._build_all_mock_results()
-            self._persist_results(results, payload)
-            return results
-
-    def _persist_results(
-        self,
-        results: list[CompetencyEvaluationResult],
-        payload: CompetencyEvaluationRequest,
-    ) -> None:
-        """Persist a list of competency results to the database."""
-        if not self.db or not payload.essay_id:
-            return
-        score_repo = CompetencyScoreRepository(self.db)
-        obs_repo = CompetencyObservationRepository(self.db)
-        correction = score_repo.get_or_create_correction(payload.essay_id)
-        for result in results:
-            if result.status == 'evaluated':
-                saved_score = score_repo.create_competency_score(
-                    correction_id=correction.id,
-                    competency_code=result.competency_code,
-                    score=(int(result.score) if result.score is not None else None),
-                    comment=result.justification,
-                )
-                if result.details:
-                    obs_repo.create_observations(saved_score.id, result.details)
-
     def _evaluate_all_cascade(
         self, payload: CompetencyEvaluationRequest
     ) -> list[CompetencyEvaluationResult]:
-        """Run the real cascade (no fallback). Exceptions propagate up."""
         c2_result = self._evaluate_without_fallback('C2', payload)
 
         c2_nullifies = (
@@ -299,54 +247,258 @@ class CompetencyService:
             and int(c2_result.score) == 0
         )
 
-        remaining_codes = ['C1', 'C3', 'C4', 'C5']
-
         if c2_nullifies:
             remaining_results = {
                 code: self._build_nullified_result(code, c2_result.justification)
-                for code in remaining_codes
+                for code in ['C1', 'C3', 'C4', 'C5']
             }
-            if self.db and payload.essay_id:
-                score_repo = CompetencyScoreRepository(self.db)
-                correction = score_repo.get_or_create_correction(payload.essay_id)
-                for code in remaining_codes:
-                    score_repo.create_competency_score(
-                        correction_id=correction.id,
-                        competency_code=code,
-                        score=0,
-                        comment=remaining_results[code].justification,
-                    )
         else:
             remaining_results = {
                 code: self._evaluate_without_fallback(code, payload)
-                for code in remaining_codes
+                for code in ['C1', 'C3', 'C4', 'C5']
             }
 
-        canonical_order = ['C1', 'C2', 'C3', 'C4', 'C5']
         all_results = {'C2': c2_result, **remaining_results}
-        return [all_results[code] for code in canonical_order]
+        return [all_results[code] for code in CANONICAL_COMPETENCY_ORDER]
+
+    def _snap_to_valid_score(self, value: int) -> int:
+        return min(VALID_ENEM_SCORES, key=lambda item: abs(item - value))
+
+    def _run_judge_if_eligible(
+        self,
+        payload: CompetencyEvaluationRequest,
+        results: list[CompetencyEvaluationResult],
+    ) -> tuple[list[CompetencyEvaluationResult], JudgeEvaluationResult]:
+        if not settings.enable_judge_agent:
+            return results, JudgeEvaluationResult(
+                status='judge_disabled',
+                adjusted=False,
+                rationale='Judge agent disabled by configuration.',
+                provider=None,
+                model=None,
+            )
+
+        c2_score = next(
+            (
+                int(result.score)
+                for result in results
+                if result.competency_code == 'C2' and result.score is not None
+            ),
+            None,
+        )
+        if c2_score == 0:
+            return results, JudgeEvaluationResult(
+                status='skipped_c2_nullified',
+                adjusted=False,
+                rationale='Judge skipped because essay was nullified by C2.',
+                provider=None,
+                model=None,
+            )
+
+        if any(
+            result.status != 'evaluated' or result.score is None for result in results
+        ):
+            return results, JudgeEvaluationResult(
+                status='skipped_incomplete_results',
+                adjusted=False,
+                rationale='Judge skipped because not all competencies were evaluated.',
+                provider=None,
+                model=None,
+            )
+
+        judge_result = self._build_judge_agent().evaluate(payload, results)
+        if judge_result.status != 'evaluated' or not judge_result.suggested_scores:
+            return results, judge_result
+
+        max_delta = max(int(settings.judge_max_score_delta), 0)
+        adjusted_results: list[CompetencyEvaluationResult] = []
+        changed = False
+
+        for result in results:
+            suggested = judge_result.suggested_scores.get(result.competency_code)
+            if suggested is None or result.score is None:
+                adjusted_results.append(result)
+                continue
+
+            current = int(result.score)
+            target = int(suggested)
+            delta = target - current
+
+            if max_delta == 0:
+                applied = current
+            elif abs(delta) <= max_delta:
+                applied = target
+            else:
+                applied = current + (max_delta if delta > 0 else -max_delta)
+                applied = self._snap_to_valid_score(applied)
+
+            if applied != current:
+                changed = True
+                details = list(result.details)
+                details.append(
+                    f'LLM-as-a-Judge adjusted score from {current} to {applied}.'
+                )
+                adjusted_results.append(
+                    result.model_copy(update={'score': applied, 'details': details})
+                )
+            else:
+                adjusted_results.append(result)
+
+        return adjusted_results, judge_result.model_copy(update={'adjusted': changed})
+
+    def _persist_results(
+        self,
+        results: list[CompetencyEvaluationResult],
+        payload: CompetencyEvaluationRequest,
+    ) -> list[CompetencyEvaluationResult]:
+        if not self.db or not payload.essay_id:
+            return results
+
+        score_repo = CompetencyScoreRepository(self.db)
+        obs_repo = CompetencyObservationRepository(self.db)
+        correction = score_repo.get_or_create_correction(payload.essay_id)
+        persisted_results: list[CompetencyEvaluationResult] = []
+
+        for result in results:
+            if result.score is None:
+                persisted_results.append(result)
+                continue
+
+            saved_score = score_repo.create_competency_score(
+                correction_id=correction.id,
+                competency_code=result.competency_code,
+                score=int(result.score),
+                comment=result.justification,
+            )
+            if result.details:
+                obs_repo.create_observations(saved_score.id, result.details)
+            persisted_results.append(
+                result.model_copy(update={'competency_score_id': saved_score.id})
+            )
+
+        score_repo.recalculate_total_score(correction.id)
+        return persisted_results
+
+    def _record_usage_for_results(
+        self,
+        results: list[CompetencyEvaluationResult],
+        payload: CompetencyEvaluationRequest,
+    ) -> None:
+        """Persist token usage for each agent run. Best-effort; never raises."""
+        if not self.db or not self.model_name:
+            return
+        try:
+            pricing_service = ModelPricingService(self.db)
+        except Exception as exc:  # noqa: BLE001 - telemetry only
+            logger.warning('Skipping token usage telemetry: %s', exc)
+            return
+
+        for result in results:
+            if result.input_tokens is None and result.output_tokens is None:
+                continue
+            pricing_service.record_token_usage(
+                model_name=result.model or self.model_name,
+                competency_code=result.competency_code,
+                input_tokens=result.input_tokens,
+                output_tokens=result.output_tokens,
+                essay_id=payload.essay_id,
+            )
+
+    def _attach_rag_references(
+        self, payload: CompetencyEvaluationRequest
+    ) -> CompetencyEvaluationRequest:
+        """Retrieve same-theme human references and attach them to the payload.
+
+        Best-effort: any failure (or RAG disabled) leaves the payload unchanged,
+        so grading proceeds exactly as without RAG.
+        """
+        if not settings.rag_enabled or self.retriever is None:
+            return payload
+        try:
+            exclude_ids = [str(payload.essay_id)] if payload.essay_id else None
+            references = self.retriever.retrieve(
+                payload.essay_text, payload.theme, exclude_ids=exclude_ids
+            )
+        except Exception as exc:  # noqa: BLE001 - degrade gracefully
+            logger.warning('RAG retrieval failed, grading without it: %s', exc)
+            return payload
+        if not references:
+            return payload
+        logger.info(
+            'RAG: injected %d reference(s) for theme "%s".',
+            len(references),
+            payload.theme,
+        )
+        return payload.with_rag_references(references)
+
+    def evaluate_all(
+        self, payload: CompetencyEvaluationRequest
+    ) -> list[CompetencyEvaluationResult]:
+        """Evaluate full C2-priority cascade and apply C6 judge before persistence."""
+        self._last_judge_result = None
+        logger.info(
+            'Correction starting essay_id=%s model=%s',
+            payload.essay_id,
+            self.model_name,
+        )
+        payload = self._attach_rag_references(payload)
+        try:
+            results = self._evaluate_all_cascade(payload)
+            results, judge_result = self._run_judge_if_eligible(payload, results)
+            results = self._persist_results(results, payload)
+            self._record_usage_for_results(results, payload)
+            self._last_judge_result = judge_result
+            return results
+        except Exception as exc:
+            if not settings.use_mock_fallback:
+                raise
+            logger.warning(
+                'Cascade evaluation failed (%s) - falling back to '
+                'mock data for ALL competencies (USE_MOCK_FALLBACK=true).',
+                exc,
+            )
+            mock_results = self._build_all_mock_results()
+            mock_results, judge_result = self._run_judge_if_eligible(
+                payload, mock_results
+            )
+            mock_results = self._persist_results(mock_results, payload)
+            self._last_judge_result = judge_result
+            return mock_results
 
     def full_correction(
         self, payload: CompetencyEvaluationRequest
     ) -> FullCorrectionResult:
-        """Run all competency agents in cascade and produce a full correction result."""
         competency_results = self.evaluate_all(payload)
 
         scores = [r.score for r in competency_results if r.score is not None]
         overall_score = sum(scores) if scores else None
 
         c2_nullified = any(r.status == 'nullified_by_c2' for r in competency_results)
-        summary = (
-            'Redação anulada: fuga ao tema ou tipo textual inadequado '
-            'identificado pela Competência 2. Nota final: 0.'
-            if c2_nullified
-            else 'Correção completa por agentes de competência.'
+        judge_adjusted = bool(
+            self._last_judge_result and self._last_judge_result.adjusted
         )
+
+        if c2_nullified:
+            summary = (
+                'Redação anulada: fuga ao tema ou tipo textual inadequado '
+                'identificado pela Competência 2. Nota final: 0.'
+            )
+        elif judge_adjusted:
+            summary = (
+                'Correção completa por agentes de competência com calibração '
+                'final LLM-as-a-Judge.'
+            )
+        else:
+            summary = (
+                'Correção completa por agentes de competência com etapa final '
+                'de auditoria LLM-as-a-Judge.'
+            )
 
         return FullCorrectionResult(
             provider='multi_agent',
-            model='cascade_v1',
+            model='cascade_v2_with_judge',
             summary=summary,
             overall_score=overall_score,
             competency_results=competency_results,
+            judge_result=self._last_judge_result,
         )

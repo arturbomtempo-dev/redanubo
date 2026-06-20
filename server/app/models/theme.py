@@ -5,6 +5,7 @@ from sqlalchemy import (
     Column,
     Date,
     DateTime,
+    Enum,
     ForeignKey,
     Integer,
     String,
@@ -14,6 +15,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
 
 from app.db.base import Base
+from app.models.enums import MotivationalTextKind
 
 
 class Theme(Base):
@@ -60,3 +62,10 @@ class MotivationalText(Base):
     theme_id = Column(UUID(as_uuid=True), ForeignKey('themes.id'), nullable=False)
     title = Column(String(300), nullable=True)
     content = Column(String(5000), nullable=False)
+    kind = Column(
+        Enum(MotivationalTextKind),
+        nullable=False,
+        default=MotivationalTextKind.TEXT,
+        server_default=MotivationalTextKind.TEXT.value,
+    )
+    image_url = Column(String(500), nullable=True)

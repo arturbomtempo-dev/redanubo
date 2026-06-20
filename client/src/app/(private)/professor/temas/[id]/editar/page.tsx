@@ -30,7 +30,7 @@ interface FormErrors {
     dateRange?: string;
     axes?: string;
     motivationalTexts?: string;
-    blocks?: Record<number, { content?: string }>;
+    blocks?: Record<number, { content?: string; image?: string }>;
 }
 
 export default function EditarTemaPage() {
@@ -77,6 +77,8 @@ export default function EditarTemaPage() {
                         id: mt.id,
                         title: mt.title ?? '',
                         content: mt.content,
+                        kind: mt.kind,
+                        image_url: mt.image_url ?? '',
                     }))
                 );
             } catch {
@@ -89,7 +91,10 @@ export default function EditarTemaPage() {
     }, [themeId]);
 
     function addBlock() {
-        setBlocks((prev) => [...prev, { _localId: crypto.randomUUID(), title: '', content: '' }]);
+        setBlocks((prev) => [
+            ...prev,
+            { _localId: crypto.randomUUID(), title: '', content: '', kind: 'TEXT', image_url: '' },
+        ]);
     }
 
     function updateBlock(localId: string, value: ThemeFormMotivationalBlock) {
@@ -119,11 +124,19 @@ export default function EditarTemaPage() {
         if (blocks.length === 0) {
             e.motivationalTexts = 'Adicione pelo menos um texto motivador.';
         }
-        const blockErrors: Record<number, { content?: string }> = {};
+        const blockErrors: Record<number, { content?: string; image?: string }> = {};
         blocks.forEach((b, i) => {
+            const blockError: { content?: string; image?: string } = {};
             if (!b.content.trim() || b.content.trim().length < 10) {
-                blockErrors[i] = { content: 'O conteúdo deve ter pelo menos 10 caracteres.' };
+                blockError.content =
+                    b.kind === 'IMAGE'
+                        ? 'A descrição deve ter pelo menos 10 caracteres.'
+                        : 'O conteúdo deve ter pelo menos 10 caracteres.';
             }
+            if (b.kind === 'IMAGE' && !b.image_url) {
+                blockError.image = 'Envie uma imagem para este bloco.';
+            }
+            if (Object.keys(blockError).length > 0) blockErrors[i] = blockError;
         });
         if (Object.keys(blockErrors).length > 0) e.blocks = blockErrors;
         return e;
@@ -153,6 +166,8 @@ export default function EditarTemaPage() {
             .map((b) => ({
                 title: b.title.trim() || undefined,
                 content: b.content.trim(),
+                kind: b.kind,
+                image_url: b.kind === 'IMAGE' ? b.image_url : undefined,
             }));
 
         const updateBlocks = blocks
@@ -161,6 +176,8 @@ export default function EditarTemaPage() {
                 id: b.id!,
                 title: b.title.trim() || undefined,
                 content: b.content.trim(),
+                kind: b.kind,
+                image_url: b.kind === 'IMAGE' ? b.image_url : undefined,
             }));
 
         try {
@@ -459,6 +476,7 @@ export default function EditarTemaPage() {
                                         onRemove={() => removeBlock(block._localId)}
                                         disabled={isSubmitting}
                                         contentError={errors.blocks?.[idx]?.content}
+                                        imageError={errors.blocks?.[idx]?.image}
                                     />
                                 ))}
 

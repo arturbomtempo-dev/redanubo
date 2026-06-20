@@ -42,6 +42,7 @@ class User(Base):
     status = Column(Enum(UserStatus), default=UserStatus.PENDING_APPROVAL)
 
     profile_image = Column(String(500), nullable=True)
+    testimonial_request_sent_at = Column(DateTime(timezone=True), nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 

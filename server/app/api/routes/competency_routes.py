@@ -1,5 +1,3 @@
-from uuid import UUID
-
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
@@ -39,13 +37,6 @@ def evaluate_competency_c3(
     """Evaluate Competency 3: Seleção e organização de argumentos."""
     service = CompetencyService(db=db)
     return service.evaluate_single('C3', payload)
-
-
-@router.post('/c3/essay/{essay_id}', response_model=CompetencyEvaluationResult)
-def evaluate_competency_c3_from_essay(essay_id: UUID, db: Session = Depends(get_db)):
-    """Evaluate Competency 3 from DB using essay transcription, theme and texts."""
-    service = CompetencyService(db=db)
-    return service.evaluate_single_from_essay('C3', essay_id)
 
 
 @router.post('/c4', response_model=CompetencyEvaluationResult)

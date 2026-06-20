@@ -1,0 +1,60 @@
+TEMA: Tema 2 - Impactos ambientais: qual o preço do desenvolvimento?
+
+NOTA_ESPERADA_TOTAL: 760
+NOTA_ESPERADA_C1: 160
+NOTA_ESPERADA_C2: 160
+NOTA_ESPERADA_C3: 160
+NOTA_ESPERADA_C4: 160
+NOTA_ESPERADA_C5: 120
+
+JUSTIFICATIVA_C1:
+A redação demonstra bom domínio da norma culta, com poucos desvios. Os períodos são bem estruturados, mas há alguns problemas de pontuação e uso de vírgula.
+Erros identificados: ponto final após "sociedade" deveria ser substituído por vírgula, mantendo "mas" em letra minúscula: "O desenvolvimento econômico e tecnológico tem trazido avanços importantes à sociedade, mas frequentemente ocorre com custos ambientais elevados."
+Falta vírgula antes de "e populações ribeirinhas" para clareza: "prejudicando fauna, flora, e populações ribeirinhas."
+
+JUSTIFICATIVA_C2:
+A redação atende ao tema e ao tipo dissertativo-argumentativo. O tema "desenvolvimento econômico versus custos ambientais" é desenvolvido de forma clara, com argumentos e exemplos pertinentes.
+
+JUSTIFICATIVA_C3:
+A redação apresenta argumentos consistentes, como o caso de Mariana, e articula ideias de forma coerente. No entanto, poderia ampliar o repertório sociocultural.
+
+JUSTIFICATIVA_C4:
+A redação apresenta boa coesão, com uso adequado de conectivos e progressão textual. No entanto, há espaço para melhorar a articulação entre parágrafos.
+
+JUSTIFICATIVA_C5:
+A proposta de intervenção está presente, mas não está detalhada adequadamente e não foi colocada no último parágrafo, como recomenda a cartilha. Ela aparece no quarto parágrafo, o que pode prejudicar a estrutura.
+Agente: Estado e iniciativa privada – presente.
+Ação: Políticas de desenvolvimento sustentável – presente.
+Meio: Fiscalização, tecnologias limpas, educação ambiental – presente.
+Efeito: Redução de impactos ambientais – presente.
+Detalhamento: Ausente. A proposta é genérica e não especifica como as ações serão implementadas.
+A falta de detalhamento e a localização inadequada (não no último parágrafo) reduzem a nota.
+
+REDACAO:
+O desenvolvimento econômico e tecnológico tem trazido avanços impor-
+tantes à sociedade. mas frequentemente ocorre com custos ambientais
+elevados. A exploração de recursos naturais e projetos industriais podem
+provocar danos a ecossistemas, biodiversidade e comunidades humanas,
+exigindo reflexão sobre o verdadeiro preço do desenvolvimento.
+    O rompimento da barragem de Fundão, em Mariana (MG), em 2015, é um
+exemplo emblemático. Milhões de metros cúbicos de rejeito de
+mineração percorreram centenas de quilômetros até o oceano,
+prejudicando fauna, flora e populações ribeirinhas. Esse desastre
+evidencia que o crescimento econômico sem planejamento adequado
+gera consequências graves e de difícil reparação.
+    Os impactos ambientais também afetam diretamente a qualidade de
+vida das pessoas, principalmente aquelas que dependem de rios,
+florestas e solos. Poluição da água, degradação do solo e perda de
+biodiversidade podem causar doenças, escassez de alimentos e conflitos
+sociais, mostrando que o desenvolvimento sem sustentabilidade não
+representa progresso real.
+    Para reduzir esses impactos, é necessário que o Estado e a iniciativa
+privada adotem políticas de desenvolvimento sustentável, com
+fiscalização rigorosa, investimento em tecnologias limpas e educação
+ambiental. Além disso, a participação da sociedade civil nas decisões
+sobre exploração de recursos naturais é fundamental, garantindo
+transparência e respeito aos direitos humanos.
+    Assim, é possível conciliar crescimento econômico e preservação
+ambiental, assegurando que o desenvolvimento não custe a destruição
+dos ecossistemas nem comprometa a qualidade de vida das gerações
+atuais e futuras.

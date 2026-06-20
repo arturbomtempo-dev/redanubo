@@ -42,3 +42,15 @@ class EssayStatus(str, enum.Enum):
     SUBMITTED = 'SUBMITTED'
     UNDER_REVIEW = 'UNDER_REVIEW'
     CORRECTED = 'CORRECTED'
+
+
+class MotivationalTextKind(str, enum.Enum):
+    """
+    Kind of motivational text attached to a theme.
+
+    TEXT holds written content; IMAGE holds an uploaded image whose
+    description (stored in ``content``) is what feeds the correction agents.
+    """
+
+    TEXT = 'TEXT'
+    IMAGE = 'IMAGE'

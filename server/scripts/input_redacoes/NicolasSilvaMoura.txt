@@ -1,0 +1,27 @@
+TEMA: Impactos ambientais: qual o preço do desenvolvimento?
+
+NOTA_ESPERADA_TOTAL: 700
+NOTA_ESPERADA_C1: 60
+NOTA_ESPERADA_C2: 160
+NOTA_ESPERADA_C3: 160
+NOTA_ESPERADA_C4: 160
+NOTA_ESPERADA_C5: 160
+
+TEXTOS_MOTIVADORES:
+Texto 1:
+A expressão "desenvolvimento sustentável" ganhou projeção mundial a partir do Relatório Brundtland, intitulado "Nosso Futuro Comum" e publicado pela Comissão Mundial sobre Meio Ambiente e Desenvolvimento da ONU em 1987. O documento definiu o conceito como aquele desenvolvimento capaz de atender às necessidades do presente sem comprometer a capacidade das gerações futuras de atenderem às suas próprias necessidades. Cinco anos depois, a Conferência das Nações Unidas sobre o Meio Ambiente e o Desenvolvimento, a Eco-92, realizada no Rio de Janeiro, consolidou o tema no centro da agenda internacional. Desde então, o debate gira em torno de uma tensão recorrente: de um lado, a pressão por crescimento econômico, geração de empregos e expansão da infraestrutura; de outro, a necessidade de conter a degradação dos ecossistemas, a perda de biodiversidade e a emissão de gases de efeito estufa. A noção de sustentabilidade costuma ser organizada em três dimensões interdependentes — econômica, social e ambiental —, e a discussão contemporânea questiona até que ponto o modelo de produção e consumo predominante é compatível com a manutenção dos recursos naturais a longo prazo.
+---
+Texto 2:
+Segundo o sistema PRODES, do Instituto Nacional de Pesquisas Espaciais (INPE), a taxa estimada de desmatamento na Amazônia foi de 5.796 km² no período medido entre agosto de 2024 e julho de 2025, o que representou uma redução de 11,08% em relação ao ano anterior e o menor índice dos últimos onze anos. Entre os nove estados da Amazônia Legal, oito apresentaram queda, com destaque para Tocantins, Amapá e Roraima; apenas o Mato Grosso registrou aumento. No bioma Cerrado, a área suprimida foi estimada em 7.235 km², também em queda. Os dados são frequentemente associados a esforços de fiscalização e a políticas públicas de conservação, mas convivem com fatores de pressão como a expansão agropecuária, a grilagem de terras e os incêndios florestais. O monitoramento por satélite, mantido pelo INPE desde a década de 1980, permite acompanhar a evolução anual da supressão de vegetação nativa e serve de base para a formulação de políticas ambientais no País.
+---
+Texto 3:
+No dia 25 de janeiro de 2019, a barragem da Mina Córrego do Feijão, da mineradora Vale, em Brumadinho (MG), rompeu-se. O desastre liberou cerca de 12 milhões de metros cúbicos de rejeitos de minério, que percorreram mais de 300 quilômetros ao longo da bacia do Rio Paraopeba, atingindo dezoito municípios e centenas de milhares de pessoas. Em números oficiais, a tragédia provocou a morte de 272 pessoas, sendo considerada um dos maiores desastres ambientais e o maior acidente de trabalho em perda de vidas da história do Brasil. Relatórios técnicos apontaram falhas na gestão de riscos, no monitoramento e na fiscalização da estrutura, classificada pela própria empresa como de baixo risco, porém de alto potencial de danos. O episódio reacendeu o debate sobre a segurança das barragens de rejeitos no País e sobre os custos socioambientais associados à atividade mineradora, evidenciando como a busca por produtividade econômica pode resultar em prejuízos humanos e ecológicos de difícil reparação.
+---
+REDACAO:
+No filme "Wall-E", é mostrado um futuro distópico em que a Terra se torna inabitável devido ao consumismo e à poluição. De forma análoga, é de se notar o quão desafiador tem-se tornado para a sociedade atual alinhar o desenvolvimento sustentável à diminuição de impactos ambientais. Além disso, há de se destacar dois pontes: a exploração predatória e a desigualdade socioambiental.
+
+Na obra "Sociedade do Risco", escrita por Ulrich Beck, é exposta a ideia de que no passado os seres humanos estavam submetidos a ataques de animais, desastres naturais etc. Hoje, o próprio ser humano é capaz de subjugar outras espécies pelas suas vontades e objetivos. Nesse cenário, a exploração predatória se torna evidente, podendo ser percebida em biomas como a Amazônia e no rompimento barragens em Brumadinho.
+
+Ademais, os impactos ambientais não afetam a sociedade de maneira igual. Em camadas com menos recursos financeiros, pode-se notar a presença de moradias precárias ao redor de esgotos e lixões, refletindo uma injustiça socioambiental. Como aponta o geógrafo Milton Santos, a globalização amplia ainda mais as desigualdades, não permitindo que todos tenham acesso à ambientes saudáveis.
+
+Portanto, o Ministério do Meio Ambiente, em parceria com o Estado, deve investir em campanhas públicas, promovendo políticas de sustentabilidade e planejamentos urbanos inclusivos que favoreçam o desenvolvimento sustentável. Além disso, palestras e campanhas devem ser exibidas na mídia, explicando sobre como o uso desenfreado dos recursos naturais prejudica a sociedade. Assim, a sociedade poderá se afastar do conflito citado por Beck, mitigando os danos que até hoje foram causados.

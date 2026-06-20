@@ -22,11 +22,15 @@ interface SaveEssayResponse {
     theme_id?: string;
 }
 
+export type MotivationalTextKind = 'TEXT' | 'IMAGE';
+
 export interface MotivationalText {
     id: string;
     theme_id: string;
     title: string | null;
     content: string;
+    kind: MotivationalTextKind;
+    image_url: string | null;
 }
 
 export interface ThemeAxis {
@@ -228,5 +232,27 @@ export async function getEssayCorrectionResults(essayId: string): Promise<Stored
 
 export async function getStudentEssays(userId: string): Promise<StudentEssay[]> {
     const { data } = await axiosInstance.get<StudentEssay[]>(`/essays/user/${userId}`);
+    return data;
+}
+
+export interface EssayOverTime {
+    index: number;
+    essay_id: string;
+    theme_title: string;
+    total_score: number | null;
+    released_at: string | null;
+    competency_scores: Record<string, number | null>;
+}
+
+export interface StudentDashboard {
+    total_released: number;
+    average_score: number | null;
+    best_score: number | null;
+    essays_over_time: EssayOverTime[];
+    competency_averages: Record<string, number | null>;
+}
+
+export async function getStudentDashboard(userId: string): Promise<StudentDashboard> {
+    const { data } = await axiosInstance.get<StudentDashboard>(`/essays/user/${userId}/dashboard`);
     return data;
 }

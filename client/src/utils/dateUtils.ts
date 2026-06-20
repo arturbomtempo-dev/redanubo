@@ -23,4 +23,13 @@ export function formatDateForAPI(htmlDateInput: string): string {
     return htmlDateInput;
 }
 
-export { convertBrazilianDateToISO, convertISODateToBrazilian };
+function formatISODateTimeToBrazilian(iso: string | null): string {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+    });
+}
+
+export { convertBrazilianDateToISO, convertISODateToBrazilian, formatISODateTimeToBrazilian };

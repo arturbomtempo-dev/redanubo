@@ -1,0 +1,5 @@
+# RAG dependencies — install when RAG_ENABLED=true or running scripts/ingest_rag.py
+# For local BGE-m3 embeddings (not needed when RAG_EMBEDDING_PROVIDER=gemini):
+#   sentence-transformers>=3.0.0
+-r requirements.txt
+qdrant-client>=1.12.0

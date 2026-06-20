@@ -9,11 +9,15 @@ export interface ThemeAxis {
     theme_count: number;
 }
 
+export type MotivationalTextKind = 'TEXT' | 'IMAGE';
+
 export interface MotivationalText {
     id: string;
     theme_id: string;
     title: string | null;
     content: string;
+    kind: MotivationalTextKind;
+    image_url: string | null;
 }
 
 export interface Theme {
@@ -36,12 +40,16 @@ export type ThemeListItem = Theme;
 export interface MotivationalTextCreatePayload {
     title?: string;
     content: string;
+    kind: MotivationalTextKind;
+    image_url?: string;
 }
 
 export interface MotivationalTextUpdatePayload {
     id: string;
     title?: string;
     content?: string;
+    kind?: MotivationalTextKind;
+    image_url?: string;
 }
 
 export interface MotivationalTextsOps {
@@ -78,6 +86,8 @@ export interface ThemeFormMotivationalBlock {
     id?: string;
     title: string;
     content: string;
+    kind: MotivationalTextKind;
+    image_url: string;
 }
 
 // ─── API functions ────────────────────────────────────────────────────────────
@@ -128,4 +138,15 @@ export async function deleteTheme(id: string): Promise<void> {
     await axiosInstance.delete(`/themes/${id}`, {
         headers: getAuthHeaders(),
     });
+}
+
+export async function uploadMotivationalImage(file: File): Promise<string> {
+    const formData = new FormData();
+    formData.append('image', file);
+    const { data } = await axiosInstance.post<{ image_url: string }>(
+        '/themes/motivational-image',
+        formData,
+        { headers: { ...getAuthHeaders(), 'Content-Type': 'multipart/form-data' } }
+    );
+    return data.image_url;
 }

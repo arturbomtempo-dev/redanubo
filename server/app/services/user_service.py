@@ -61,6 +61,12 @@ class UserService:
         """
         return self.repository.get_all()
 
+    def get_alumni(self) -> list[User]:
+        """
+        Get all users with the ALUMNI role
+        """
+        return self.repository.get_alumni()
+
     def update_user(
         self, user_id: UUID, data: UserUpdate, profile_image_url: str | None = None
     ) -> User:

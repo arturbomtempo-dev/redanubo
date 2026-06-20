@@ -164,19 +164,28 @@ export default function CadastroPage() {
 
     return (
         <div className="flex min-h-screen flex-col md:flex-row">
-            <div className="bg-primary text-surface flex w-full flex-col justify-center p-12 md:w-1/2">
-                <h2 className="mb-4 text-2xl font-semibold md:text-4xl">
-                    Comece sua jornada
-                    <br />
-                    rumo à aprovação
-                </h2>
-                <p className="max-w-lg text-sm opacity-90 md:text-lg">
-                    Cadastre-se gratuitamente e receba correções detalhadas das suas redações com
-                    IA.
-                </p>
-                <div className="absolute bottom-4 left-8 text-xs opacity-70">
-                    © 2026 RedaNubo. Todos os direitos reservados.
+            <div className="bg-primary text-surface relative w-full px-8 py-10 md:w-1/2 md:px-20 md:pt-17 md:pb-12">
+                <Link href="/">
+                    <h2 className="cursor-pointer text-2xl font-semibold tracking-tight transition-opacity hover:opacity-80 md:text-[28px]">
+                        RedaNubo
+                    </h2>
+                </Link>
+
+                <div className="mt-24 mb-5 md:mt-61.25">
+                    <h2 className="mb-4 text-2xl font-semibold md:text-4xl">
+                        Comece sua jornada
+                        <br />
+                        rumo à aprovação
+                    </h2>
+
+                    <p className="max-w-lg text-sm opacity-90 md:text-lg">
+                        Cadastre-se gratuitamente e receba correções detalhadas das suas redações
+                        com IA.
+                    </p>
                 </div>
+                 <p className="text-surface/85 absolute bottom-8 text-xs md:bottom-12">
+                    © 2026 RedaNubo. Todos os direitos reservados.
+                </p>
             </div>
 
             <div className="flex w-full flex-col items-center justify-center md:w-1/2 md:p-8">

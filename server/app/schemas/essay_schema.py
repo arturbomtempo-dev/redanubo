@@ -60,8 +60,11 @@ class EssayTranscriptionUpdate(BaseModel):
 
     transcription: str = Field(
         ...,
-        min_length=100,
-        description='Revised transcription text after user review and editing.',
+        description=(
+            'Revised transcription text after user review and editing. '
+            'Drafts may be saved at any length; the 100-character minimum is '
+            'enforced only when submitting for correction.'
+        ),
     )
 
 

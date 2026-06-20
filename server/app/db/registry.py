@@ -8,3 +8,8 @@ metadata and any FK pointing to it will raise NoReferencedTableError.
 
 Import this module once at application startup (see app/main.py).
 """
+
+from app.models import (
+    ai_model_pricing,  # noqa: F401
+    ai_token_usage,  # noqa: F401
+)

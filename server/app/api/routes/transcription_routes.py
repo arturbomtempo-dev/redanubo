@@ -1,5 +1,7 @@
-from fastapi import APIRouter, File, UploadFile
+from fastapi import APIRouter, Depends, File, UploadFile
+from sqlalchemy.orm import Session
 
+from app.db.dependencies import get_db
 from app.schemas.transcription_schema import TranscriptionResult
 from app.services.transcription_service import TranscriptionService
 
@@ -11,6 +13,7 @@ def transcribe(
     image: UploadFile = File(
         ..., description='Image file to transcribe (JPEG, PNG, WebP, BMP, TIFF).'
     ),
+    db: Session = Depends(get_db),
 ):
     """
     Transcribe a handwritten or printed image to text.
@@ -20,5 +23,5 @@ def transcribe(
     """
     image_bytes = image.file.read()
     content_type = image.content_type or ''
-    service = TranscriptionService()
+    service = TranscriptionService(db=db)
     return service.transcribe(image_bytes, content_type)

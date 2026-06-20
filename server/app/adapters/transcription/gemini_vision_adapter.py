@@ -15,10 +15,13 @@ class GeminiVisionAdapter:
 
     api_version = 'v1beta'
 
-    def __init__(self) -> None:
-        self.model = settings.gemini_model.removeprefix('models/').strip()
+    def __init__(self, model_name: str | None = None) -> None:
+        resolved_model = model_name or settings.gemini_model
+        self.model = resolved_model.removeprefix('models/').strip()
         self.timeout_seconds = settings.gemini_timeout_seconds
         self.api_key = settings.gemini_api_key
+        self.last_input_tokens: int | None = None
+        self.last_output_tokens: int | None = None
 
     def is_available(self) -> bool:
         return bool(self.api_key)
@@ -67,6 +70,10 @@ class GeminiVisionAdapter:
                 ) from exc
 
         data = response.json()
+        usage = data.get('usageMetadata') or {}
+        self.last_input_tokens = usage.get('promptTokenCount')
+        self.last_output_tokens = usage.get('candidatesTokenCount')
+
         candidates = data.get('candidates', [])
         if not candidates:
             raise DomainValidationError(

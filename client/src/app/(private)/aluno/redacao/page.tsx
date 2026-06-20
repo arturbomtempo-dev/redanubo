@@ -1,6 +1,6 @@
 'use client';
 
-import { Camera, FileText, Image, Loader2, Send } from 'lucide-react';
+import { Camera, FileText, Image, Loader2, PenLine, Send } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -20,6 +20,7 @@ export default function AlunoRedacaoPage() {
     const [capturedPhoto, setCapturedPhoto] = useState<File | null>(null);
     const [isCameraOpen, setIsCameraOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isNavigatingDirect, setIsNavigatingDirect] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const selectedFile = capturedPhoto ?? galleryFile;
@@ -40,6 +41,19 @@ export default function AlunoRedacaoPage() {
         setCapturedPhoto(file);
         setGalleryFile(null);
         setIsCameraOpen(false);
+    };
+
+    const handleDirectType = async () => {
+        if (!user) return;
+        setIsNavigatingDirect(true);
+        try {
+            const draftResponse = await saveEssayDraft(user.id, undefined, themeId ?? undefined);
+            router.push(`/aluno/redacao/revisao?essayId=${draftResponse.id}&direct=true`);
+        } catch {
+            toast.error('Erro ao iniciar digitação. Tente novamente.');
+        } finally {
+            setIsNavigatingDirect(false);
+        }
     };
 
     const handleSubmit = async () => {
@@ -119,7 +133,7 @@ export default function AlunoRedacaoPage() {
                 <UploadOptionCard
                     icon={Image}
                     title="Carregar da galeria"
-                    description="Selecione um arquivo de imagem ou PDF já salvo no seu aparelho."
+                    description="Selecione uma imagem já salva no seu aparelho."
                     selectedFileName={galleryFile?.name ?? null}
                     onClick={handleGalleryClick}
                 />
@@ -128,7 +142,7 @@ export default function AlunoRedacaoPage() {
             <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*,.pdf"
+                accept="image/*"
                 onChange={handleFileChange}
                 className="hidden"
             />
@@ -136,7 +150,7 @@ export default function AlunoRedacaoPage() {
             <button
                 type="button"
                 onClick={handleSubmit}
-                disabled={!selectedFile || isSubmitting}
+                disabled={!selectedFile || isSubmitting || isNavigatingDirect}
                 className="bg-primary text-surface mt-10 flex w-full max-w-2xl cursor-pointer items-center justify-center gap-2 rounded-xl py-3 font-semibold transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
             >
                 {isSubmitting ? (
@@ -145,6 +159,20 @@ export default function AlunoRedacaoPage() {
                     <Send className="h-5 w-5" />
                 )}
                 {isSubmitting ? 'Enviando...' : 'Enviar Redação'}
+            </button>
+
+            <button
+                type="button"
+                onClick={handleDirectType}
+                disabled={isNavigatingDirect || isSubmitting}
+                className="border-border text-text-secondary mt-4 flex w-full max-w-2xl cursor-pointer items-center justify-center gap-2 rounded-xl border py-3 text-sm font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+            >
+                {isNavigatingDirect ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                    <PenLine className="h-4 w-4" />
+                )}
+                {isNavigatingDirect ? 'Iniciando...' : 'Digitar redação →'}
             </button>
 
             <div className="mt-12">

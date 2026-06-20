@@ -1,0 +1,61 @@
+TEMA: Tema 2 - Impactos ambientais: qual o preço do desenvolvimento?
+
+NOTA_ESPERADA_TOTAL: 880
+NOTA_ESPERADA_C1: 160
+NOTA_ESPERADA_C2: 200
+NOTA_ESPERADA_C3: 200
+NOTA_ESPERADA_C4: 120
+NOTA_ESPERADA_C5: 200
+
+JUSTIFICATIVA_C1:
+Linha 2: retirar vírgula;
+Linha 11: evite rasuras, caso tenha errado uma palavra, coloque-a entre parêntese e a risque ao meio;
+Linha 28: faltou o til;
+
+JUSTIFICATIVA_C2:
+Abordados os principais pontos da frase temática;
+Adequação ao tipo textual dissertativo-argumentativo;
+Repertório é legitimado.
+
+JUSTIFICATIVA_C3:
+Argumentação excelente! Uso de outras áreas do conhecimento, repertório útil e válido. Parabéns.
+
+JUSTIFICATIVA_C4:
+Linha 4: submete-se aos impactos dele – regência verbal.
+Linha 9: Uso incorreto de conectivo – dessa forma é usado para conclusão, não introdução.
+Marcações em rosa: repetição excessiva dos termos "ambiente", "ambiental" – utilize estratégias de anáforas para evitar esse tipo de repetição.
+
+JUSTIFICATIVA_C5:
+Completa! Parabéns!
+
+REDACAO:
+Em "Vidas Secas", obra de Graciliano Ramos, a dependência do homem
+em relação ao ambiente é evidenciada. Assim como, as práticas econô-
+micas e sociais praticadas no Brasil contemporâneo, também submetem
+se ao estado do meio ambiente e os impactos nele afetam o desen-
+volvimento socioeconômico do país. Esses impactos acabam, por mui-
+tas vezes, serem fatores de próprias do envolvimento e tem como resultado
+da a degradação do meio ambiente e de das matérias primas e do des-
+favorecimento das relações socioambientais.
+    Dessa forma, a destruição da natureza e de seus recursos natu-
+rais se torna um impasse para o desenvolvimento quando feito de forma
+insustentável e sem [as] preocupações ecológicas. Nessa perspectiva, "O Grito
+da Natureza", coletânea de obras de Frans Krajcberg, expõe os impac-
+tos causados pela exploração inadequada da natureza como elementos agres-
+sivos à vida. Nesse sentido, a insustentabilidade do exploração ambiental, em
+prol do desenvolvimento afeta a manipulação dos recursos naturais ilimitados. Por isso,
+a exploração ambiental deve ser devidamente regulamentada pelo governo.
+    Nesse viés, os impactos ambientais refletem nas relações sociais, vez
+que os indivíduos dependem do ambiente em que estão inscritos. Usse contexto,
+em "Ilha dos Flores", curta de Jorge Furtado, é abordada a situação de insa-
+lubridade que pessoas carentes sofrem com a falta de regulamentações
+ambientais e com os resultados de exploração ambiental. Outrossim, os pre-
+carizações do ambiente levam à desmunicipação e danifica relações sociais,
+além de impactar na mantença da vida e contribui na constante degradação
+ambiental. Logo, impactos ambientais devem ser minimizados, de forma que práticas
+públicas assegurem que não impactem na qualidade de vida da sociedade.
+    Portanto, para mitigar os impactos ambientais, o Ministério do Meio Ambiente, por
+ser responsável por questionar [ambientais] deve garantir a disponibilidade de exposição natural
+Seguros, por meio de regulamentaçoes e restrições, como recursos ambientais, para
+garantir o desenvolvimento social sustentável. Desse Modo, as relações socioambientais
+serão de maneira garantidas.

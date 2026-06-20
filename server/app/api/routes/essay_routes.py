@@ -1,5 +1,4 @@
 import logging
-import threading
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -110,6 +109,25 @@ def get_essays(db: Session = Depends(get_db)):
     return service.get_essays_all()
 
 
+@router.get('/user/{user_id}/dashboard')
+def get_student_dashboard(user_id: UUID, db: Session = Depends(get_db)):
+    """
+    Return dashboard statistics for a student.
+
+    Only essays with ``results_released_at`` set (released by staff) are
+    considered, preventing score spoilers for unreleased corrections.
+
+    Returns:
+    - total_released: count of released essays
+    - average_score: mean total score across released essays
+    - best_score: highest total score
+    - essays_over_time: list ordered by release date for the line chart
+    - competency_averages: mean score per competency (C1-C5) for the bar chart
+    """
+    service = EssayService(db)
+    return service.get_student_dashboard(user_id)
+
+
 @router.get('/user/{user_id}')
 def get_student_essays(user_id: UUID, db: Session = Depends(get_db)):
     """
@@ -167,20 +185,7 @@ def submit_for_correction(essay_id: UUID, db: Session = Depends(get_db)):
     """
     service = EssayService(db)
     essay = service.submit_for_correction(essay_id)
-    try:
-        publish_correction_task(str(essay.id))
-    except Exception:
-        logger.warning(
-            'RabbitMQ unavailable for essay %s — falling back to synchronous correction',
-            essay_id,
-        )
-        from app.worker import process_correction
-        thread = threading.Thread(
-            target=process_correction,
-            args=(str(essay.id),),
-            daemon=True,
-        )
-        thread.start()
+    publish_correction_task(str(essay.id))
     return essay
 
 

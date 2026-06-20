@@ -10,7 +10,6 @@ from app.models.theme import MotivationalText, Theme
 from app.repositories.axis_repository import AxisRepository
 from app.repositories.theme_repository import ThemeRepository
 from app.repositories.user_repository import UserRepository
-from app.services.notification_service import NotificationService
 from app.schemas.theme_schema import (
     AxisResponse,
     MotivationalTextResponse,
@@ -20,6 +19,7 @@ from app.schemas.theme_schema import (
     ThemeStatusUpdate,
     ThemeUpdate,
 )
+from app.services.notification_service import NotificationService
 
 SAO_PAULO_TZ = timezone(timedelta(hours=-3))
 
@@ -126,6 +126,8 @@ class ThemeService:
                 theme_id=theme.id,
                 title=text_data.title,
                 content=text_data.content,
+                kind=text_data.kind,
+                image_url=text_data.image_url,
             )
             self.repository.add_motivational_text(text)
 
@@ -232,6 +234,9 @@ class ThemeService:
                     existing_text.title = text_update.title
                 if text_update.content is not None:
                     existing_text.content = text_update.content
+                if text_update.kind is not None:
+                    existing_text.kind = text_update.kind
+                    existing_text.image_url = text_update.image_url
 
             for text_create in data.motivational_texts_ops.create:
                 self.repository.add_motivational_text(
@@ -240,6 +245,8 @@ class ThemeService:
                         theme_id=theme.id,
                         title=text_create.title,
                         content=text_create.content,
+                        kind=text_create.kind,
+                        image_url=text_create.image_url,
                     )
                 )
 

@@ -54,6 +54,10 @@ class CorrectionService:
             for r in competency_results
         ]
 
+        judge_result = self.competency_service.last_judge_result
         return correction_result.model_copy(
-            update={'competency_results': mapped_results}
+            update={
+                'competency_results': mapped_results,
+                'judge_result': judge_result.model_dump() if judge_result else None,
+            }
         )

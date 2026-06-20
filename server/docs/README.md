@@ -43,9 +43,9 @@ Esse padrão reduz acoplamento, facilita testes e permite evoluir módulos sem q
 
 ### Correção de redação (arquitetura multi-agente + RabbitMQ)
 
-- Arquitetura com **5 agentes de IA independentes**, um por competência ENEM (C1-C5).
+- Arquitetura com **6 agentes no fluxo**: 5 agentes de competência ENEM (C1-C5) + 1 agente auditor final (C6, LLM-as-a-Judge).
 - Correção **assíncrona via RabbitMQ**: ao submeter uma redação (`PATCH /essays/{id}/submit`), uma mensagem é publicada na fila `essay_corrections`. O **worker** (`python -m app.worker`) consome a fila e executa a cascata de correção em segundo plano.
-- Fluxo em **cascata com prioridade C2**: C2 → C1 → C3 → C4 → C5. Se C2 atribui nota 0, todas as demais recebem 0 (anulação).
+- Fluxo em **cascata com prioridade C2**: C2 → C1 → C3 → C4 → C5 → C6 (Judge). Se C2 atribui nota 0, todas as demais recebem 0 (anulação).
 - Rotas individuais por competência continuam disponíveis: `/corrections/competency/c1` até `/c5`.
 - Rota de correção completa (cascata): `/corrections/competency/full`.
 - Rota geral com Gemini + cascata: `/corrections/essay`.
@@ -198,10 +198,10 @@ Endpoints disponíveis:
    ```
 
    Isso inicia dois containers:
-   - **postgres-reda-nubo** — banco de dados PostgreSQL na porta 5433
-   - **rabbitmq-reda-nubo** — broker de mensagens RabbitMQ na porta 5672 (AMQP) e 15672 (painel web)
+   - **postgres-reda-nubo** — banco de dados PostgreSQL na porta 5434
+   - **rabbitmq-reda-nubo** — broker de mensagens RabbitMQ na porta 5673 (AMQP) e 15673 (painel web)
 
-   O painel de gerenciamento do RabbitMQ fica em [http://localhost:15672](http://localhost:15672) (usuário/senha padrão: `guest`/`guest`).
+   O painel de gerenciamento do RabbitMQ fica em [http://localhost:15673](http://localhost:15673) (usuário/senha padrão: `guest`/`guest`).
 
 9. Rode as migrações:
    ```bash
@@ -216,7 +216,7 @@ Endpoints disponíveis:
     python -m app.worker
     ```
     O worker consome mensagens da fila `essay_corrections` e processa as redações
-    chamando os agentes de IA (C1–C5) de forma assíncrona. Sem ele rodando, as
+    chamando os agentes de IA (C1–C5) + auditoria final C6 de forma assíncrona. Sem ele rodando, as
     redações ficam na fila aguardando processamento.
 
 ---
@@ -225,9 +225,9 @@ Endpoints disponíveis:
 
 Com a API rodando, acesse:
 
-- Swagger UI: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) (documentação interativa gerada automaticamente)
-- OpenAPI JSON: [http://127.0.0.1:8000/openapi.json](http://127.0.0.1:8000/openapi.json)
-- Health/root: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
+- Swagger UI: [http://127.0.0.1:8001/docs](http://127.0.0.1:8001/docs) (documentação interativa gerada automaticamente)
+- OpenAPI JSON: [http://127.0.0.1:8001/openapi.json](http://127.0.0.1:8001/openapi.json)
+- Health/root: [http://127.0.0.1:8001/](http://127.0.0.1:8001/)
 
 ---
 
@@ -283,7 +283,7 @@ Mais detalhes e padrões estão em [INSTRUCOES.md](INSTRUCOES.md).
 - Verifique se o container do RabbitMQ está rodando: `docker compose up -d`
 - Verifique se o worker está rodando em um terminal separado: `python -m app.worker`
 - Confira as variáveis `RABBITMQ_*` no `.env` (se customizou usuário/senha)
-- Acesse o painel do RabbitMQ em http://localhost:15672 para inspecionar a fila
+- Acesse o painel do RabbitMQ em http://localhost:15673 para inspecionar a fila
 
 ---
 

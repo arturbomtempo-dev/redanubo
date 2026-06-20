@@ -1,5 +1,7 @@
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas.competency_schema import JudgeEvaluationResult
+
 
 class FeedbackItem(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -54,4 +56,5 @@ class CorrectionResult(BaseModel):
     overall_score: float | None = Field(default=None, ge=0, le=100)
     feedback_items: list[FeedbackItem] = Field(default_factory=list)
     competency_results: list[CompetencyResult] = Field(default_factory=list)
+    judge_result: JudgeEvaluationResult | None = None
     raw_response: str | None = None

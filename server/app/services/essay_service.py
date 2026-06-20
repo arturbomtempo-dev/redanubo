@@ -3,11 +3,11 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.exceptions.base import DomainValidationError, NotFoundError
+from app.models.competency_observation import CompetencyObservation
+from app.models.competency_score import CompetencyScore
 from app.models.enums import EssayStatus
 from app.models.essay import Essay
 from app.models.essay_correction import EssayCorrection
-from app.models.competency_score import CompetencyScore
-from app.models.competency_observation import CompetencyObservation
 from app.models.theme import Theme
 from app.repositories.essay_repository import EssayRepository
 from app.repositories.theme_repository import ThemeRepository
@@ -161,31 +161,120 @@ class EssayService:
                 status_code=409,
             )
 
-        if not essay.transcription or not essay.transcription.strip():
+        transcription = (essay.transcription or '').strip()
+        if not transcription:
             raise DomainValidationError(
                 'Cannot submit an essay without transcription text.',
+                status_code=422,
+            )
+        if len(transcription) < 100:
+            raise DomainValidationError(
+                'A redação precisa ter no mínimo 100 caracteres para ser '
+                'enviada para correção.',
                 status_code=422,
             )
 
         return self.repository.update_status(essay, EssayStatus.UNDER_REVIEW)
 
-    def rollback_submission(self, essay_id: UUID) -> None:
-        """Revert an essay from UNDER_REVIEW back to SUBMITTED.
-
-        Called when publishing the correction task to RabbitMQ fails so the
-        student can retry the submission instead of being stuck in UNDER_REVIEW.
+    def get_student_dashboard(self, user_id: UUID) -> dict:
         """
-        essay = self.get_essay(essay_id)
-        if essay.status == EssayStatus.UNDER_REVIEW:
-            self.repository.update_status(essay, EssayStatus.SUBMITTED)
+        Return dashboard data for a student, considering ONLY essays whose
+        results_released_at is set (i.e. results have been released by staff).
+
+        This prevents the student from seeing scores for essays not yet released.
+        """
+        db = self.repository.db
+
+        released_essays = (
+            db.query(Essay, Theme.title)
+            .outerjoin(Theme, Essay.theme_id == Theme.id)
+            .filter(
+                Essay.user_id == user_id,
+                Essay.results_released_at.isnot(None),
+            )
+            .order_by(Essay.results_released_at.asc())
+            .all()
+        )
+
+        if not released_essays:
+            return {
+                'total_released': 0,
+                'average_score': None,
+                'best_score': None,
+                'essays_over_time': [],
+                'competency_averages': {},
+            }
+
+        essay_ids = [essay.id for essay, _ in released_essays]
+
+        corrections = (
+            db.query(EssayCorrection)
+            .filter(EssayCorrection.essay_id.in_(essay_ids))
+            .all()
+        )
+        correction_by_essay = {c.essay_id: c for c in corrections}
+
+        correction_ids = [c.id for c in corrections]
+        scores = (
+            db.query(CompetencyScore)
+            .filter(CompetencyScore.correction_id.in_(correction_ids))
+            .all()
+        )
+        scores_by_correction: dict = {}
+        for s in scores:
+            scores_by_correction.setdefault(s.correction_id, []).append(s)
+
+        essays_over_time = []
+        all_total_scores = []
+        competency_buckets: dict[str, list[int]] = {}
+
+        for idx, (essay, theme_title) in enumerate(released_essays, start=1):
+            correction = correction_by_essay.get(essay.id)
+            total_score = correction.total_score if correction else None
+            if total_score is None and correction:
+                total_score = sum(cs.score or 0 for cs in scores_by_correction.get(correction.id, [])) or None
+
+            if total_score is not None:
+                all_total_scores.append(total_score)
+
+            competency_scores_for_essay: dict[str, int | None] = {}
+            if correction:
+                for cs in scores_by_correction.get(correction.id, []):
+                    competency_scores_for_essay[cs.competency_code] = cs.score
+                    if cs.score is not None:
+                        competency_buckets.setdefault(cs.competency_code, []).append(
+                            cs.score
+                        )
+
+            essays_over_time.append(
+                {
+                    'index': idx,
+                    'essay_id': str(essay.id),
+                    'theme_title': theme_title or 'Sem tema',
+                    'total_score': total_score,
+                    'released_at': essay.results_released_at.isoformat()
+                    if essay.results_released_at
+                    else None,
+                    'competency_scores': competency_scores_for_essay,
+                }
+            )
+
+        competency_averages = {
+            code: round(sum(vals) / len(vals)) if vals else None
+            for code, vals in competency_buckets.items()
+        }
+
+        return {
+            'total_released': len(released_essays),
+            'average_score': round(sum(all_total_scores) / len(all_total_scores))
+            if all_total_scores
+            else None,
+            'best_score': max(all_total_scores) if all_total_scores else None,
+            'essays_over_time': essays_over_time,
+            'competency_averages': competency_averages,
+        }
 
     def get_correction_results(self, essay_id: UUID) -> list[dict]:
-        """
-        Return stored competency scores for an essay.
-
-        Looks up the EssayCorrection record and its CompetencyScore children.
-        Returns an empty list if no correction has been performed yet.
-        """
         essay = self.get_essay(essay_id)
         db = self.repository.db
 

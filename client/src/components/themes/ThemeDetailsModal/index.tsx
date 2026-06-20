@@ -140,9 +140,23 @@ export function ThemeDetailsModal({ themeId, open, onClose }: ThemeDetailsModalP
                                                         {text.title && `— ${text.title}`}
                                                     </p>
                                                 )}
-                                                <p className="text-text-body text-sm leading-relaxed">
-                                                    {text.content}
-                                                </p>
+                                                {text.kind === 'IMAGE' && text.image_url ? (
+                                                    <div className="flex flex-col gap-2">
+                                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                        <img
+                                                            src={text.image_url}
+                                                            alt={text.title ?? `Imagem ${idx + 1}`}
+                                                            className="max-h-56 w-auto rounded-md object-contain"
+                                                        />
+                                                        <p className="text-text-body text-sm leading-relaxed">
+                                                            {text.content}
+                                                        </p>
+                                                    </div>
+                                                ) : (
+                                                    <p className="text-text-body text-sm leading-relaxed">
+                                                        {text.content}
+                                                    </p>
+                                                )}
                                             </div>
                                         ))}
                                     </div>

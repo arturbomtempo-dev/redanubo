@@ -1,19 +1,18 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-    Award,
-    BookOpen,
     Bot,
     CheckCircle,
     ClipboardList,
     FilePen,
     Home,
-    LayoutDashboard,
     Layers,
+    LayoutDashboard,
     LogOut,
     MessageSquareText,
     PenLine,
     Send,
     Settings,
+    UserCircle2,
 } from 'lucide-react';
 
 import type { UserRole } from '@/types/auth';
@@ -30,6 +29,7 @@ const alunoNav: NavItem[] = [
     { label: 'Redação', href: '/aluno/temas', icon: PenLine },
     { label: 'Notas', href: '/aluno/notas', icon: ClipboardList },
     { label: 'Dashboard', href: '/aluno/dashboard', icon: LayoutDashboard },
+    { label: 'Meu Perfil', href: '/aluno/perfil', icon: UserCircle2 },
 ];
 
 const professorNav: NavItem[] = [
@@ -45,8 +45,8 @@ const funcionarioNav: NavItem[] = [
     { label: 'Gestão de Prompts', href: '/funcionario/gestao-de-prompts', icon: Bot },
     {
         label: 'Depoimentos',
-        href: '/funcionario/depoimentos',
-        icon: MessageSquareText,
+        href: '/funcionario/engajamento-crm',
+        icon: Send,
     },
     { label: 'Liberação de Notas', href: '/funcionario/aprovacoes', icon: CheckCircle },
 ];

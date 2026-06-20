@@ -40,7 +40,7 @@ POST /transcription (image upload)
 #### Exemplo de requisição
 
 ```bash
-curl -X POST "http://localhost:8000/transcription" \
+curl -X POST "http://localhost:8001/transcription" \
   -F "image=@redacao.jpg"
 ```
 
@@ -132,7 +132,7 @@ GEMINI_TIMEOUT_SECONDS=60
 ### Testar com curl
 
 ```bash
-curl -X POST "http://localhost:8000/transcription" \
+curl -X POST "http://localhost:8001/transcription" \
   -F "image=@./redacao.jpg"
 ```
 

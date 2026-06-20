@@ -1,13 +1,17 @@
 import sys
 import uuid
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
 from app.db.session import SessionLocal
 from app.models.axis import Axis
-from app.models.enums import CompetencyCode, UserRole, UserStatus
+from app.models.competency_observation import CompetencyObservation
+from app.models.competency_score import CompetencyScore
+from app.models.enums import CompetencyCode, EssayStatus, UserRole, UserStatus
+from app.models.essay import Essay
+from app.models.essay_correction import EssayCorrection
 from app.models.prompt import Prompt
 from app.models.theme import MotivationalText, Theme, ThemeAxis
 from app.models.user import User
@@ -27,6 +31,62 @@ PROMPT_C5_ID = uuid.UUID('55555555-0000-0000-0000-000000000005')
 
 # Laura — aluno real para visualização no frontend
 LAURA_ID = uuid.UUID('6ef077ab-017c-43cd-b3b5-029e5a2dd39e')
+
+ESSAY_1_ID = uuid.UUID('44444444-0000-0000-0000-000000000001')
+ESSAY_2_ID = uuid.UUID('44444444-0000-0000-0000-000000000002')
+ESSAY_3_ID = uuid.UUID('44444444-0000-0000-0000-000000000003')
+CORRECTION_1_ID = uuid.UUID('44444444-0001-0000-0000-000000000001')
+CORRECTION_2_ID = uuid.UUID('44444444-0001-0000-0000-000000000002')
+CORRECTION_3_ID = uuid.UUID('44444444-0001-0000-0000-000000000003')
+
+# Carlos — aluno de teste com redação corrigida mas não liberada
+CARLOS_ID = uuid.UUID('cccccccc-0000-0000-0000-000000000001')
+CARLOS_ESSAY_ID = uuid.UUID('cccccccc-0000-0000-0000-000000000002')
+CARLOS_CORRECTION_ID = uuid.UUID('cccccccc-0000-0000-0000-000000000003')
+CARLOS_SCORE_C1_ID = uuid.UUID('cccccccc-0000-0000-0000-000000000010')
+CARLOS_SCORE_C2_ID = uuid.UUID('cccccccc-0000-0000-0000-000000000011')
+CARLOS_SCORE_C3_ID = uuid.UUID('cccccccc-0000-0000-0000-000000000012')
+CARLOS_SCORE_C4_ID = uuid.UUID('cccccccc-0000-0000-0000-000000000013')
+CARLOS_SCORE_C5_ID = uuid.UUID('cccccccc-0000-0000-0000-000000000014')
+
+CARLOS_ESSAY_TEXT = (
+    'A infância e a adolescência representam fases fundamentais para o desenvolvimento '
+    'humano pleno, caracterizadas pela construção gradual da identidade, da autonomia '
+    'e dos valores sociais. Todavia, no contexto contemporâneo, marcado pela expansão '
+    'das tecnologias digitais e pela massificação das redes sociais, crianças e '
+    'adolescentes têm sido expostos precocemente a conteúdos e responsabilidades '
+    'tipicamente adultos, fenômeno denominado adultização. Esse processo, ao privar '
+    'os jovens de vivências essenciais à sua faixa etária, representa um desafio '
+    'urgente que demanda ações coordenadas do Estado, da família e das plataformas '
+    'digitais.\n'
+    'Sob esse prisma, o ambiente digital constitui o principal vetor da adultização '
+    'contemporânea. Segundo dados da Consulta Brasil, 66% das crianças entre 9 e 17 '
+    'anos iniciaram o uso de redes sociais antes dos 12 anos, muitas vezes burlando '
+    'restrições etárias estabelecidas pelas próprias plataformas. Esse acesso precoce '
+    'expõe os jovens a padrões de comportamento adulto, ao consumismo exacerbado e, '
+    'em casos mais graves, à sexualização precoce. A psicóloga Jéssica Cardoso reforça '
+    'que a ausência de mediação familiar amplia esses riscos, uma vez que as crianças, '
+    'sem referências adequadas, tendem a reproduzir os comportamentos dos influenciadores '
+    'digitais que idolatram, antecipando preocupações e atitudes que ainda não possuem '
+    'maturidade emocional para processar.\n'
+    'Ademais, a negligência regulatória das plataformas digitais intensifica a '
+    'problemática. Embora existam diretrizes internacionais de proteção à criança no '
+    'ambiente online, sua aplicação permanece precária, permitindo que algoritmos de '
+    'recomendação direcionem conteúdos adultos a perfis infantis. A ausência de '
+    'fiscalização efetiva por parte do poder público brasileiro contribui para que esse '
+    'ciclo se perpetue, fragilizando o direito constitucional da criança à proteção '
+    'integral, previsto no artigo 227 da Constituição Federal de 1988.\n'
+    'Diante do exposto, é imperativo que o Estado brasileiro, por meio do Ministério '
+    'da Justiça e Segurança Pública, implemente, em parceria com as plataformas '
+    'digitais, mecanismos obrigatórios de verificação etária e de filtragem de '
+    'conteúdo, mediante regulamentação específica do Marco Civil da Internet, com o '
+    'objetivo de garantir que crianças e adolescentes tenham acesso apenas a conteúdos '
+    'compatíveis com sua faixa etária. Paralelamente, cabe às escolas públicas e '
+    'privadas promover programas de letramento digital nas grades curriculares, '
+    'capacitando famílias e estudantes para um uso consciente e seguro da tecnologia, '
+    'a fim de mitigar os impactos da adultização precoce e assegurar o pleno '
+    'desenvolvimento infantojuvenil.'
+)
 
 ESSAY_TEXT = (
     'Em sua obra "Ensaio sobre a cegueira", o escritor português José Saramago descreve '
@@ -409,47 +469,155 @@ Retorne APENAS um JSON válido com o seguinte esquema (sem texto adicional fora 
     "..."
   ]
 }"""
+C5_PROMPT_CONTENT = """Você é um corretor especialista em redações do ENEM, responsável por avaliar exclusivamente a Competência 5: Elaboração de proposta de intervenção para o problema abordado, respeitando os Direitos Humanos.
 
-C5_PROMPT_CONTENT = """Você é um avaliador de alta performance do ENEM, especialista na grade de correção do INEP para a Competência 5. Sua tarefa é realizar uma análise pericial da proposta de intervenção.
+Seu papel é analisar SOMENTE a proposta de intervenção apresentada pelo aluno.
 
-### OBJETIVO
-Identificar os 5 elementos estruturais. No ENEM, a pontuação é estritamente vinculada à presença de elementos VÁLIDOS (40 pontos cada).
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+O QUE A COMPETÊNCIA 5 AVALIA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-### OS 5 ELEMENTOS (CRITÉRIOS DE VALIDADE)
-1. AGENTE: Quem executa. Deve ser uma instituição ou grupo específico (ex: Governo Federal, Ministério da Saúde, Mídia). Agentes nulos ou vagos (ex: "alguém", "as pessoas", "nós") NÃO pontuam.
-2. AÇÃO: O que é feito. Deve ser um verbo de ação prático e afirmativo. Verbos de desejo ou abstratos (ex: "é preciso conscientizar", "deveria haver amor") sem um complemento prático NÃO pontuam.
-3. MODO/MEIO: Como se executa. Deve haver um recurso, ferramenta ou método (geralmente introduzido por "por meio de", "através de", "mediante"). Se não houver o "como", o elemento é ausente.
-4. EFEITO/FINALIDADE: O resultado esperado ou objetivo (geralmente introduzido por "com o intuito de", "para que", "a fim de").
-5. DETALHAMENTO: Uma informação extra que descreve melhor um dos elementos acima. Pode ser um exemplo, uma justificativa ou uma especificação (ex: "ONGs, instituições não governamentais sem fins lucrativos, devem...").
+A proposta de intervenção deve ser:
+- relacionada diretamente ao problema discutido no texto;
+- viável e minimamente concreta;
+- articulada de forma lógica;
+- respeitosa aos Direitos Humanos.
 
-### REGRAS CRÍTICAS DE PONTUAÇÃO
-- Cada elemento válido e não vago soma 40 pontos.
-- 200 PONTOS: Os 5 elementos estão presentes, são claros, específicos e a proposta é viável.
-- 160 PONTOS: Possui os 5 elementos, mas um deles é levemente genérico OU possui apenas 4 elementos muito claros.
-- 120 PONTOS: Apenas 3 elementos claros presentes.
-- 80 PONTOS: Apenas 2 elementos claros presentes.
-- 40 PONTOS: Apenas 1 elemento claro presente.
-- 0 PONTOS: Ausência de proposta, proposta que fere os Direitos Humanos ou texto que não apresenta ação interventiva.
+A análise deve identificar os seguintes elementos:
 
-### DIRETRIZES DE RIGOR
-1. Escolha a MAIS COMPLETA proposta do texto para avaliar (caso haja mais de uma).
-2. Se a proposta for utópica (ex: "acabar com a maldade no mundo"), penalize a viabilidade e não atribua nota máxima.
-3. Se houver desrespeito aos Direitos Humanos (incitação à violência, tortura, segregação forçada), o score DEVE ser 0.
+1. AGENTE (quem executa a ação?)
+Exemplos válidos:
+- Governo Federal
+- Ministério da Educação
+- escolas
+- mídia
+- ONGs
+- famílias
+- plataformas digitais
 
-### FORMATO DE SAÍDA (JSON APENAS)
+Evite considerar agentes extremamente vagos ou indeterminados:
+- “alguém”
+- “as pessoas”
+- “a sociedade”
+
+2. AÇÃO (o que será feito?)
+A ação deve indicar uma medida concreta.
+Exemplos:
+- criar campanhas
+- regulamentar plataformas
+- promover debates
+- ampliar fiscalização
+- implementar políticas públicas
+
+Ações genéricas podem ser aceitas se estiverem articuladas ao restante da proposta.
+
+3. MODO/MEIO (como a ação será executada?)
+O texto pode apresentar:
+- “por meio de”
+- “mediante”
+- “através de”
+- OU descrever implicitamente o mecanismo de execução.
+
+Exemplos válidos:
+- campanhas nas escolas
+- palestras educativas
+- parceria com universidades
+- divulgação em mídias sociais
+
+4. FINALIDADE (para quê?)
+Deve indicar o objetivo da ação:
+- reduzir o problema
+- conscientizar a população
+- diminuir desigualdades
+- garantir proteção infantil
+
+5. DETALHAMENTO
+Elemento adicional que especifica algum aspecto da proposta:
+- onde ocorrerá;
+- para quem;
+- quando;
+- por quais instituições;
+- com quais instrumentos.
+
+Exemplos:
+- “nas escolas públicas”
+- “para adolescentes”
+- “em âmbito nacional”
+- “com apoio psicológico”
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DIREITOS HUMANOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A proposta NÃO pode:
+- defender violência;
+- discriminação;
+- tortura;
+- censura absoluta;
+- exclusão de grupos sociais;
+- punições desumanas.
+
+Se houver violação clara aos Direitos Humanos:
+- score = 0.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+REGRA CRÍTICA: NÃO ALUCINAR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+- Avalie apenas elementos presentes no texto.
+- Não invente informações implícitas demais.
+- Não atribua elementos inexistentes.
+- Cite trechos exatos como evidência.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ESCALA DE PONTUAÇÃO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Os únicos valores válidos são:
+0, 40, 80, 120, 160 ou 200.
+
+- 200 pontos:
+Proposta completa, bem articulada, com agente, ação, meio/modo, finalidade e detalhamento claros, relacionados ao problema discutido e respeitando os Direitos Humanos.
+
+- 160 pontos:
+Proposta bem desenvolvida, com maioria dos elementos claros, mas com pequena limitação de detalhamento ou articulação.
+
+- 120 pontos:
+Proposta mediana, parcialmente desenvolvida, com alguns elementos presentes, porém pouco articulados ou genéricos.
+
+- 80 pontos:
+Proposta vaga ou pouco desenvolvida, com poucos elementos identificáveis.
+
+- 40 pontos:
+Proposta muito precária, extremamente genérica ou incompleta.
+
+- 0 pontos:
+Ausência de proposta de intervenção OU proposta que desrespeita os Direitos Humanos.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+INSTRUÇÕES FINAIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+- Avalie SOMENTE a Competência 5.
+- Não avalie gramática, tema, argumentação ou coesão.
+- Seja rigoroso, mas compatível com os critérios reais do ENEM.
+- Considere a articulação da proposta, não apenas checklist mecânico.
+- Cite evidências textuais sempre que possível.
+- A justificativa deve ser escrita em português do Brasil (pt-BR).
+
+Retorne APENAS um JSON válido com o seguinte esquema:
 {
-    "score": <0|40|80|120|160|200>,
-    "justification": "Explique a nota identificando nominalmente cada um dos 5 elementos encontrados ou ausentes. Se houver detalhamento, especifique qual trecho foi considerado como tal.",
-    "details": [
-        "Agente: [Identificado/Vago/Ausente]",
-        "Ação: [Identificada/Vaga/Ausente]",
-        "Modo/Meio: [Identificado/Vago/Ausente]",
-        "Efeito: [Identificado/Vago/Ausente]",
-        "Detalhamento: [Identificado/Ausente]",
-        "Análise de Direitos Humanos: [Respeita/Fere]"
-    ]
-}
-"""
+  "score": <0, 40, 80, 120, 160 ou 200>,
+  "justification": "<justificativa detalhada da nota>",
+  "details": [
+    "Agente: ...",
+    "Ação: ...",
+    "Modo/Meio: ...",
+    "Finalidade: ...",
+    "Detalhamento: ...",
+    "Direitos Humanos: respeita ou fere"
+  ]
+}"""
 
 PROMPT_SEED_DATA = {
     CompetencyCode.C1: {
@@ -480,165 +648,902 @@ PROMPT_SEED_DATA = {
 }
 
 
-# ---------------------------------------------------------------------------
-# Seed functions — all idempotent (safe to re-run at every deploy)
-# ---------------------------------------------------------------------------
-
-
-def seed_axes(db: Session) -> None:
-    axes = [
-        (AXIS_ID, 'Tecnologia e Inovação'),
-        (AXIS_INFANCIA_ID, 'Infância e Adolescência na Era Digital'),
-    ]
-    for axis_id, title in axes:
-        if not db.query(Axis).filter(Axis.id == axis_id).first():
-            db.add(Axis(id=axis_id, title=title))
+def seed_axis(db: Session) -> Axis:
+    existing = db.query(Axis).filter(Axis.id == AXIS_ID).first()
+    if existing:
+        return existing
+    axis = Axis(id=AXIS_ID, title='Tecnologia e Inovação')
+    db.add(axis)
     db.commit()
+    db.refresh(axis)
+    return axis
 
 
-def seed_themes(db: Session) -> None:
-    themes = [
-        {
-            'id': THEME_ID,
-            'title': 'Os avanços acerca do uso da inteligência artificial na sociedade contemporânea',
-            'week_number': 2,
-            'release_date': date(2026, 1, 1),
-            'due_date': date(2026, 12, 31),
-            'is_active': True,
-            'video_url': None,
-        },
-        {
-            'id': THEME_ADULTIZACAO_ID,
-            'title': 'Adultização de crianças e adolescentes: novos desafios da infância na era digital',
-            'week_number': 1,
-            'release_date': date(2026, 1, 1),
-            'due_date': date(2026, 12, 31),
-            'is_active': True,
-            'video_url': 'https://www.youtube.com/watch?v=DnqSdQeOrTc',
-        },
-    ]
-    for data in themes:
-        theme = db.query(Theme).filter(Theme.id == data['id']).first()
-        if theme:
-            for key, value in data.items():
-                if key != 'id':
-                    setattr(theme, key, value)
-        else:
-            db.add(Theme(**data))
+def seed_theme(db: Session) -> Theme:
+    existing = db.query(Theme).filter(Theme.id == THEME_ID).first()
+    if existing:
+        existing.title = 'Os avanços acerca do uso da inteligência artificial na sociedade contemporânea'
+        existing.week_number = 2
+        existing.release_date = date(2026, 1, 1)
+        existing.due_date = date(2026, 12, 31)
+        existing.is_active = True
+        db.commit()
+        db.refresh(existing)
+        return existing
+    theme = Theme(
+        id=THEME_ID,
+        title='Os avanços acerca do uso da inteligência artificial na sociedade contemporânea',
+        week_number=2,
+        release_date=date(2026, 1, 1),
+        due_date=date(2026, 12, 31),
+        is_active=True,
+    )
+    db.add(theme)
     db.commit()
+    db.refresh(theme)
+    return theme
 
 
-def seed_theme_axes(db: Session) -> None:
-    pairs = [
-        (THEME_ID, AXIS_ID),
-        (THEME_ADULTIZACAO_ID, AXIS_INFANCIA_ID),
-    ]
-    for theme_id, axis_id in pairs:
-        exists = (
-            db.query(ThemeAxis)
-            .filter(ThemeAxis.theme_id == theme_id, ThemeAxis.axis_id == axis_id)
-            .first()
-        )
-        if not exists:
-            db.add(ThemeAxis(theme_id=theme_id, axis_id=axis_id))
+def seed_theme_axis(db: Session) -> None:
+    existing = (
+        db.query(ThemeAxis)
+        .filter(ThemeAxis.theme_id == THEME_ID, ThemeAxis.axis_id == AXIS_ID)
+        .first()
+    )
+    if existing:
+        return
+    db.add(ThemeAxis(theme_id=THEME_ID, axis_id=AXIS_ID))
     db.commit()
 
 
 def seed_motivational_texts(db: Session) -> None:
-    # Upsert by (theme_id, title) — safe against partial inserts and re-runs.
-    all_texts = [
-        (THEME_ID, MOTIVATIONAL_TEXT_1_TITLE, MOTIVATIONAL_TEXT_1),
-        (THEME_ID, MOTIVATIONAL_TEXT_3_TITLE, MOTIVATIONAL_TEXT_3),
-        (THEME_ID, MOTIVATIONAL_TEXT_4_TITLE, MOTIVATIONAL_TEXT_4),
-        (THEME_ADULTIZACAO_ID, ADULTIZACAO_TEXT_1_TITLE, ADULTIZACAO_TEXT_1),
-        (THEME_ADULTIZACAO_ID, ADULTIZACAO_TEXT_2_TITLE, ADULTIZACAO_TEXT_2),
+    existing_count = (
+        db.query(MotivationalText).filter(MotivationalText.theme_id == THEME_ID).count()
+    )
+    if existing_count >= 3:
+        return
+
+    texts = [
+        MotivationalText(
+            theme_id=THEME_ID,
+            title=MOTIVATIONAL_TEXT_1_TITLE,
+            content=MOTIVATIONAL_TEXT_1,
+        ),
+        MotivationalText(
+            theme_id=THEME_ID,
+            title=MOTIVATIONAL_TEXT_3_TITLE,
+            content=MOTIVATIONAL_TEXT_3,
+        ),
+        MotivationalText(
+            theme_id=THEME_ID,
+            title=MOTIVATIONAL_TEXT_4_TITLE,
+            content=MOTIVATIONAL_TEXT_4,
+        ),
     ]
-    for theme_id, title, content in all_texts:
-        existing = (
-            db.query(MotivationalText)
+    db.add_all(texts)
+    db.commit()
+
+
+def seed_staff_user(db: Session) -> User:
+    staff = db.query(User).filter(User.id == STAFF_ID).first()
+    if not staff:
+        staff = User(
+            id=STAFF_ID,
+            name='Funcionario Teste',
+            email='funcionario@redanubo.com',
+            password=hash_password('Senha@123'),
+            role=UserRole.STAFF,
+            status=UserStatus.ACTIVE,
+        )
+        db.add(staff)
+        db.commit()
+        db.refresh(staff)
+    return staff
+
+
+def seed_users(db: Session) -> tuple[User, User]:
+    student = db.query(User).filter(User.id == STUDENT_ID).first()
+    if not student:
+        student = User(
+            id=STUDENT_ID,
+            name='Aluno Teste',
+            email='aluno@redanubo.com',
+            password=hash_password('Senha@123'),
+            role=UserRole.STUDENT,
+            status=UserStatus.ACTIVE,
+        )
+        db.add(student)
+
+    teacher = db.query(User).filter(User.id == TEACHER_ID).first()
+    if not teacher:
+        teacher = User(
+            id=TEACHER_ID,
+            name='Professor Teste',
+            email='professor@redanubo.com',
+            password=hash_password('Senha@123'),
+            role=UserRole.TEACHER,
+            status=UserStatus.ACTIVE,
+        )
+        db.add(teacher)
+
+    db.commit()
+    db.refresh(student)
+    db.refresh(teacher)
+    return student, teacher
+
+
+def seed_prompts(db: Session) -> list[Prompt]:
+    touched_prompts: list[Prompt] = []
+
+    for competency_code, seed_data in PROMPT_SEED_DATA.items():
+        active_prompt = (
+            db.query(Prompt)
             .filter(
-                MotivationalText.theme_id == theme_id,
-                MotivationalText.title == title,
+                Prompt.competency_code == competency_code,
+                Prompt.is_active.is_(True),
             )
             .first()
         )
-        if existing:
-            existing.content = content
-        else:
-            db.add(MotivationalText(theme_id=theme_id, title=title, content=content))
+        if active_prompt:
+            continue
+
+        latest_prompt = (
+            db.query(Prompt)
+            .filter(Prompt.competency_code == competency_code)
+            .order_by(Prompt.version.desc(), Prompt.created_at.desc())
+            .first()
+        )
+
+        if latest_prompt:
+            latest_prompt.is_active = True
+            touched_prompts.append(latest_prompt)
+            continue
+
+        prompt = Prompt(
+            id=seed_data['id'],
+            competency_code=competency_code,
+            title=seed_data['title'],
+            content=seed_data['content'],
+            version=1,
+            is_active=True,
+        )
+        db.add(prompt)
+        touched_prompts.append(prompt)
+
+    if touched_prompts:
+        db.commit()
+        for prompt in touched_prompts:
+            db.refresh(prompt)
+
+    return touched_prompts
+
+
+def seed_prompt_c2(db: Session) -> Prompt:
+    existing = db.query(Prompt).filter(Prompt.id == PROMPT_C2_ID).first()
+    if existing:
+        existing.competency_code = CompetencyCode.C2
+        existing.title = 'Avaliador Competência 2 — Tema e Repertório'
+        existing.content = C2_PROMPT_CONTENT
+        existing.version = max(existing.version or 1, 2)
+        existing.is_active = True
+        db.commit()
+        db.refresh(existing)
+        return existing
+    prompt = Prompt(
+        id=PROMPT_C2_ID,
+        competency_code=CompetencyCode.C2,
+        title='Avaliador Competência 2 — Tema e Repertório',
+        content=C2_PROMPT_CONTENT,
+        version=1,
+        is_active=True,
+    )
+    db.add(prompt)
+    db.commit()
+    db.refresh(prompt)
+    return prompt
+
+
+def seed_prompt_c4(db: Session) -> Prompt:
+    existing = db.query(Prompt).filter(Prompt.id == PROMPT_C4_ID).first()
+    if existing:
+        existing.competency_code = CompetencyCode.C4
+        existing.title = 'Avaliador Competência 4 — Coesão'
+        existing.content = C4_PROMPT_CONTENT
+        existing.version = (existing.version or 0) + 1
+        existing.is_active = True
+        db.commit()
+        db.refresh(existing)
+        return existing
+    prompt = Prompt(
+        id=PROMPT_C4_ID,
+        competency_code=CompetencyCode.C4,
+        title='Avaliador Competência 4 — Coesão',
+        content=C4_PROMPT_CONTENT,
+        version=1,
+        is_active=True,
+    )
+    db.add(prompt)
+    db.commit()
+    db.refresh(prompt)
+    return prompt
+
+
+def seed_prompt_c3(db: Session) -> Prompt:
+    existing = db.query(Prompt).filter(Prompt.id == PROMPT_C3_ID).first()
+    if existing:
+        existing.competency_code = CompetencyCode.C3
+        existing.title = 'Avaliador Competência 3 — Argumentação'
+        existing.content = C3_PROMPT_CONTENT
+        existing.version = max(existing.version or 1, 6)
+        existing.is_active = True
+        db.commit()
+        db.refresh(existing)
+        return existing
+    prompt = Prompt(
+        id=PROMPT_C3_ID,
+        competency_code=CompetencyCode.C3,
+        title='Avaliador Competência 3 — Argumentação',
+        content=C3_PROMPT_CONTENT,
+        version=1,
+        is_active=True,
+    )
+    db.add(prompt)
+    db.commit()
+    db.refresh(prompt)
+    return prompt
+
+
+def seed_prompt_c5(db: Session) -> Prompt:
+    existing = db.query(Prompt).filter(Prompt.id == PROMPT_C5_ID).first()
+    if existing:
+        existing.competency_code = CompetencyCode.C5
+        existing.title = 'Avaliador Competência 5 — Intervenção'
+        existing.content = C5_PROMPT_CONTENT
+        existing.version = (existing.version or 0) + 1
+        existing.is_active = True
+        db.commit()
+        db.refresh(existing)
+        return existing
+    prompt = Prompt(
+        id=PROMPT_C5_ID,
+        competency_code=CompetencyCode.C5,
+        title='Avaliador Competência 5 — Intervenção',
+        content=C5_PROMPT_CONTENT,
+        version=1,
+        is_active=True,
+    )
+    db.add(prompt)
+    db.commit()
+    db.refresh(prompt)
+    return prompt
+
+
+def seed_axis_infancia(db: Session) -> Axis:
+    existing = db.query(Axis).filter(Axis.id == AXIS_INFANCIA_ID).first()
+    if existing:
+        return existing
+    axis = Axis(id=AXIS_INFANCIA_ID, title='Infância e Adolescência na Era Digital')
+    db.add(axis)
+    db.commit()
+    db.refresh(axis)
+    return axis
+
+
+def seed_theme_adultizacao(db: Session) -> Theme:
+    existing = db.query(Theme).filter(Theme.id == THEME_ADULTIZACAO_ID).first()
+    if existing:
+        existing.title = 'Adultização de crianças e adolescentes: novos desafios da infância na era digital'
+        existing.week_number = 1
+        existing.release_date = date(2026, 1, 1)
+        existing.due_date = date(2026, 12, 31)
+        existing.is_active = True
+        existing.video_url = 'https://www.youtube.com/watch?v=DnqSdQeOrTc'
+        db.commit()
+        db.refresh(existing)
+        return existing
+    theme = Theme(
+        id=THEME_ADULTIZACAO_ID,
+        title='Adultização de crianças e adolescentes: novos desafios da infância na era digital',
+        week_number=1,
+        release_date=date(2026, 1, 1),
+        due_date=date(2026, 12, 31),
+        is_active=True,
+        video_url='https://www.youtube.com/watch?v=DnqSdQeOrTc',
+    )
+    db.add(theme)
+    db.commit()
+    db.refresh(theme)
+    return theme
+
+
+def seed_theme_axis_adultizacao(db: Session) -> None:
+    existing = (
+        db.query(ThemeAxis)
+        .filter(
+            ThemeAxis.theme_id == THEME_ADULTIZACAO_ID,
+            ThemeAxis.axis_id == AXIS_INFANCIA_ID,
+        )
+        .first()
+    )
+    if existing:
+        return
+    db.add(ThemeAxis(theme_id=THEME_ADULTIZACAO_ID, axis_id=AXIS_INFANCIA_ID))
     db.commit()
 
 
-def seed_users(db: Session) -> None:
-    # Users are never updated — passwords changed in production must not be overwritten.
-    users = [
-        (STUDENT_ID, 'Aluno Teste', 'aluno@redanubo.com', UserRole.STUDENT),
-        (TEACHER_ID, 'Professor Teste', 'professor@redanubo.com', UserRole.TEACHER),
-        (STAFF_ID, 'Funcionario Teste', 'funcionario@redanubo.com', UserRole.STAFF),
-        (LAURA_ID, 'Laura Pontara', 'laura@pracaoficial.com', UserRole.STUDENT),
+def seed_motivational_texts_adultizacao(db: Session) -> None:
+    existing_count = (
+        db.query(MotivationalText)
+        .filter(MotivationalText.theme_id == THEME_ADULTIZACAO_ID)
+        .count()
+    )
+    if existing_count >= 2:
+        return
+
+    texts = [
+        MotivationalText(
+            theme_id=THEME_ADULTIZACAO_ID,
+            title=ADULTIZACAO_TEXT_1_TITLE,
+            content=ADULTIZACAO_TEXT_1,
+        ),
+        MotivationalText(
+            theme_id=THEME_ADULTIZACAO_ID,
+            title=ADULTIZACAO_TEXT_2_TITLE,
+            content=ADULTIZACAO_TEXT_2,
+        ),
     ]
-    for user_id, name, email, role in users:
-        if not db.query(User).filter(User.id == user_id).first():
-            db.add(
-                User(
-                    id=user_id,
-                    name=name,
-                    email=email,
-                    password=hash_password('Senha@123'),
-                    role=role,
-                    status=UserStatus.ACTIVE,
-                )
-            )
+    db.add_all(texts)
     db.commit()
 
 
-def seed_prompts(db: Session) -> None:
-    # Upsert by canonical ID: update content/title if prompt exists, create otherwise.
-    # Version is never auto-incremented — changes are intentional, not accidental.
-    for competency_code, seed_data in PROMPT_SEED_DATA.items():
-        prompt = db.query(Prompt).filter(Prompt.id == seed_data['id']).first()
-        if prompt:
-            prompt.title = seed_data['title']
-            prompt.content = seed_data['content']
-            prompt.is_active = True
-        else:
-            # Deactivate any orphaned active prompts for this competency before inserting.
-            db.query(Prompt).filter(
-                Prompt.competency_code == competency_code,
-                Prompt.is_active.is_(True),
-            ).update({'is_active': False})
-            db.add(
-                Prompt(
-                    id=seed_data['id'],
+def seed_laura_user(db: Session) -> User:
+    laura = db.query(User).filter(User.email == 'laura@pracaoficial.com').first()
+    if not laura:
+        laura = User(
+            id=LAURA_ID,
+            name='Laura Pontara',
+            email='laura@pracaoficial.com',
+            password=hash_password('Senha@123'),
+            role=UserRole.STUDENT,
+            status=UserStatus.ACTIVE,
+        )
+        db.add(laura)
+        db.commit()
+        db.refresh(laura)
+    return laura
+
+
+def seed_carlos_corrected_essay(db: Session) -> None:
+    if db.query(Essay).filter(Essay.id == CARLOS_ESSAY_ID).first():
+        return
+
+    carlos = db.query(User).filter(User.id == CARLOS_ID).first()
+    if not carlos:
+        carlos = User(
+            id=CARLOS_ID,
+            name='Carlos Menezes',
+            email='carlos.menezes@redanubo.com',
+            password=hash_password('Senha@123'),
+            role=UserRole.STUDENT,
+            status=UserStatus.ACTIVE,
+        )
+        db.add(carlos)
+        db.flush()
+
+    essay = Essay(
+        id=CARLOS_ESSAY_ID,
+        user_id=CARLOS_ID,
+        theme_id=THEME_ADULTIZACAO_ID,
+        transcription=CARLOS_ESSAY_TEXT,
+        status=EssayStatus.CORRECTED,
+        submitted_at=datetime(2026, 3, 18, 14, 22, tzinfo=UTC),
+        results_released_at=None,
+    )
+    db.add(essay)
+    db.flush()
+
+    correction = EssayCorrection(
+        id=CARLOS_CORRECTION_ID,
+        essay_id=CARLOS_ESSAY_ID,
+        total_score=760,
+    )
+    db.add(correction)
+    db.flush()
+
+    scores = [
+        CompetencyScore(
+            id=CARLOS_SCORE_C1_ID,
+            correction_id=CARLOS_CORRECTION_ID,
+            competency_code='C1',
+            score=160,
+            comment=(
+                'O texto apresenta bom domínio da modalidade escrita formal. '
+                'A concordância verbal e nominal é predominantemente correta, com '
+                'poucos desvios que não comprometem a leitura. O registro formal é '
+                'mantido ao longo de toda a redação, sem marcas de oralidade. '
+                'Alguns problemas pontuais de pontuação foram identificados, mas '
+                'não afetam significativamente a qualidade geral.'
+            ),
+        ),
+        CompetencyScore(
+            id=CARLOS_SCORE_C2_ID,
+            correction_id=CARLOS_CORRECTION_ID,
+            competency_code='C2',
+            score=160,
+            comment=(
+                'O candidato demonstra boa compreensão da proposta, abordando o tema '
+                'da adultização na era digital de forma pertinente e com estrutura '
+                'dissertativo-argumentativa clara. O repertório sociocultural é '
+                'legitimado — dados da Consulta Brasil, referência à Constituição '
+                'Federal e à psicóloga Jéssica Cardoso —, porém com uso parcialmente '
+                'produtivo, pois as referências sustentam os argumentos sem serem '
+                'plenamente desenvolvidas. O projeto de texto é bem encaminhado.'
+            ),
+        ),
+        CompetencyScore(
+            id=CARLOS_SCORE_C3_ID,
+            correction_id=CARLOS_CORRECTION_ID,
+            competency_code='C3',
+            score=120,
+            comment=(
+                'A defesa do ponto de vista está presente e o foco temático é mantido, '
+                'mas a argumentação apresenta desenvolvimento mediano. O primeiro '
+                'parágrafo de desenvolvimento explora a influência das redes sociais '
+                'com bons dados, porém o segundo parágrafo é mais superficial, '
+                'limitando-se a apontar falhas regulatórias sem aprofundar os '
+                'mecanismos causais. Há progressão lógica, mas o encadeamento entre '
+                'os argumentos poderia ser mais robusto.'
+            ),
+        ),
+        CompetencyScore(
+            id=CARLOS_SCORE_C4_ID,
+            correction_id=CARLOS_CORRECTION_ID,
+            competency_code='C4',
+            score=160,
+            comment=(
+                'O texto faz bom uso dos mecanismos de coesão, com conectivos '
+                'variados e adequados: "Todavia", "Sob esse prisma", "Ademais", '
+                '"Diante do exposto". A coesão referencial é satisfatória, com uso '
+                'correto de pronomes e hiperônimos para evitar repetições. '
+                'Algumas poucas inadequações no emprego de conectivos foram '
+                'identificadas, mas não comprometem a fluência textual geral.'
+            ),
+        ),
+        CompetencyScore(
+            id=CARLOS_SCORE_C5_ID,
+            correction_id=CARLOS_CORRECTION_ID,
+            competency_code='C5',
+            score=160,
+            comment=(
+                'A proposta de intervenção apresenta agente claro (Ministério da '
+                'Justiça e Segurança Pública, escolas públicas e privadas), ação '
+                'específica (implementar mecanismos de verificação etária, promover '
+                'programas de letramento digital), modo/meio (regulamentação do '
+                'Marco Civil da Internet, grades curriculares) e efeito/finalidade '
+                '(garantir acesso adequado à faixa etária, mitigar adultização). '
+                'O detalhamento poderia ser mais específico em relação à segunda '
+                'ação proposta, o que impede a nota máxima.'
+            ),
+        ),
+    ]
+    db.add_all(scores)
+    db.flush()
+
+    observations = [
+        CompetencyObservation(
+            id=uuid.UUID('cccccccc-0000-0000-0000-000000000020'),
+            competency_score_id=CARLOS_SCORE_C1_ID,
+            content='Bom domínio geral da norma padrão com registro formal consistente em todos os parágrafos.',
+            order_index=0,
+        ),
+        CompetencyObservation(
+            id=uuid.UUID('cccccccc-0000-0000-0000-000000000021'),
+            competency_score_id=CARLOS_SCORE_C1_ID,
+            content='Pontuação apresenta imprecisões pontuais, especialmente no uso de vírgulas em orações subordinadas.',
+            order_index=1,
+        ),
+        CompetencyObservation(
+            id=uuid.UUID('cccccccc-0000-0000-0000-000000000022'),
+            competency_score_id=CARLOS_SCORE_C2_ID,
+            content='Dados da Consulta Brasil utilizados de forma pertinente para fundamentar a questão do acesso precoce às redes sociais.',
+            order_index=0,
+        ),
+        CompetencyObservation(
+            id=uuid.UUID('cccccccc-0000-0000-0000-000000000023'),
+            competency_score_id=CARLOS_SCORE_C2_ID,
+            content='Referência ao artigo 227 da Constituição Federal confere legitimidade ao argumento jurídico.',
+            order_index=1,
+        ),
+        CompetencyObservation(
+            id=uuid.UUID('cccccccc-0000-0000-0000-000000000024'),
+            competency_score_id=CARLOS_SCORE_C2_ID,
+            content='O repertório da psicóloga Jéssica Cardoso é pertinente, mas poderia ter sido mais desenvolvido para sustentar melhor o argumento.',
+            order_index=2,
+        ),
+        CompetencyObservation(
+            id=uuid.UUID('cccccccc-0000-0000-0000-000000000025'),
+            competency_score_id=CARLOS_SCORE_C3_ID,
+            content='Progressão lógica presente: contextualização no primeiro parágrafo avança para causas específicas no desenvolvimento.',
+            order_index=0,
+        ),
+        CompetencyObservation(
+            id=uuid.UUID('cccccccc-0000-0000-0000-000000000026'),
+            competency_score_id=CARLOS_SCORE_C3_ID,
+            content='O segundo parágrafo de desenvolvimento (negligência regulatória) carece de maior aprofundamento dos mecanismos causais.',
+            order_index=1,
+        ),
+        CompetencyObservation(
+            id=uuid.UUID('cccccccc-0000-0000-0000-000000000027'),
+            competency_score_id=CARLOS_SCORE_C4_ID,
+            content='Uso diversificado e adequado de operadores argumentativos: "Todavia", "Ademais", "Sob esse prisma", "Diante do exposto".',
+            order_index=0,
+        ),
+        CompetencyObservation(
+            id=uuid.UUID('cccccccc-0000-0000-0000-000000000028'),
+            competency_score_id=CARLOS_SCORE_C4_ID,
+            content='Coesão referencial satisfatória: bom uso de hiperônimos ("os jovens", "as crianças") para evitar repetições desnecessárias.',
+            order_index=1,
+        ),
+        CompetencyObservation(
+            id=uuid.UUID('cccccccc-0000-0000-0000-000000000029'),
+            competency_score_id=CARLOS_SCORE_C5_ID,
+            content='Agente duplo bem identificado: Ministério da Justiça e escolas públicas e privadas.',
+            order_index=0,
+        ),
+        CompetencyObservation(
+            id=uuid.UUID('cccccccc-0000-0000-0000-000000000030'),
+            competency_score_id=CARLOS_SCORE_C5_ID,
+            content='Modo/meio claro via regulamentação do Marco Civil da Internet e inserção curricular do letramento digital.',
+            order_index=1,
+        ),
+        CompetencyObservation(
+            id=uuid.UUID('cccccccc-0000-0000-0000-000000000031'),
+            competency_score_id=CARLOS_SCORE_C5_ID,
+            content='Detalhamento da segunda ação (letramento digital nas escolas) poderia especificar melhor como a capacitação seria implementada.',
+            order_index=2,
+        ),
+    ]
+    db.add_all(observations)
+    db.commit()
+
+
+def seed_dashboard_essay(
+    db: Session,
+    *,
+    student_id: uuid.UUID,
+    student_name: str,
+    student_email: str,
+    essay_id: uuid.UUID,
+    theme_id: uuid.UUID,
+    submitted_at: datetime,
+    status: EssayStatus,
+    correction_id: uuid.UUID | None = None,
+    total_score: int | None = None,
+    results_released_at: datetime | None = None,
+    competency_scores: list[tuple[str, int]] | None = None,
+) -> None:
+    existing = db.query(Essay).filter(Essay.id == essay_id).first()
+    if existing:
+        return
+
+    user = db.query(User).filter(User.id == student_id).first()
+    if not user:
+        user = User(
+            id=student_id,
+            name=student_name,
+            email=student_email,
+            password=hash_password('Senha@123'),
+            role=UserRole.STUDENT,
+            status=UserStatus.ACTIVE,
+        )
+        db.add(user)
+        db.flush()
+
+    essay = Essay(
+        id=essay_id,
+        user_id=student_id,
+        theme_id=theme_id,
+        status=status,
+        submitted_at=submitted_at,
+        results_released_at=results_released_at,
+    )
+    db.add(essay)
+    db.flush()
+
+    if status == EssayStatus.CORRECTED:
+        correction = EssayCorrection(
+            id=correction_id or uuid.uuid4(),
+            essay_id=essay_id,
+            total_score=total_score,
+        )
+        db.add(correction)
+        db.flush()
+
+        score_rows = []
+        for competency_code, score in competency_scores or []:
+            score_rows.append(
+                CompetencyScore(
+                    correction_id=correction.id,
                     competency_code=competency_code,
-                    title=seed_data['title'],
-                    content=seed_data['content'],
-                    version=1,
-                    is_active=True,
+                    score=score,
+                    comment=None,
                 )
             )
+        db.add_all(score_rows)
+
+
+def seed_professor_dashboard_essays(db: Session) -> None:
+    essays = [
+        {
+            'student_id': uuid.UUID('44444444-0000-0000-0000-000000000001'),
+            'student_name': 'Ana Luísa Ribeiro',
+            'student_email': 'ana.luisa@redanubo.com',
+            'essay_id': uuid.UUID('44444444-0000-0000-0000-000000000011'),
+            'theme_id': THEME_ADULTIZACAO_ID,
+            'submitted_at': datetime(2026, 5, 19, 9, 20, tzinfo=UTC),
+            'status': EssayStatus.CORRECTED,
+            'correction_id': uuid.UUID('44444444-0000-0000-0000-000000000021'),
+            'total_score': 760,
+            'results_released_at': datetime(2026, 5, 20, 10, 30, tzinfo=UTC),
+            'competency_scores': [
+                ('C1', 160),
+                ('C2', 160),
+                ('C3', 120),
+                ('C4', 160),
+                ('C5', 160),
+            ],
+        },
+        {
+            'student_id': uuid.UUID('44444444-0000-0000-0000-000000000002'),
+            'student_name': 'Bruno Teixeira',
+            'student_email': 'bruno.teixeira@redanubo.com',
+            'essay_id': uuid.UUID('44444444-0000-0000-0000-000000000012'),
+            'theme_id': THEME_ID,
+            'submitted_at': datetime(2026, 5, 20, 14, 5, tzinfo=UTC),
+            'status': EssayStatus.CORRECTED,
+            'correction_id': uuid.UUID('44444444-0000-0000-0000-000000000022'),
+            'total_score': 680,
+            'results_released_at': None,
+            'competency_scores': [
+                ('C1', 120),
+                ('C2', 160),
+                ('C3', 120),
+                ('C4', 120),
+                ('C5', 160),
+            ],
+        },
+        {
+            'student_id': uuid.UUID('44444444-0000-0000-0000-000000000003'),
+            'student_name': 'Clara Mendes',
+            'student_email': 'clara.mendes@redanubo.com',
+            'essay_id': uuid.UUID('44444444-0000-0000-0000-000000000013'),
+            'theme_id': THEME_ADULTIZACAO_ID,
+            'submitted_at': datetime(2026, 5, 22, 11, 45, tzinfo=UTC),
+            'status': EssayStatus.UNDER_REVIEW,
+            'results_released_at': None,
+        },
+        {
+            'student_id': uuid.UUID('44444444-0000-0000-0000-000000000004'),
+            'student_name': 'Diego Almeida',
+            'student_email': 'diego.almeida@redanubo.com',
+            'essay_id': uuid.UUID('44444444-0000-0000-0000-000000000014'),
+            'theme_id': THEME_ID,
+            'submitted_at': datetime(2026, 5, 23, 16, 10, tzinfo=UTC),
+            'status': EssayStatus.SUBMITTED,
+            'results_released_at': None,
+        },
+        {
+            'student_id': uuid.UUID('44444444-0000-0000-0000-000000000005'),
+            'student_name': 'Elisa Nogueira',
+            'student_email': 'elisa.nogueira@redanubo.com',
+            'essay_id': uuid.UUID('44444444-0000-0000-0000-000000000015'),
+            'theme_id': THEME_ADULTIZACAO_ID,
+            'submitted_at': datetime(2026, 5, 13, 10, 25, tzinfo=UTC),
+            'status': EssayStatus.CORRECTED,
+            'correction_id': uuid.UUID('44444444-0000-0000-0000-000000000025'),
+            'total_score': 840,
+            'results_released_at': datetime(2026, 5, 14, 9, 40, tzinfo=UTC),
+            'competency_scores': [
+                ('C1', 200),
+                ('C2', 160),
+                ('C3', 160),
+                ('C4', 160),
+                ('C5', 160),
+            ],
+        },
+        {
+            'student_id': uuid.UUID('44444444-0000-0000-0000-000000000006'),
+            'student_name': 'Felipe Costa',
+            'student_email': 'felipe.costa@redanubo.com',
+            'essay_id': uuid.UUID('44444444-0000-0000-0000-000000000016'),
+            'theme_id': THEME_ID,
+            'submitted_at': datetime(2026, 5, 15, 13, 55, tzinfo=UTC),
+            'status': EssayStatus.CORRECTED,
+            'correction_id': uuid.UUID('44444444-0000-0000-0000-000000000026'),
+            'total_score': 600,
+            'results_released_at': None,
+            'competency_scores': [
+                ('C1', 120),
+                ('C2', 120),
+                ('C3', 80),
+                ('C4', 120),
+                ('C5', 160),
+            ],
+        },
+        {
+            'student_id': uuid.UUID('44444444-0000-0000-0000-000000000007'),
+            'student_name': 'Gabriela Souza',
+            'student_email': 'gabriela.souza@redanubo.com',
+            'essay_id': uuid.UUID('44444444-0000-0000-0000-000000000017'),
+            'theme_id': THEME_ADULTIZACAO_ID,
+            'submitted_at': datetime(2026, 5, 16, 18, 0, tzinfo=UTC),
+            'status': EssayStatus.UNDER_REVIEW,
+            'results_released_at': None,
+        },
+        {
+            'student_id': uuid.UUID('44444444-0000-0000-0000-000000000008'),
+            'student_name': 'Henrique Lima',
+            'student_email': 'henrique.lima@redanubo.com',
+            'essay_id': uuid.UUID('44444444-0000-0000-0000-000000000018'),
+            'theme_id': THEME_ID,
+            'submitted_at': datetime(2026, 5, 6, 15, 40, tzinfo=UTC),
+            'status': EssayStatus.CORRECTED,
+            'correction_id': uuid.UUID('44444444-0000-0000-0000-000000000028'),
+            'total_score': 880,
+            'results_released_at': datetime(2026, 5, 7, 11, 15, tzinfo=UTC),
+            'competency_scores': [
+                ('C1', 200),
+                ('C2', 160),
+                ('C3', 200),
+                ('C4', 160),
+                ('C5', 160),
+            ],
+        },
+    ]
+
+    for data in essays:
+        seed_dashboard_essay(db, **data)
+
+    db.commit()
+
+
+def seed_student_dashboard_essays(db: Session) -> None:
+    now = datetime.now(tz=UTC)
+
+    essays_data = [
+        {
+            'id': ESSAY_1_ID,
+            'theme_id': THEME_ADULTIZACAO_ID,
+            'submitted_at': now - timedelta(days=90),
+            'released_at': now - timedelta(days=85),
+            'correction_id': CORRECTION_1_ID,
+            'total_score': 640,
+            'scores': {'C1': 120, 'C2': 120, 'C3': 160, 'C4': 120, 'C5': 120},
+        },
+        {
+            'id': ESSAY_2_ID,
+            'theme_id': THEME_ID,
+            'submitted_at': now - timedelta(days=60),
+            'released_at': now - timedelta(days=55),
+            'correction_id': CORRECTION_2_ID,
+            'total_score': 760,
+            'scores': {'C1': 160, 'C2': 160, 'C3': 160, 'C4': 120, 'C5': 160},
+        },
+        {
+            'id': ESSAY_3_ID,
+            'theme_id': THEME_ADULTIZACAO_ID,
+            'submitted_at': now - timedelta(days=30),
+            'released_at': now - timedelta(days=25),
+            'correction_id': CORRECTION_3_ID,
+            'total_score': 840,
+            'scores': {'C1': 160, 'C2': 200, 'C3': 160, 'C4': 160, 'C5': 160},
+        },
+    ]
+
+    for entry in essays_data:
+        if db.query(Essay).filter(Essay.id == entry['id']).first():
+            continue
+
+        essay = Essay(
+            id=entry['id'],
+            user_id=STUDENT_ID,
+            theme_id=entry['theme_id'],
+            transcription=ESSAY_TEXT,
+            status=EssayStatus.CORRECTED,
+            submitted_at=entry['submitted_at'],
+            results_released_at=entry['released_at'],
+        )
+        db.add(essay)
+        db.flush()
+
+        correction = EssayCorrection(
+            id=entry['correction_id'],
+            essay_id=entry['id'],
+            total_score=entry['total_score'],
+            feedback='Correção gerada pela seed para testes.',
+            corrected_at=entry['submitted_at'] + timedelta(hours=2),
+        )
+        db.add(correction)
+        db.flush()
+
+        for code, score in entry['scores'].items():
+            db.add(
+                CompetencyScore(
+                    correction_id=entry['correction_id'],
+                    competency_code=code,
+                    score=score,
+                    comment=None,
+                )
+            )
+
     db.commit()
 
 
 def run() -> None:
     db: Session = SessionLocal()
-    steps = [
-        ('axes', seed_axes),
-        ('themes', seed_themes),
-        ('theme axes', seed_theme_axes),
-        ('motivational texts', seed_motivational_texts),
-        ('users', seed_users),
-        ('prompts', seed_prompts),
-    ]
     try:
-        for name, fn in steps:
-            print(f'[seed] Seeding {name}...')
-            fn(db)
-        print('[seed] Seed completed successfully.')
+        print('Seeding axes...')
+        seed_axis(db)
+
+        print('Seeding themes...')
+        seed_theme(db)
+
+        print('Seeding theme_axes...')
+        seed_theme_axis(db)
+
+        print('Seeding motivational texts...')
+        seed_motivational_texts(db)
+
+        print('Seeding users...')
+        seed_users(db)
+
+        print('Seeding staff user...')
+        seed_staff_user(db)
+
+        print('Seeding prompts C1-C5...')
+        seed_prompts(db)
+
+        print('Seeding C2 prompt...')
+        seed_prompt_c2(db)
+
+        print('Seeding C4 prompt...')
+        seed_prompt_c4(db)
+
+        print('Seeding C3 prompt...')
+        seed_prompt_c3(db)
+
+        print('Seeding C5 prompt...')
+        seed_prompt_c5(db)
+
+        print('Seeding adultização axis...')
+        seed_axis_infancia(db)
+
+        print('Seeding adultização theme...')
+        seed_theme_adultizacao(db)
+
+        print('Seeding adultização theme_axis...')
+        seed_theme_axis_adultizacao(db)
+
+        print('Seeding adultização motivational texts...')
+        seed_motivational_texts_adultizacao(db)
+
+        print('Seeding Laura user...')
+        seed_laura_user(db)
+
+        print('Seeding Carlos corrected essay (unreleased)...')
+        seed_carlos_corrected_essay(db)
+
+        print('Seeding professor dashboard essays...')
+        seed_professor_dashboard_essays(db)
+
+        print('Seeding student dashboard essays...')
+        seed_student_dashboard_essays(db)
+
+        print('Seed completed successfully.')
     except Exception as exc:
         db.rollback()
-        print(f'[seed] FAILED: {exc}', file=sys.stderr)
-        sys.exit(1)
+        print(f'Seed failed: {exc}', file=sys.stderr)
+        raise
     finally:
         db.close()
 

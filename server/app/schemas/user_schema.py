@@ -167,5 +167,15 @@ class UserListResponse(BaseModel):
     role: UserRole
     status: UserStatus
     profile_image: str | None = None
+    testimonial_request_sent_at: datetime | None = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class AlumniBroadcastResponse(BaseModel):
+    """
+    Schema for the result of an alumni email broadcast.
+    """
+
+    sent: int
+    total: int

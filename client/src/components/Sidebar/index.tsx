@@ -30,7 +30,7 @@ export function Sidebar() {
                 collapsed ? 'w-18' : 'w-60'
             }`}
         >
-            <div className="border-border w- flex h-16 items-center justify-between border-b px-4">
+            <div className="border-border flex h-16 items-center justify-between border-b px-4">
                 <Logo collapsed={collapsed} />
                 <button
                     onClick={() => setCollapsed(!collapsed)}

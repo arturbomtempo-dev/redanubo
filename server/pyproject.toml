@@ -10,6 +10,7 @@ select = ["E", "F", "I", "B", "UP"]
 "alembic/versions/*.py" = ["E501"]
 "app/api/routes/*.py" = ["B008"]
 "seed.py" = ["E501"]
+"scripts/*.py" = ["E501", "B904"]
 
 [tool.ruff.format]
 quote-style = "single"

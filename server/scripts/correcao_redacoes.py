@@ -25,10 +25,6 @@ from pathlib import Path
 import httpx
 from dotenv import load_dotenv
 
-# ---------------------------------------------------------------------------
-# Configuração
-# ---------------------------------------------------------------------------
-
 load_dotenv(Path(__file__).parent / '.env')
 
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
@@ -47,7 +43,6 @@ VALID_SCORES = frozenset({0, 40, 80, 120, 160, 200})
 INPUT_DIR = Path(__file__).parent / 'input_redacoes'
 OUTPUT_FILE = Path(__file__).parent / 'resultado.xlsx'
 
-# RAG (optional, enabled with --rag). Reuses the portable app/rag package.
 SERVER_DIR = Path(__file__).parent.parent
 RAG_TOP_K = int(os.getenv('RAG_TOP_K', '3'))
 RAG_SCORE_FLOOR = float(os.getenv('RAG_SCORE_FLOOR', '0.5'))
@@ -92,9 +87,6 @@ def _load_prices() -> dict[str, tuple[float, float]]:
 
 PRICES: dict[str, tuple[float, float]] = _load_prices()
 
-# ---------------------------------------------------------------------------
-# Prompts (idênticos ao seed.py do servidor)
-# ---------------------------------------------------------------------------
 
 C1_PROMPT = """Você é um corretor especialista em redações do ENEM, responsável por avaliar exclusivamente a Competência 1: Domínio da modalidade escrita formal da Língua Portuguesa.
 
@@ -482,10 +474,6 @@ C5_CALIBRATION_PROMPT_TEMPLATE = (
     '}}'
 )
 
-# ---------------------------------------------------------------------------
-# Estruturas de dados
-# ---------------------------------------------------------------------------
-
 
 @dataclass
 class Essay:
@@ -526,8 +514,8 @@ class CompetencyResult:
 
 @dataclass
 class CorrectionResult:
-    model_label: str  # ex: "Gemini_1", "OpenAI_2"
-    model_id: str  # ex: "gemini-2.5-flash", "gpt-4o-mini"
+    model_label: str
+    model_id: str
     essay: Essay
     c1: CompetencyResult | None = None
     c2: CompetencyResult | None = None
@@ -560,11 +548,6 @@ class CorrectionResult:
         return c_in, c_out, c_in + c_out
 
 
-# ---------------------------------------------------------------------------
-# Parser de arquivos de entrada
-# ---------------------------------------------------------------------------
-
-
 def parse_essay_file(path: Path) -> Essay:
     text = path.read_text(encoding='utf-8')
 
@@ -579,24 +562,20 @@ def parse_essay_file(path: Path) -> Essay:
         except (ValueError, TypeError):
             return None
 
-    # Textos motivadores: entre "TEXTOS_MOTIVADORES:" e "REDACAO:"
     mot_match = re.search(
         r'TEXTOS_MOTIVADORES:\s*\n(.*?)(?=\nREDACAO:)', text, re.DOTALL
     )
     motivational_texts: list[str] = []
     if mot_match:
         raw = mot_match.group(1)
-        # Cada texto é separado por linha "---"
         parts = re.split(r'\n---\n', raw)
         for part in parts:
-            # Remove prefixos como "Texto 1:" da primeira linha
             cleaned = re.sub(
                 r'^Texto \d+:\s*\n?', '', part.strip(), flags=re.IGNORECASE
             )
             if cleaned:
                 motivational_texts.append(cleaned.strip())
 
-    # Redação: tudo após "REDACAO:"
     redacao_match = re.search(r'REDACAO:\s*\n(.*)', text, re.DOTALL)
     essay_text = redacao_match.group(1).strip() if redacao_match else ''
 
@@ -611,11 +590,6 @@ def parse_essay_file(path: Path) -> Essay:
         expected_c4=extract_int('NOTA_ESPERADA_C4'),
         expected_c5=extract_int('NOTA_ESPERADA_C5'),
     )
-
-
-# ---------------------------------------------------------------------------
-# Utilitários de API
-# ---------------------------------------------------------------------------
 
 
 def normalize_score(raw: object) -> int | None:
@@ -660,11 +634,6 @@ def parse_competency_json(raw: str, code: str) -> CompetencyResult:
         justification=str(data.get('justification', ''))[:2000],
         details=[str(d) for d in data.get('details', []) if isinstance(d, str)],
     )
-
-
-# ---------------------------------------------------------------------------
-# Cliente Gemini
-# ---------------------------------------------------------------------------
 
 
 def gemini_call(
@@ -730,19 +699,16 @@ def gemini_call(
     return text, tokens
 
 
-# ---------------------------------------------------------------------------
-# Cliente OpenAI
-# ---------------------------------------------------------------------------
-
-
 def openai_call(
     api_key: str, model: str, prompt: str, temperature: float = 0.1
 ) -> tuple[str, TokenUsage]:
     """Chama a API OpenAI (chat completions) e retorna (texto JSON, tokens usados)."""
     try:
         import openai as _openai  # type: ignore[import-not-found]
-    except ImportError:
-        raise ImportError("Pacote 'openai' não instalado. Execute: pip install openai")
+    except ImportError as err:
+        raise ImportError(
+            "Pacote 'openai' não instalado. Execute: pip install openai"
+        ) from err
 
     client = _openai.OpenAI(api_key=api_key)
 
@@ -785,11 +751,6 @@ def openai_call(
     return content, tokens
 
 
-# ---------------------------------------------------------------------------
-# Chamada genérica por provider
-# ---------------------------------------------------------------------------
-
-
 def provider_call(
     provider: str,
     model: str,
@@ -805,11 +766,6 @@ def provider_call(
         return openai_call(OPENAI_API_KEY, model, prompt, temperature=temperature)
     else:
         raise ValueError(f'Provider desconhecido: {provider}')
-
-
-# ---------------------------------------------------------------------------
-# Montagem de prompt com contexto da redação
-# ---------------------------------------------------------------------------
 
 
 def build_harness_retriever():
@@ -855,11 +811,6 @@ def build_prompt(
     return '\n'.join(parts)
 
 
-# ---------------------------------------------------------------------------
-# Avaliações por competência
-# ---------------------------------------------------------------------------
-
-
 def evaluate_c1(essay: Essay, provider: str, model: str) -> CompetencyResult:
     prompt = build_prompt(C1_PROMPT, essay, 'C1')
     raw, tokens = provider_call(provider, model, prompt, temperature=1.0)
@@ -873,7 +824,6 @@ def evaluate_c2(essay: Essay, provider: str, model: str) -> CompetencyResult:
     raw, tokens = provider_call(provider, model, prompt, temperature=0.1, top_p=0.2)
     result = parse_competency_json(raw, 'C2')
 
-    # Segunda passagem de confirmação se score == 0
     if result.status == 'evaluated' and result.score == 0:
         log.info('    C2 retornou 0 — executando confirmação de anulação...')
         try:
@@ -933,7 +883,6 @@ def evaluate_c3(essay: Essay, provider: str, model: str) -> CompetencyResult:
     raw, tokens = provider_call(provider, model, prompt, temperature=0.1, top_p=0.2)
     result = parse_competency_json(raw, 'C3')
 
-    # Calibração para scores >= 160 (mesma trigger do c3_agent.py)
     if (
         result.status == 'evaluated'
         and result.score is not None
@@ -956,8 +905,6 @@ def evaluate_c3(essay: Essay, provider: str, model: str) -> CompetencyResult:
             data_cal = json.loads(raw_cal)
             cap = _derive_c3_cap(data_cal)
 
-            # Defensive guards do c3_agent.py: só rebaixa se severity in {moderate, high}
-            # ou se reasons contém termos de fragilidade.
             if cap is not None and cap < result.score:
                 severity = str(data_cal.get('severity', '')).lower().strip()
                 reasons_raw = data_cal.get('reasons', [])
@@ -1043,7 +990,6 @@ def evaluate_c5(essay: Essay, provider: str, model: str) -> CompetencyResult:
     raw, tokens = provider_call(provider, model, prompt, temperature=0.1, top_p=0.2)
     result = parse_competency_json(raw, 'C5')
 
-    # Calibração sempre executada para C5 (mesma trigger do c5_agent.py)
     if result.status == 'evaluated' and result.score is not None:
         log.info('    C5 score=%d — executando calibração...', result.score)
         try:
@@ -1062,7 +1008,6 @@ def evaluate_c5(essay: Essay, provider: str, model: str) -> CompetencyResult:
             data_cal = json.loads(raw_cal)
             cap = _derive_c5_cap(data_cal)
 
-            # Defensive guard do c5_agent.py: só rebaixa se has_fragility=True.
             if cap is not None and cap < result.score:
                 action_quality = str(data_cal.get('action_quality', '')).lower().strip()
                 agent_type = str(data_cal.get('agent_type', '')).lower().strip()
@@ -1148,11 +1093,6 @@ def _derive_c5_cap(data: dict) -> int | None:
     return cap if cap in VALID_SCORES else None
 
 
-# ---------------------------------------------------------------------------
-# Cascata de correção (C2 primeiro)
-# ---------------------------------------------------------------------------
-
-
 def _nullified(code: str, c2_justification: str) -> CompetencyResult:
     return CompetencyResult(
         code=code,
@@ -1233,20 +1173,15 @@ def run_cascade(
     return result
 
 
-# ---------------------------------------------------------------------------
-# Geração do Excel
-# ---------------------------------------------------------------------------
-
-
 def write_excel(results: list[CorrectionResult], output_path: Path) -> None:
     try:
         import openpyxl  # type: ignore[import-not-found]
         from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
         from openpyxl.utils import get_column_letter
-    except ImportError:
+    except ImportError as err:
         raise ImportError(
             "Pacote 'openpyxl' não instalado. Execute: pip install openpyxl"
-        )
+        ) from err
 
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -1365,7 +1300,6 @@ def write_excel(results: list[CorrectionResult], output_path: Path) -> None:
             )
             cell.border = thin
 
-        # Colorir coluna de desvio (col 7, após a nova col "ID do Modelo")
         dev_cell = ws.cell(row=row_idx, column=7)
         if deviation is not None:
             if deviation <= 10:
@@ -1375,7 +1309,6 @@ def write_excel(results: list[CorrectionResult], output_path: Path) -> None:
             else:
                 dev_cell.fill = bad_fill
 
-        # Colorir pares esperado/recebido por competência (deslocados +1)
         comp_pairs = [(8, 9), (10, 11), (12, 13), (14, 15), (16, 17)]
         for exp_col, rec_col in comp_pairs:
             exp_v = ws.cell(row=row_idx, column=exp_col).value
@@ -1387,7 +1320,6 @@ def write_excel(results: list[CorrectionResult], output_path: Path) -> None:
                 )
                 ws.cell(row=row_idx, column=rec_col).fill = fill
 
-    # Larguras de coluna
     col_widths = [
         12,
         22,
@@ -1424,7 +1356,6 @@ def write_excel(results: list[CorrectionResult], output_path: Path) -> None:
 
     ws.freeze_panes = 'A2'
 
-    # Aba de justificativas
     ws2 = wb.create_sheet('Justificativas')
     ws2.append(
         [
@@ -1470,7 +1401,6 @@ def write_excel(results: list[CorrectionResult], output_path: Path) -> None:
     ws2.column_dimensions['J'].width = 80
     ws2.column_dimensions['K'].width = 60
 
-    # Aba de tokens por competência
     ws3 = wb.create_sheet('Tokens por Competência')
 
     token_headers = [
@@ -1505,8 +1435,8 @@ def write_excel(results: list[CorrectionResult], output_path: Path) -> None:
 
     ws3.row_dimensions[1].height = 30
 
-    token_fill = PatternFill('solid', fgColor='E2EFDA')  # verde claro
-    subtotal_fill = PatternFill('solid', fgColor='BDD7EE')  # azul claro
+    token_fill = PatternFill('solid', fgColor='E2EFDA')
+    subtotal_fill = PatternFill('solid', fgColor='BDD7EE')
 
     for row_idx, r in enumerate(results, 2):
 
@@ -1554,10 +1484,8 @@ def write_excel(results: list[CorrectionResult], output_path: Path) -> None:
             cell = ws3.cell(row=row_idx, column=col, value=val)
             cell.alignment = Alignment(horizontal='center', vertical='center')
             cell.border = thin
-            # Colunas de total por competência (6, 9, 12, 15, 18)
             if col in {6, 9, 12, 15, 18}:
                 cell.fill = token_fill
-            # Colunas de total geral (19, 20, 21)
             elif col in {19, 20, 21}:
                 cell.fill = subtotal_fill
                 cell.font = Font(bold=True)
@@ -1592,11 +1520,6 @@ def write_excel(results: list[CorrectionResult], output_path: Path) -> None:
 
     wb.save(output_path)
     log.info('Excel salvo em: %s', output_path)
-
-
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
 
 
 def main() -> None:
@@ -1635,13 +1558,11 @@ def main() -> None:
     else:
         log.info('RAG: desligada (use --rag para ligar).')
 
-    # Validação de chaves
     if not GEMINI_API_KEY and GEMINI_MODELS:
         log.warning('GEMINI_API_KEY não configurada — modelos Gemini serão ignorados.')
     if not OPENAI_API_KEY and OPENAI_MODELS:
         log.warning('OPENAI_API_KEY não configurada — modelos OpenAI serão ignorados.')
 
-    # Leitura dos arquivos de entrada
     essay_files = sorted(INPUT_DIR.glob('*.txt'))
     if not essay_files:
         log.error('Nenhum arquivo .txt encontrado em: %s', INPUT_DIR)
@@ -1659,7 +1580,6 @@ def main() -> None:
         log.error('Nenhuma redação carregada com sucesso.')
         sys.exit(1)
 
-    # Montar lista de modelos a executar: (provider, model_id, label)
     models_to_run: list[tuple[str, str, str]] = []
 
     if GEMINI_API_KEY:
@@ -1700,7 +1620,6 @@ def main() -> None:
     write_excel(all_results, OUTPUT_FILE)
     log.info('Concluído! Arquivo: %s', OUTPUT_FILE)
 
-    # Sumário no terminal
     log.info('\n--- SUMÁRIO ---')
     for r in all_results:
         dev = ''

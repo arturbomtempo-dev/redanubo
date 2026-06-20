@@ -15,12 +15,8 @@ class ModelPricingUpsertRequest(BaseModel):
 
     model_config = ConfigDict(extra='forbid')
 
-    input_price_per_million_tokens: float = Field(
-        ..., ge=0, le=_MAX_PRICE_PER_MILLION
-    )
-    output_price_per_million_tokens: float = Field(
-        ..., ge=0, le=_MAX_PRICE_PER_MILLION
-    )
+    input_price_per_million_tokens: float = Field(..., ge=0, le=_MAX_PRICE_PER_MILLION)
+    output_price_per_million_tokens: float = Field(..., ge=0, le=_MAX_PRICE_PER_MILLION)
 
     @field_validator(*_PRICE_FIELDS)
     @classmethod

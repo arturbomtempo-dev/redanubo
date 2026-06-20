@@ -27,10 +27,7 @@ class GeminiEmbeddingProvider:
         self.api_key = api_key or settings.gemini_api_key
 
     def _embed(self, texts: list[str], task_type: str) -> list[list[float]]:
-        url = (
-            f'{_BASE_URL}/models/{self.model_name}'
-            f':embedContent?key={self.api_key}'
-        )
+        url = f'{_BASE_URL}/models/{self.model_name}:embedContent?key={self.api_key}'
         vectors: list[list[float]] = []
         for text in texts:
             body = {

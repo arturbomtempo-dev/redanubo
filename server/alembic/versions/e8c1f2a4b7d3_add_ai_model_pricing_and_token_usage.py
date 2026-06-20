@@ -25,12 +25,8 @@ def upgrade() -> None:
         'ai_model_pricing',
         sa.Column('id', postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column('model_name', sa.VARCHAR(length=80), nullable=False),
-        sa.Column(
-            'input_price_per_million_tokens', sa.Numeric(12, 6), nullable=False
-        ),
-        sa.Column(
-            'output_price_per_million_tokens', sa.Numeric(12, 6), nullable=False
-        ),
+        sa.Column('input_price_per_million_tokens', sa.Numeric(12, 6), nullable=False),
+        sa.Column('output_price_per_million_tokens', sa.Numeric(12, 6), nullable=False),
         sa.Column('updated_by_user_id', postgresql.UUID(as_uuid=True), nullable=True),
         sa.Column(
             'created_at',
@@ -85,13 +81,9 @@ def upgrade() -> None:
             'output_tokens >= 0', name='ck_ai_token_usage_output_non_negative'
         ),
     )
-    op.create_index(
-        'ix_ai_token_usage_model_name', 'ai_token_usage', ['model_name']
-    )
+    op.create_index('ix_ai_token_usage_model_name', 'ai_token_usage', ['model_name'])
     op.create_index('ix_ai_token_usage_essay_id', 'ai_token_usage', ['essay_id'])
-    op.create_index(
-        'ix_ai_token_usage_created_at', 'ai_token_usage', ['created_at']
-    )
+    op.create_index('ix_ai_token_usage_created_at', 'ai_token_usage', ['created_at'])
 
 
 def downgrade() -> None:

@@ -232,7 +232,13 @@ class EssayService:
             correction = correction_by_essay.get(essay.id)
             total_score = correction.total_score if correction else None
             if total_score is None and correction:
-                total_score = sum(cs.score or 0 for cs in scores_by_correction.get(correction.id, [])) or None
+                total_score = (
+                    sum(
+                        cs.score or 0
+                        for cs in scores_by_correction.get(correction.id, [])
+                    )
+                    or None
+                )
 
             if total_score is not None:
                 all_total_scores.append(total_score)

@@ -32,9 +32,7 @@ class TranscriptionService:
 
     def __init__(self, db: Session | None = None) -> None:
         self.db = db
-        model_name = (
-            ModelConfigService(db).get_runtime_model_name() if db else None
-        )
+        model_name = ModelConfigService(db).get_runtime_model_name() if db else None
         self._vision = GeminiVisionAdapter(model_name=model_name)
         logger.info(
             'Transcription service initialized with model=%s', self._vision.model

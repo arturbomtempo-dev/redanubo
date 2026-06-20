@@ -143,7 +143,7 @@ export default function PromptCompetencyPage() {
                 const errorType = error.response?.data?.type;
                 if (errorType === 'duplicate_prompt_version') {
                     toast.error(
-                        'Esta versão é idêntica à versão ativa. Edite o título ou o conteúdo antes de salvar.',
+                        'Esta versão é idêntica à versão ativa. Edite o título ou o conteúdo antes de salvar.'
                     );
                     return;
                 }

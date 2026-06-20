@@ -34,9 +34,7 @@ export function ModelSelectorSection({
         setIsLoadingEstimates(true);
         try {
             const results = await Promise.all(
-                options.map((option) =>
-                    getModelCostEstimate(option.id).catch(() => null),
-                ),
+                options.map((option) => getModelCostEstimate(option.id).catch(() => null))
             );
             const merged: Partial<Record<AiModelId, ModelCostEstimate | null>> = {};
             options.forEach((option, index) => {

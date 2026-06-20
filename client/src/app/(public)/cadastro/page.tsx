@@ -183,7 +183,7 @@ export default function CadastroPage() {
                         com IA.
                     </p>
                 </div>
-                 <p className="text-surface/85 absolute bottom-8 text-xs md:bottom-12">
+                <p className="text-surface/85 absolute bottom-8 text-xs md:bottom-12">
                     © 2026 RedaNubo. Todos os direitos reservados.
                 </p>
             </div>

@@ -70,7 +70,7 @@ export function ModelPricingModal({ isOpen, onClose, onSaved }: ModelPricingModa
             try {
                 const pricingList = await listModelPricing();
                 const pricingByModel = new Map<AiModelId, ModelPricing>(
-                    pricingList.map((item) => [item.modelName, item]),
+                    pricingList.map((item) => [item.modelName, item])
                 );
                 setForms((current) => {
                     const next: Record<AiModelId, PricingFormState> = { ...current };
@@ -153,8 +153,8 @@ export function ModelPricingModal({ isOpen, onClose, onSaved }: ModelPricingModa
                             Preços por Token
                         </h3>
                         <p className="text-text-secondary mt-1 text-sm">
-                            Valores em USD por 1 milhão de tokens. A estimativa por correção usa
-                            o uso real dos últimos modelos chamados.
+                            Valores em USD por 1 milhão de tokens. A estimativa por correção usa o
+                            uso real dos últimos modelos chamados.
                         </p>
                     </div>
                     <button

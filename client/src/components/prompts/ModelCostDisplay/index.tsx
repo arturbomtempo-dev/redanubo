@@ -11,7 +11,9 @@ interface ModelCostDisplayProps {
 export function ModelCostDisplay({ estimate, isLoading }: ModelCostDisplayProps) {
     if (isLoading) {
         return (
-            <p className="text-text-secondary mt-4 text-sm font-semibold">Carregando estimativa...</p>
+            <p className="text-text-secondary mt-4 text-sm font-semibold">
+                Carregando estimativa...
+            </p>
         );
     }
     if (!estimate) {

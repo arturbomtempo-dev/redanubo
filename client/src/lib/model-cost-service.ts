@@ -94,12 +94,9 @@ function mapEstimate(api: ModelCostEstimateApiResponse): ModelCostEstimate {
 }
 
 export async function listModelPricing(): Promise<ModelPricing[]> {
-    const { data } = await axiosInstance.get<ModelPricingApiResponse[]>(
-        '/config/precos-modelos/',
-        {
-            headers: getAuthHeaders(),
-        },
-    );
+    const { data } = await axiosInstance.get<ModelPricingApiResponse[]>('/config/precos-modelos/', {
+        headers: getAuthHeaders(),
+    });
     return data.map(mapPricing);
 }
 
@@ -108,7 +105,7 @@ export async function upsertModelPricing(
     payload: {
         inputPricePerMillionTokens: number;
         outputPricePerMillionTokens: number;
-    },
+    }
 ): Promise<ModelPricing> {
     const { data } = await axiosInstance.put<ModelPricingApiResponse>(
         `/config/precos-modelos/${modelId}`,
@@ -118,7 +115,7 @@ export async function upsertModelPricing(
         },
         {
             headers: getAuthHeaders(),
-        },
+        }
     );
     return mapPricing(data);
 }
@@ -128,7 +125,7 @@ export async function getModelCostEstimate(modelId: AiModelId): Promise<ModelCos
         `/config/precos-modelos/estimativa/${modelId}`,
         {
             headers: getAuthHeaders(),
-        },
+        }
     );
     return mapEstimate(data);
 }

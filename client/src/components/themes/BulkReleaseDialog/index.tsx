@@ -56,17 +56,16 @@ export function BulkReleaseDialog({
                         Você está prestes a liberar os resultados e notas de{' '}
                         <strong className="text-text-heading font-semibold">
                             {count} {count === 1 ? 'tema' : 'temas'}
-                        </strong>.
+                        </strong>
+                        .
                         <br />
-                        <span className="text-danger-dark font-medium">
-                            Ação crítica:
-                        </span>{' '}
-                        Os alunos terão acesso imediato às suas notas e correções correspondentes.
+                        <span className="text-danger-dark font-medium">Ação crítica:</span> Os
+                        alunos terão acesso imediato às suas notas e correções correspondentes.
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="border-line-2 my-2 max-h-48 overflow-y-auto rounded-lg border bg-bg-subtle p-3">
-                    <p className="text-text-secondary mb-2 text-xs font-semibold uppercase tracking-wider">
+                <div className="border-line-2 bg-bg-subtle my-2 max-h-48 overflow-y-auto rounded-lg border p-3">
+                    <p className="text-text-secondary mb-2 text-xs font-semibold tracking-wider uppercase">
                         Temas selecionados para liberação:
                     </p>
                     <div className="flex flex-col gap-2">
@@ -79,7 +78,7 @@ export function BulkReleaseDialog({
                                     <p className="text-text-heading truncate text-xs font-semibold">
                                         {theme.title}
                                     </p>
-                                    <p className="text-text-secondary text-[10px] mt-0.5">
+                                    <p className="text-text-secondary mt-0.5 text-[10px]">
                                         ID: {formatThemeReferenceId(theme.id)}
                                     </p>
                                 </div>

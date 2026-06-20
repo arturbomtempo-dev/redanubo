@@ -50,7 +50,7 @@ export default function GestaoDePromptsPage() {
                 getAiModelOptions().find((option) => option.id === updatedModel)?.name ??
                 updatedModel;
             toast.success(
-                `Modelo trocado para ${friendlyName}. As próximas correções usarão este modelo.`,
+                `Modelo trocado para ${friendlyName}. As próximas correções usarão este modelo.`
             );
         } catch {
             toast.error('Erro ao atualizar modelo de IA.');

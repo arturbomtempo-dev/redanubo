@@ -7,6 +7,7 @@ import { SubmitEvent, useState } from 'react';
 import { toast } from 'sonner';
 
 import { useAuth } from '@/hooks/use-auth';
+import { getAuthenticatedDestination } from '@/lib/auth-navigation';
 import { type LoginApiResponse, saveAuthSession } from '@/lib/auth-storage';
 import axiosInstance from '@/lib/axios';
 
@@ -43,7 +44,8 @@ export default function LoginPage() {
             login(user);
             toast.success('Logado com sucesso!', { id: loadingToastId });
 
-            router.push('/');
+            const destination = getAuthenticatedDestination(user);
+            router.push(destination?.href ?? '/');
         } catch (error) {
             const responseData = (error as { response?: { data?: ApiErrorBody } }).response?.data;
             const isValidationError = responseData?.detail?.toLowerCase() === 'validation error';

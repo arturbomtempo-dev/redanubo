@@ -6,8 +6,10 @@ from fastapi import status as http_status
 from sqlalchemy.orm import Session
 
 from app.core.cloudinary import upload_image
+from app.core.deps import get_current_staff_user
 from app.core.rabbitmq import publish_correction_task
 from app.db.dependencies import get_db
+from app.models.enums import EssayStatus
 from app.schemas.essay_schema import (
     EssayCreateFromTranscription,
     EssayDraftCreate,
@@ -215,3 +217,31 @@ def check_essay_results_released(essay_id: UUID, db: Session = Depends(get_db)):
     service = EssayService(db)
     essay = service.get_essay(essay_id)
     return {'released': essay.results_released_at is not None}
+
+
+@router.post('/{essay_id}/requeue', dependencies=[Depends(get_current_staff_user)])
+def requeue_correction(essay_id: UUID, db: Session = Depends(get_db)):
+    """
+    Re-enqueue a stuck essay for correction (staff only).
+
+    Use this when an essay is permanently stuck in UNDER_REVIEW because its
+    correction message was discarded from RabbitMQ after too many failures.
+    Publishes a new correction task without changing the essay status.
+    """
+    service = EssayService(db)
+    essay = service.get_essay(essay_id)
+
+    if essay.status == EssayStatus.CORRECTED:
+        raise HTTPException(
+            status_code=http_status.HTTP_409_CONFLICT,
+            detail='Essay is already corrected.',
+        )
+    if essay.status == EssayStatus.SUBMITTED:
+        raise HTTPException(
+            status_code=http_status.HTTP_409_CONFLICT,
+            detail='Essay has not been submitted for correction yet.',
+        )
+
+    publish_correction_task(str(essay.id))
+    logger.info('Staff re-queued correction for essay %s', essay_id)
+    return {'queued': True, 'essay_id': str(essay_id)}

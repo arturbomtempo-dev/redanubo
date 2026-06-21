@@ -213,7 +213,7 @@ export default function ExAlunoDepoimentosPage() {
                                 <p className="text-text-secondary mb-1 text-xs font-semibold tracking-wider uppercase">
                                     Depoimento
                                 </p>
-                                <p className="text-text-primary text-sm leading-relaxed whitespace-pre-wrap">
+                                <p className="text-text-primary text-sm leading-relaxed whitespace-pre-wrap wrap-break-word">
                                     {testimonial.content}
                                 </p>
                             </div>
@@ -393,7 +393,15 @@ export default function ExAlunoDepoimentosPage() {
                                     placeholder="Ex: Estudar na RedaNubo foi fundamental para minha aprovação. As correções detalhadas e o suporte dos professores me ajudaram a evoluir rapidamente..."
                                     className="focus:ring-primary/20 w-full resize-none rounded-lg border px-3.5 py-2.5 text-sm transition outline-none focus:ring-2"
                                 />
-                                <div className="flex justify-end">
+                                <div className="flex items-center justify-between gap-2">
+                                    {contentLength > 0 && !isContentValid ? (
+                                        <span className="text-danger text-xs">
+                                            Mínimo de {MIN_CONTENT_LENGTH} caracteres (faltam{' '}
+                                            {MIN_CONTENT_LENGTH - contentLength})
+                                        </span>
+                                    ) : (
+                                        <span />
+                                    )}
                                     <span
                                         className={`text-xs ${
                                             contentLength > MAX_CONTENT_LENGTH * 0.9

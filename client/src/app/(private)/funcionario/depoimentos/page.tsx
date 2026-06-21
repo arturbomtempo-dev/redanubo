@@ -225,7 +225,7 @@ function TestimonialModal({
                 <div className="max-h-[55vh] overflow-y-auto px-6 py-5">
                     <div className="relative">
                         <Quote className="text-primary/15 absolute -top-2 -left-2 h-8 w-8" />
-                        <p className="text-text-body pl-5 text-sm leading-relaxed whitespace-pre-wrap">
+                        <p className="text-text-body pl-5 text-sm leading-relaxed whitespace-pre-wrap wrap-break-word">
                             {testimonial.content}
                         </p>
                     </div>

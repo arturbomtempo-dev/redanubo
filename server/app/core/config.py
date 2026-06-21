@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_user: str | None = None
     smtp_password: str | None = None
+    brevo_api_key: str | None = None
 
     usd_to_brl: float = 5.0
     cost_estimate_window_size: int = 50

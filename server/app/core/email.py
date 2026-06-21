@@ -5,6 +5,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
 
+import httpx
 from pybars import Compiler
 
 from app.core.config import settings
@@ -36,17 +37,54 @@ def _get_template(template_name: str):
 
 
 def render_template(template_name: str, context: dict) -> str:
-    """Render a Handlebars template with the given context variables.
-
-    Args:
-        template_name: Name of the ``.hbs`` file without extension.
-        context: Dictionary of variables available inside the template.
-
-    Returns:
-        The rendered HTML string.
-    """
+    """Render a Handlebars template with the given context variables."""
     template = _get_template(template_name)
     return template(context)
+
+
+def _send_via_brevo(to_email: str, subject: str, html_body: str) -> bool:
+    """Send email via Brevo HTTP API (works on Render free tier)."""
+    response = httpx.post(
+        'https://api.brevo.com/v3/smtp/email',
+        headers={
+            'api-key': settings.brevo_api_key,
+            'Content-Type': 'application/json',
+        },
+        json={
+            'sender': {'name': 'RedaNubo', 'email': settings.smtp_user},
+            'to': [{'email': to_email}],
+            'subject': subject,
+            'htmlContent': html_body,
+        },
+        timeout=30,
+    )
+    if response.status_code not in (200, 201):
+        logger.error(
+            'Brevo API error %s sending to %s: %s',
+            response.status_code,
+            to_email,
+            response.text,
+        )
+        return False
+    return True
+
+
+def _send_via_smtp(to_email: str, subject: str, html_body: str) -> bool:
+    """Send email via SMTP (only works on paid hosting or local dev)."""
+    message = MIMEMultipart('alternative')
+    message['From'] = f'RedaNubo <{settings.smtp_user}>'
+    message['To'] = to_email
+    message['Subject'] = subject
+    message.attach(MIMEText(html_body, 'html', 'utf-8'))
+
+    context = ssl.create_default_context()
+    with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15) as server:
+        server.ehlo()
+        server.starttls(context=context)
+        server.ehlo()
+        server.login(settings.smtp_user, settings.smtp_password)
+        server.sendmail(settings.smtp_user, to_email, message.as_string())
+    return True
 
 
 def send_email(
@@ -54,41 +92,34 @@ def send_email(
     subject: str,
     html_body: str,
 ) -> bool:
-    """Send an HTML email via SMTP (Gmail App Password).
+    """Send an HTML email.
 
-    Uses TLS on port 587 by default. Returns True on success, False on
-    failure (errors are logged, never raised to the caller).
+    Uses Brevo HTTP API when ``BREVO_API_KEY`` is set (works on any hosting,
+    including Render free tier). Falls back to SMTP for local development.
 
-    Configuration is read from ``settings``:
-    - ``smtp_host`` / ``smtp_port`` — SMTP server address and port.
-    - ``smtp_user`` — the Gmail address used as sender.
-    - ``smtp_password`` — Gmail App Password (16-char).
+    Returns True on success, False on failure (errors are logged, never raised).
     """
-    if not settings.smtp_user or not settings.smtp_password:
+    if not settings.smtp_user:
         logger.warning(
-            'SMTP credentials not configured — skipping email to %s', to_email
+            'SMTP_USER not configured — skipping email to %s', to_email
         )
         return False
 
-    message = MIMEMultipart('alternative')
-    message['From'] = f'RedaNubo <{settings.smtp_user}>'
-    message['To'] = to_email
-    message['Subject'] = subject
-    message.attach(MIMEText(html_body, 'html', 'utf-8'))
-
     try:
-        context = ssl.create_default_context()
-        if settings.cloudinary_disable_ssl_verify:
-            context.check_hostname = False
-            context.verify_mode = ssl.CERT_NONE
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15) as server:
-            server.ehlo()
-            server.starttls(context=context)
-            server.ehlo()
-            server.login(settings.smtp_user, settings.smtp_password)
-            server.sendmail(settings.smtp_user, to_email, message.as_string())
+        if settings.brevo_api_key:
+            return _send_via_brevo(to_email, subject, html_body)
+
+        if not settings.smtp_password:
+            logger.warning(
+                'No email backend configured (BREVO_API_KEY or SMTP_PASSWORD) '
+                '— skipping email to %s',
+                to_email,
+            )
+            return False
+
+        result = _send_via_smtp(to_email, subject, html_body)
         logger.info('Email sent successfully to %s', to_email)
-        return True
+        return result
     except Exception:
         logger.exception('Failed to send email to %s', to_email)
         return False

@@ -55,11 +55,12 @@ function TestimonialModal({ alumnus, testimonial, onClose }: TestimonialModalPro
 
                 {/* Alumni identity */}
                 <div className="flex items-center gap-3 border-b px-6 py-4">
-                    {alumnus.profile_image ? (
+                    {testimonial.photo_url ?? alumnus.profile_image ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
                         <img
-                            src={alumnus.profile_image}
+                            src={(testimonial.photo_url ?? alumnus.profile_image)!}
                             alt={alumnus.name}
-                            className="h-10 w-10 rounded-full object-cover"
+                            className="h-10 w-10 rounded-full object-cover ring-2 ring-primary/20"
                         />
                     ) : (
                         <div className="bg-primary-ghost text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold">

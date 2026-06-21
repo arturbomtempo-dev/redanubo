@@ -13,13 +13,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { getAxes, type Axis } from '@/lib/axis-service';
+import { type Axis, getAxes } from '@/lib/axis-service';
 import {
     deleteTheme,
     getThemeById,
-    updateTheme,
     type Theme,
     type ThemeFormMotivationalBlock,
+    updateTheme,
 } from '@/lib/theme-service';
 
 interface FormErrors {

@@ -13,7 +13,7 @@ from app.services.axis_service import AxisService
 router = APIRouter(prefix='/axes', tags=['axes'])
 
 
-@router.post('/', response_model=AxisResponse, status_code=http_status.HTTP_201_CREATED)
+@router.post('', response_model=AxisResponse, status_code=http_status.HTTP_201_CREATED)
 def create_axis(
     payload: AxisCreate,
     db: Session = Depends(get_db),
@@ -23,7 +23,7 @@ def create_axis(
     return AxisService(db).create_axis(payload)
 
 
-@router.get('/', response_model=list[AxisResponse])
+@router.get('', response_model=list[AxisResponse])
 def get_axes(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_teacher_user),

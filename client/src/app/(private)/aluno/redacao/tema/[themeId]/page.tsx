@@ -4,7 +4,7 @@ import { BookOpen, ChevronLeft, Clock, Download, FileText, Loader2 } from 'lucid
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { MotivationalTextModal, TextCard, VideoCard, downloadThemePDF } from '@/components';
+import { downloadThemePDF, MotivationalTextModal, TextCard, VideoCard } from '@/components';
 import { useAuth } from '@/hooks/use-auth';
 import type { StudentEssay, Theme } from '@/lib/essay-service';
 import { getStudentEssays, getThemeById } from '@/lib/essay-service';

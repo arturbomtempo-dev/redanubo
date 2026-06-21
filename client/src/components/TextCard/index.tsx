@@ -1,6 +1,7 @@
 import { ChevronRight, ImageIcon } from 'lucide-react';
 
 import type { MotivationalText } from '@/lib/essay-service';
+import { stripMarkdownForPreview } from '@/utils/markdownUtils';
 
 export function TextCard({
     text,
@@ -13,7 +14,8 @@ export function TextCard({
 }) {
     const isImage = text.kind === 'IMAGE';
     const label = text.title?.match(/^(Texto\s+\w+)/i)?.[1] ?? `Texto ${index + 1}`;
-    const preview = text.content.slice(0, 160).trim();
+    const plainContent = stripMarkdownForPreview(text.content);
+    const preview = plainContent.slice(0, 160).trim();
 
     return (
         <div className="space-y-2">
@@ -47,14 +49,14 @@ export function TextCard({
                         {text.content && (
                             <p className="text-text-body line-clamp-2 text-xs leading-relaxed">
                                 {preview}
-                                {text.content.length > 160 ? '...' : ''}
+                                {plainContent.length > 160 ? '...' : ''}
                             </p>
                         )}
                     </div>
                 ) : (
                     <p className="text-text-body line-clamp-3 text-xs leading-relaxed">
                         {preview}
-                        {text.content.length > 160 ? '...' : ''}
+                        {plainContent.length > 160 ? '...' : ''}
                     </p>
                 )}
             </button>

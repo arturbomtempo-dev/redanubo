@@ -9,14 +9,14 @@ import {
     CompetencyChip,
     CorrectionErrorState,
     CorrectionLoadingState,
+    downloadPDF,
     EssayTranscriptionSection,
     ScoreCircle,
-    downloadPDF,
 } from '@/components';
 import { useAuth } from '@/hooks/use-auth';
 import type { EssayDetail, StoredCompetencyScore } from '@/lib/essay-service';
-import { getEssayById, getEssayCorrectionResults, getThemeById } from '@/lib/essay-service';
 import type { Theme } from '@/lib/essay-service';
+import { getEssayById, getEssayCorrectionResults, getThemeById } from '@/lib/essay-service';
 import { checkEssayResultsReleased } from '@/lib/result-release-service';
 
 const COMPETENCY_TITLES: Record<string, string> = {

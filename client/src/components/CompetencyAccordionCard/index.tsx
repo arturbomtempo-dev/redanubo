@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+
 import { getScoreLevel } from '@/components/ScoreCircle';
 
 interface CompetencyAccordionCardProps {

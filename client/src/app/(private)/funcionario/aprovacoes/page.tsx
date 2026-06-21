@@ -4,6 +4,7 @@ import { Filter, Loader2, Rocket, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { BulkReleaseDialog } from '@/components/themes/BulkReleaseDialog';
 import type { ThemeReleaseStatus } from '@/lib/result-release-service';
 import {
     bulkReleaseThemeResults,
@@ -11,7 +12,6 @@ import {
     getThemesReleaseStatus,
     releaseThemeResults,
 } from '@/lib/result-release-service';
-import { BulkReleaseDialog } from '@/components/themes/BulkReleaseDialog';
 
 const ITEMS_PER_PAGE = 4;
 

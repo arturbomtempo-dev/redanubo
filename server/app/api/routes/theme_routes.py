@@ -30,7 +30,7 @@ ALLOWED_IMAGE_CONTENT_TYPES = {'image/jpeg', 'image/png', 'image/webp'}
 
 
 @router.post(
-    '/', response_model=ThemeResponse, status_code=http_status.HTTP_201_CREATED
+    '', response_model=ThemeResponse, status_code=http_status.HTTP_201_CREATED
 )
 def create_theme(
     payload: ThemeCreate,
@@ -72,7 +72,7 @@ def upload_motivational_image(
     return {'image_url': upload_image(image)}
 
 
-@router.get('/', response_model=list[ThemeResponse])
+@router.get('', response_model=list[ThemeResponse])
 def get_themes(
     active_only: bool | None = Query(None),
     week_number: int | None = Query(None, ge=1),

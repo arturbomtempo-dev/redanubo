@@ -1,8 +1,5 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { toast } from 'sonner';
 import {
     CheckCircle2,
     ChevronDown,
@@ -13,17 +10,19 @@ import {
     Sparkles,
     Trash2,
 } from 'lucide-react';
+import { useParams, useRouter } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 import {
     CorrectionErrorState,
     CorrectionLoadingState,
     EssayTranscriptionSection,
-    ScoreCircle,
     getScoreLevel,
+    ScoreCircle,
 } from '@/components';
 import { CorrectionStatusBadge } from '@/components/corrections/CorrectionStatusBadge';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
 import {
     Dialog,
     DialogContent,
@@ -31,6 +30,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 import type { TeacherCompetencyDetail, TeacherEssayDetail } from '@/lib/teacher-correction-service';
 import {
     deleteObservation,

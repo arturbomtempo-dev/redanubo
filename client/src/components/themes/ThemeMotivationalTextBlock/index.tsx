@@ -1,11 +1,14 @@
 'use client';
 
-import { AlignLeft, ImageIcon, Loader2, Trash2, Upload } from 'lucide-react';
+import { AlignLeft, ImageIcon, Info, Loader2, Trash2, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { MarkdownContent } from '@/components/MarkdownContent';
+import { MarkdownHelpModal } from '@/components/themes/MarkdownHelpModal';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { ThemeFormMotivationalBlock } from '@/lib/theme-service';
 import { uploadMotivationalImage } from '@/lib/theme-service';
 
@@ -34,6 +37,8 @@ export function ThemeMotivationalTextBlock({
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isUploading, setIsUploading] = useState(false);
     const [isDraggingOver, setIsDraggingOver] = useState(false);
+    const [helpModalOpen, setHelpModalOpen] = useState(false);
+    const [previewOpen, setPreviewOpen] = useState(false);
 
     const isImage = value.kind === 'IMAGE';
 
@@ -82,9 +87,10 @@ export function ThemeMotivationalTextBlock({
         if (file) await uploadFile(file);
     }
 
+    const hasContent = value.content.trim().length > 0;
+
     return (
         <div className="border-border rounded-xl border">
-            {/* Header */}
             <div className="bg-primary-ghost flex items-center justify-between rounded-t-xl px-4 py-2.5">
                 <div className="flex items-center gap-2">
                     {isImage ? (
@@ -107,9 +113,7 @@ export function ThemeMotivationalTextBlock({
                 </button>
             </div>
 
-            {/* Fields */}
             <div className="flex flex-col gap-3 p-4">
-                {/* Kind toggle */}
                 <div className="bg-bg-subtle flex w-fit gap-1 rounded-lg p-1">
                     <button
                         type="button"
@@ -234,23 +238,72 @@ export function ThemeMotivationalTextBlock({
                 )}
 
                 <div className="flex flex-col gap-1.5">
-                    <label className="text-text-secondary text-[11px] font-semibold tracking-wider uppercase">
-                        {isImage ? 'Descrição da imagem' : 'Conteúdo'}
-                    </label>
+                    <div className="flex items-center justify-between">
+                        <label className="text-text-secondary text-[11px] font-semibold tracking-wider uppercase">
+                            {isImage ? 'Descrição da imagem' : 'Conteúdo'}
+                        </label>
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger
+                                    render={
+                                        <button
+                                            type="button"
+                                            onClick={() => setHelpModalOpen(true)}
+                                            className="text-text-secondary hover:text-primary cursor-pointer rounded p-0.5 transition-colors"
+                                        />
+                                    }
+                                >
+                                    <Info className="h-3.5 w-3.5" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Informações de formatação</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    </div>
                     <Textarea
                         value={value.content}
-                        onChange={(e) => onChange({ ...value, content: e.target.value })}
+                        onChange={(e) => {
+                            onChange({ ...value, content: e.target.value });
+                            if (!previewOpen && e.target.value.trim().length > 0) {
+                                setPreviewOpen(true);
+                            }
+                        }}
                         placeholder={
                             isImage
                                 ? 'Descreva a imagem (pode incluir a fonte/link). É exibida ao aluno junto da imagem e usada na correção.'
-                                : 'Insira o conteúdo do texto motivador aqui...'
+                                : 'Insira o conteúdo do texto motivador aqui... Use **negrito**, *itálico*, # Título e mais.'
                         }
                         disabled={disabled}
                         className="min-h-25 text-sm"
                     />
                     {contentError && <span className="text-danger text-xs">{contentError}</span>}
                 </div>
+
+                {hasContent && (
+                    <div className="flex flex-col gap-1.5">
+                        <div className="flex items-center justify-between">
+                            <label className="text-text-secondary text-[11px] font-semibold tracking-wider uppercase">
+                                Preview
+                            </label>
+                            <button
+                                type="button"
+                                onClick={() => setPreviewOpen((v) => !v)}
+                                className="text-text-secondary hover:text-primary cursor-pointer text-[11px] font-semibold transition-colors"
+                            >
+                                {previewOpen ? 'Ocultar' : 'Mostrar'}
+                            </button>
+                        </div>
+                        {previewOpen && (
+                            <div className="border-border bg-bg-subtle min-h-12 rounded-lg border p-3">
+                                <MarkdownContent content={value.content} />
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
+
+            <MarkdownHelpModal open={helpModalOpen} onClose={() => setHelpModalOpen(false)} />
         </div>
     );
 }

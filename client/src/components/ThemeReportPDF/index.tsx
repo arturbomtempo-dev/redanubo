@@ -1,6 +1,7 @@
 'use client';
 
-import { Document, Image, Link, Page, StyleSheet, Text, View, pdf } from '@react-pdf/renderer';
+import { Document, Image, Link, Page, pdf, StyleSheet, Text, View } from '@react-pdf/renderer';
+import type { ReactNode } from 'react';
 
 import type { Theme } from '@/lib/essay-service';
 
@@ -161,10 +162,62 @@ const styles = StyleSheet.create({
         color: PDF_COLORS.textHeading,
         marginBottom: 5,
     },
-    textContent: {
+    mdH1: {
+        fontSize: 13,
+        fontFamily: 'Helvetica-Bold',
+        color: PDF_COLORS.textHeading,
+        marginBottom: 4,
+        marginTop: 6,
+        lineHeight: 1.3,
+    },
+    mdH2: {
+        fontSize: 11,
+        fontFamily: 'Helvetica-Bold',
+        color: PDF_COLORS.textHeading,
+        marginBottom: 3,
+        marginTop: 5,
+        lineHeight: 1.3,
+    },
+    mdH3: {
+        fontSize: 10,
+        fontFamily: 'Helvetica-Bold',
+        color: PDF_COLORS.textHeading,
+        marginBottom: 3,
+        marginTop: 4,
+        lineHeight: 1.3,
+    },
+    mdParagraph: {
         fontSize: 9,
         color: PDF_COLORS.textBody,
         lineHeight: 1.6,
+        marginBottom: 4,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+    },
+    mdHr: {
+        borderTopWidth: 1,
+        borderTopColor: PDF_COLORS.border,
+        marginVertical: 6,
+    },
+    mdTextNormal: {
+        fontSize: 9,
+        fontFamily: 'Helvetica',
+        color: PDF_COLORS.textBody,
+    },
+    mdTextBold: {
+        fontSize: 9,
+        fontFamily: 'Helvetica-Bold',
+        color: PDF_COLORS.textHeading,
+    },
+    mdTextItalic: {
+        fontSize: 9,
+        fontFamily: 'Helvetica-Oblique',
+        color: PDF_COLORS.textBody,
+    },
+    mdTextBoldItalic: {
+        fontSize: 9,
+        fontFamily: 'Helvetica-BoldOblique',
+        color: PDF_COLORS.textHeading,
     },
     motivationalImage: {
         maxHeight: 220,
@@ -193,6 +246,151 @@ const styles = StyleSheet.create({
     },
 });
 
+type InlineToken =
+    | { type: 'text'; value: string }
+    | { type: 'bold'; value: string }
+    | { type: 'italic'; value: string }
+    | { type: 'bolditalic'; value: string };
+
+function tokenizeInline(raw: string): InlineToken[] {
+    const tokens: InlineToken[] = [];
+    const cleaned = raw
+        .replace(/<strong>(.*?)<\/strong>/gi, '**$1**')
+        .replace(/<b>(.*?)<\/b>/gi, '**$1**')
+        .replace(/<em>(.*?)<\/em>/gi, '*$1*')
+        .replace(/<i>(.*?)<\/i>/gi, '*$1*')
+        .replace(/<u>(.*?)<\/u>/gi, '$1')
+        .replace(/<a\s[^>]*>(.*?)<\/a>/gi, '$1')
+        .replace(/<[^>]+>/g, '');
+
+    const pattern = /(\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(.+?)\*|___(.+?)___|__(.+?)__|_(.+?)_)/g;
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+
+    while ((match = pattern.exec(cleaned)) !== null) {
+        if (match.index > lastIndex) {
+            tokens.push({ type: 'text', value: cleaned.slice(lastIndex, match.index) });
+        }
+
+        if (match[2] !== undefined) {
+            tokens.push({ type: 'bolditalic', value: match[2] });
+        } else if (match[3] !== undefined) {
+            tokens.push({ type: 'bold', value: match[3] });
+        } else if (match[4] !== undefined) {
+            tokens.push({ type: 'italic', value: match[4] });
+        } else if (match[5] !== undefined) {
+            tokens.push({ type: 'bolditalic', value: match[5] });
+        } else if (match[6] !== undefined) {
+            tokens.push({ type: 'bold', value: match[6] });
+        } else if (match[7] !== undefined) {
+            tokens.push({ type: 'italic', value: match[7] });
+        }
+
+        lastIndex = match.index + match[0].length;
+    }
+
+    if (lastIndex < cleaned.length) {
+        tokens.push({ type: 'text', value: cleaned.slice(lastIndex) });
+    }
+
+    return tokens;
+}
+
+function renderInlineTokens(tokens: InlineToken[], keyPrefix: string): ReactNode[] {
+    return tokens.map((token, i) => {
+        const key = `${keyPrefix}-${i}`;
+        switch (token.type) {
+            case 'bold':
+                return (
+                    <Text key={key} style={styles.mdTextBold}>
+                        {token.value}
+                    </Text>
+                );
+            case 'italic':
+                return (
+                    <Text key={key} style={styles.mdTextItalic}>
+                        {token.value}
+                    </Text>
+                );
+            case 'bolditalic':
+                return (
+                    <Text key={key} style={styles.mdTextBoldItalic}>
+                        {token.value}
+                    </Text>
+                );
+            default:
+                return (
+                    <Text key={key} style={styles.mdTextNormal}>
+                        {token.value}
+                    </Text>
+                );
+        }
+    });
+}
+
+function renderMarkdownForPdf(content: string): ReactNode[] {
+    const lines = content.split('\n');
+    const elements: ReactNode[] = [];
+    let paragraphLines: string[] = [];
+    let elIndex = 0;
+
+    function flushParagraph() {
+        if (paragraphLines.length === 0) return;
+        const combinedText = paragraphLines.join(' ').trim();
+        if (combinedText.length > 0) {
+            const tokens = tokenizeInline(combinedText);
+            elements.push(
+                <View key={`p-${elIndex++}`} style={styles.mdParagraph}>
+                    {renderInlineTokens(tokens, `p-${elIndex}`)}
+                </View>
+            );
+        }
+        paragraphLines = [];
+    }
+
+    for (const rawLine of lines) {
+        const line = rawLine.trimEnd();
+
+        const h1Match = line.match(/^#\s+(.+)$/);
+        const h2Match = line.match(/^##\s+(.+)$/);
+        const h3Match = line.match(/^###\s+(.+)$/);
+        const isHr = /^-{3,}$|^\*{3,}$|^_{3,}$/.test(line.trim());
+
+        if (h3Match) {
+            flushParagraph();
+            elements.push(
+                <Text key={`h3-${elIndex++}`} style={styles.mdH3}>
+                    {h3Match[1]}
+                </Text>
+            );
+        } else if (h2Match) {
+            flushParagraph();
+            elements.push(
+                <Text key={`h2-${elIndex++}`} style={styles.mdH2}>
+                    {h2Match[1]}
+                </Text>
+            );
+        } else if (h1Match) {
+            flushParagraph();
+            elements.push(
+                <Text key={`h1-${elIndex++}`} style={styles.mdH1}>
+                    {h1Match[1]}
+                </Text>
+            );
+        } else if (isHr) {
+            flushParagraph();
+            elements.push(<View key={`hr-${elIndex++}`} style={styles.mdHr} />);
+        } else if (line.trim() === '') {
+            flushParagraph();
+        } else {
+            paragraphLines.push(line);
+        }
+    }
+
+    flushParagraph();
+    return elements;
+}
+
 export interface ThemeReportPDFProps {
     theme: Theme;
 }
@@ -201,13 +399,11 @@ export function ThemeReportPDF({ theme }: ThemeReportPDFProps) {
     return (
         <Document title={`Tema — ${theme.title}`} author="RedaNubo">
             <Page size="A4" style={styles.page}>
-                {/* Header */}
                 <View style={styles.headerRow}>
                     <Text style={styles.brandName}>RedaNubo</Text>
                     <Text style={styles.reportTitle}>Textos Motivadores</Text>
                 </View>
 
-                {/* Theme info block */}
                 <View style={styles.themeBlock}>
                     <Text style={styles.weekLabel}>Semana {theme.week_number}</Text>
                     <Text style={styles.themeTitle}>{theme.title}</Text>
@@ -232,7 +428,6 @@ export function ThemeReportPDF({ theme }: ThemeReportPDFProps) {
                     </View>
                 </View>
 
-                {/* Video link */}
                 {theme.video_url && (
                     <>
                         <Text style={styles.sectionTitle}>Vídeo de Apoio</Text>
@@ -245,7 +440,6 @@ export function ThemeReportPDF({ theme }: ThemeReportPDFProps) {
                     </>
                 )}
 
-                {/* Motivational texts */}
                 {theme.motivational_texts.length > 0 && (
                     <>
                         <Text style={styles.sectionTitle}>Textos Motivadores</Text>
@@ -261,20 +455,19 @@ export function ThemeReportPDF({ theme }: ThemeReportPDFProps) {
                                             style={styles.motivationalImage}
                                         />
                                         {text.content ? (
-                                            <Text style={styles.imageDescription}>
-                                                {text.content}
-                                            </Text>
+                                            <View style={{ marginTop: 6 }}>
+                                                {renderMarkdownForPdf(text.content)}
+                                            </View>
                                         ) : null}
                                     </View>
                                 ) : (
-                                    <Text style={styles.textContent}>{text.content}</Text>
+                                    <View>{renderMarkdownForPdf(text.content)}</View>
                                 )}
                             </View>
                         ))}
                     </>
                 )}
 
-                {/* Footer note */}
                 <View style={styles.footerNote}>
                     <Text style={styles.footerNoteText}>
                         Instrução: Utilize os textos motivadores apenas como base de reflexão. Não

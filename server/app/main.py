@@ -42,6 +42,7 @@ app = FastAPI(
     description='API for RedaNubo community platform',
     version='1.0.0',
     lifespan=lifespan,
+    redirect_slashes=False,
 )
 
 allowed_origins = [

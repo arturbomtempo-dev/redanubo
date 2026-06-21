@@ -1,9 +1,9 @@
 'use client';
 
+import { isAxiosError } from 'axios';
 import { Layers, Plus, Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { isAxiosError } from 'axios';
 
 import { AxisCard } from '@/components/axes/AxisCard';
 import { AxisDeleteDialog } from '@/components/axes/AxisDeleteDialog';

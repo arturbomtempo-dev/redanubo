@@ -14,8 +14,8 @@ import {
     Search,
     Trash2,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { ThemeDeleteDialog } from '@/components/themes/ThemeDeleteDialog';
@@ -28,8 +28,8 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { getAxes, type Axis } from '@/lib/axis-service';
-import { deleteTheme, getThemes, updateThemeStatus, type ThemeListItem } from '@/lib/theme-service';
+import { type Axis, getAxes } from '@/lib/axis-service';
+import { deleteTheme, getThemes, type ThemeListItem, updateThemeStatus } from '@/lib/theme-service';
 import { convertISODateToBrazilian } from '@/utils/dateUtils';
 
 type DialogState =

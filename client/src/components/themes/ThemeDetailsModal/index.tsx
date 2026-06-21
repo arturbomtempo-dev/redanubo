@@ -2,6 +2,7 @@
 
 import { useEffect, useReducer } from 'react';
 
+import { MarkdownContent } from '@/components/MarkdownContent';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -148,14 +149,10 @@ export function ThemeDetailsModal({ themeId, open, onClose }: ThemeDetailsModalP
                                                             alt={text.title ?? `Imagem ${idx + 1}`}
                                                             className="max-h-56 w-auto rounded-md object-contain"
                                                         />
-                                                        <p className="text-text-body text-sm leading-relaxed">
-                                                            {text.content}
-                                                        </p>
+                                                        <MarkdownContent content={text.content} />
                                                     </div>
                                                 ) : (
-                                                    <p className="text-text-body text-sm leading-relaxed">
-                                                        {text.content}
-                                                    </p>
+                                                    <MarkdownContent content={text.content} />
                                                 )}
                                             </div>
                                         ))}

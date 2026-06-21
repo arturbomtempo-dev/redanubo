@@ -14,17 +14,17 @@ import {
     TrendingUp,
     Users,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { CorrectionScorePill } from '@/components/corrections/CorrectionScorePill';
+import { CorrectionStatusBadge } from '@/components/corrections/CorrectionStatusBadge';
+import { ThemeKpiCard } from '@/components/themes/ThemeKpiCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { CorrectionScorePill } from '@/components/corrections/CorrectionScorePill';
-import { CorrectionStatusBadge } from '@/components/corrections/CorrectionStatusBadge';
-import { ThemeKpiCard } from '@/components/themes/ThemeKpiCard';
 import { getTeacherCorrections, type TeacherEssayListItem } from '@/lib/teacher-correction-service';
 import { getAvatarStyle, getInitials } from '@/utils/avatarUtils';
 import { formatISODateTimeToBrazilian } from '@/utils/dateUtils';

@@ -9,7 +9,8 @@ import { AuthProvider } from '@/providers/auth-provider';
 const montserrat = Montserrat({
     variable: '--font-montserrat',
     subsets: ['latin'],
-    weight: ['400', '500', '600'],
+    weight: ['400', '500', '600', '700'],
+    style: ['normal', 'italic'],
     display: 'swap',
 });
 

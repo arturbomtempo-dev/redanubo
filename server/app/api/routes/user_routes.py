@@ -26,7 +26,7 @@ from app.utils.parsers import parse_optional_role, parse_optional_status
 router = APIRouter(prefix='/users', tags=['users'])
 
 
-@router.post('/', response_model=UserResponse, status_code=http_status.HTTP_201_CREATED)
+@router.post('', response_model=UserResponse, status_code=http_status.HTTP_201_CREATED)
 def create_user(
     name: str = Form(...),
     email: str = Form(...),
@@ -70,7 +70,7 @@ def create_user(
     return service.create_user(user_data, profile_image_url)
 
 
-@router.get('/', response_model=list[UserListResponse])
+@router.get('', response_model=list[UserListResponse])
 def get_users(db: Session = Depends(get_db)):
     """
     Get all users in the system.

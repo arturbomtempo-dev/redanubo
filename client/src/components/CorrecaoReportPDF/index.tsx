@@ -1,6 +1,7 @@
 'use client';
 
-import { Document, Page, View, Text, StyleSheet, pdf } from '@react-pdf/renderer';
+import { Document, Page, pdf, StyleSheet, Text, View } from '@react-pdf/renderer';
+
 import type { StoredCompetencyScore } from '@/lib/essay-service';
 
 const PDF_COLORS = {

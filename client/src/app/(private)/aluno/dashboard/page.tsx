@@ -1,8 +1,8 @@
 'use client';
 
 import { ArrowRight, Loader2, TrendingUp, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import {
     Bar,
     BarChart,

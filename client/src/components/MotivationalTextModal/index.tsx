@@ -3,6 +3,7 @@
 import { BookOpen, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect } from 'react';
 
+import { MarkdownContent } from '@/components/MarkdownContent';
 import type { MotivationalText } from '@/lib/essay-service';
 
 export function MotivationalTextModal({
@@ -56,16 +57,10 @@ export function MotivationalTextModal({
                                 alt={current.title ?? `Imagem ${activeIndex + 1}`}
                                 className="mx-auto max-h-[55vh] w-auto rounded-lg object-contain"
                             />
-                            {current.content && (
-                                <p className="text-text-body text-sm leading-relaxed whitespace-pre-line">
-                                    {current.content}
-                                </p>
-                            )}
+                            {current.content && <MarkdownContent content={current.content} />}
                         </div>
                     ) : (
-                        <p className="text-text-body text-base leading-relaxed whitespace-pre-line">
-                            {current.content}
-                        </p>
+                        <MarkdownContent content={current.content} className="text-base" />
                     )}
                 </div>
 

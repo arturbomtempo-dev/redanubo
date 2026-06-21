@@ -25,6 +25,7 @@ class TestimonialService:
             existing.content = data.content
             existing.university = data.university
             existing.course = data.course
+            existing.photo_url = data.photo_url
             return self.repo.update(existing)
 
         testimonial = Testimonial(
@@ -32,6 +33,7 @@ class TestimonialService:
             content=data.content,
             university=data.university,
             course=data.course,
+            photo_url=data.photo_url,
         )
         return self.repo.create(testimonial)
 

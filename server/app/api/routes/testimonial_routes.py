@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi import status as http_status
 from sqlalchemy.orm import Session
 
+from app.core.cloudinary import upload_image
 from app.core.deps import get_current_alumni_user, get_current_staff_user
 from app.db.dependencies import get_db
 from app.models.user import User
@@ -9,6 +10,26 @@ from app.schemas.testimonial_schema import TestimonialCreate, TestimonialRespons
 from app.services.testimonial_service import TestimonialService
 
 router = APIRouter(prefix='/testimonials', tags=['testimonials'])
+
+ALLOWED_PHOTO_CONTENT_TYPES = {'image/jpeg', 'image/png', 'image/webp'}
+
+
+@router.post('/photo', status_code=http_status.HTTP_201_CREATED)
+def upload_testimonial_photo(
+    photo: UploadFile = File(...),
+    _: User = Depends(get_current_alumni_user),
+):
+    """Upload a profile photo for a testimonial to Cloudinary.
+
+    Returns the hosted image URL, which the client then sends back inside the
+    testimonial payload as ``photo_url``.
+    """
+    if photo.content_type not in ALLOWED_PHOTO_CONTENT_TYPES:
+        raise HTTPException(
+            status_code=http_status.HTTP_400_BAD_REQUEST,
+            detail='O arquivo deve ser uma imagem JPEG, PNG ou WebP.',
+        )
+    return {'photo_url': upload_image(photo)}
 
 
 @router.get('', response_model=list[TestimonialResponse])

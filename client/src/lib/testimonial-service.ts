@@ -5,6 +5,7 @@ export interface TestimonialData {
     content: string;
     university?: string | null;
     course?: string | null;
+    photo_url?: string | null;
 }
 
 export interface Testimonial {
@@ -13,6 +14,7 @@ export interface Testimonial {
     content: string;
     university: string | null;
     course: string | null;
+    photo_url: string | null;
     created_at: string;
     updated_at: string | null;
 }
@@ -29,6 +31,17 @@ export async function saveTestimonial(testimonialData: TestimonialData): Promise
         headers: getAuthHeaders(),
     });
     return data;
+}
+
+export async function uploadTestimonialPhoto(file: File): Promise<string> {
+    const formData = new FormData();
+    formData.append('photo', file);
+    const { data } = await axiosInstance.post<{ photo_url: string }>(
+        '/testimonials/photo',
+        formData,
+        { headers: { ...getAuthHeaders(), 'Content-Type': 'multipart/form-data' } }
+    );
+    return data.photo_url;
 }
 
 export async function deleteMyTestimonial(): Promise<void> {

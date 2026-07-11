@@ -37,7 +37,7 @@ Este arquivo define os padrões e diretrizes que devem ser seguidos por todos os
   - Só crie um novo arquivo se for realmente necessário e alterar a forma como os outros devs acessam a aplicação.
 
 - **Formatação e lint:**
-  - Sempre utilize o Ruff para garantir a formatação inge lint do código antes de subir alterações.
+  - Sempre utilize o Ruff para garantir a formatação e o lint do código antes de subir alterações.
 
 - **Boas práticas:**
   - Mantenha o código limpo, modular e reutilizável.

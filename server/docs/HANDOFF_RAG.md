@@ -26,14 +26,14 @@ ao anterior. As referências RAG são internas ao pipeline; a API pública não 
 
 Pacote portátil: `Codigo/server/app/rag/`
 
-| Arquivo                          | Papel                                                                                                       |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `interfaces.py`                  | **O contrato.** `EmbeddingProvider` e `VectorStore` (Protocols) + `ReferenceRecord` / `RetrievedReference`. |
-| `embeddings/bge_m3.py`           | Implementação padrão de embedding (BGE-m3 local).                                                           |
-| `vectorstores/qdrant_store.py`   | Implementação padrão de banco vetorial (Qdrant).                                                            |
-| `retriever.py`                   | Compõe embedder + store; aplica filtro de tema + piso + top-K.                                              |
-| `factory.py`                     | Escolhe as implementações a partir das settings.                                                            |
-| `formatting.py` / `theme_key.py` | Renderização do bloco de calibragem / normalização do tema.                                                 |
+| Arquivo                              | Papel                                                                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `interfaces.py`                    | **O contrato.** `EmbeddingProvider` e `VectorStore` (Protocols) + `ReferenceRecord` / `RetrievedReference`. |
+| `embeddings/bge_m3.py`             | Implementação padrão de embedding (BGE-m3 local).                                                                      |
+| `vectorstores/qdrant_store.py`     | Implementação padrão de banco vetorial (Qdrant).                                                                       |
+| `retriever.py`                     | Compõe embedder + store; aplica filtro de tema + piso + top-K.                                                           |
+| `factory.py`                       | Escolhe as implementações a partir das settings.                                                                        |
+| `formatting.py` / `theme_key.py` | Renderização do bloco de calibragem / normalização do tema.                                                           |
 
 Os agentes (`app/adapters/competency/c1..c6`) só conhecem o `Retriever` e o
 formatador — nunca o Qdrant nem o sentence-transformers diretamente.
@@ -93,8 +93,7 @@ referência 0/0/0/0/0 seria uma âncora enganosa).
 ## 5. Trocar o **banco vetorial**
 
 1. Implemente uma classe que satisfaça `VectorStore` (`app/rag/interfaces.py`):
-   `ensure_collection`, `upsert(records, vectors)`, `search(vector, theme_key, k,
-score_floor, exclude_ids)`. Coloque em `app/rag/vectorstores/<seu_store>.py`.
+   `ensure_collection`, `upsert(records, vectors)`, `search(vector, theme_key, k, score_floor, exclude_ids)`. Coloque em `app/rag/vectorstores/<seu_store>.py`.
    - `search` deve **filtrar por `theme_key`** (igualdade) antes de ranquear por
      similaridade, respeitar o `score_floor` e excluir `exclude_ids`.
    - Retorne `RetrievedReference` com `scores` e `justifications` no payload.
@@ -122,17 +121,17 @@ Nada nos agentes muda.
 
 ### Settings (`app/core/config.py` / `.env`)
 
-| Variável                       | Default               | Significado                                  |
-| ------------------------------ | --------------------- | -------------------------------------------- |
-| `RAG_ENABLED`                  | `false`               | Liga/desliga a injeção em runtime.           |
-| `RAG_TOP_K`                    | `3`                   | Nº de referências por redação.               |
-| `RAG_SCORE_FLOOR`              | `0.5`                 | Similaridade mínima (cosseno) para injetar.  |
-| `RAG_JUSTIFICATION_CHAR_LIMIT` | `600`                 | Truncamento de cada justificativa no prompt. |
-| `RAG_EMBEDDING_PROVIDER`       | `bge-m3`              | Qual `EmbeddingProvider` o factory monta.    |
-| `RAG_EMBEDDING_MODEL`          | `BAAI/bge-m3`         | Id do modelo de embedding.                   |
-| `RAG_VECTOR_STORE`             | `qdrant`              | Qual `VectorStore` o factory monta.          |
-| `QDRANT_HOST` / `QDRANT_PORT`  | `localhost` / `6333`  | Conexão com o Qdrant.                        |
-| `QDRANT_COLLECTION`            | `redacoes_referencia` | Nome da coleção.                             |
+| Variável                         | Default                  | Significado                                  |
+| --------------------------------- | ------------------------ | -------------------------------------------- |
+| `RAG_ENABLED`                   | `false`                | Liga/desliga a injeção em runtime.         |
+| `RAG_TOP_K`                     | `3`                    | Nº de referências por redação.           |
+| `RAG_SCORE_FLOOR`               | `0.5`                  | Similaridade mínima (cosseno) para injetar. |
+| `RAG_JUSTIFICATION_CHAR_LIMIT`  | `600`                  | Truncamento de cada justificativa no prompt. |
+| `RAG_EMBEDDING_PROVIDER`        | `bge-m3`               | Qual `EmbeddingProvider` o factory monta.  |
+| `RAG_EMBEDDING_MODEL`           | `BAAI/bge-m3`          | Id do modelo de embedding.                   |
+| `RAG_VECTOR_STORE`              | `qdrant`               | Qual `VectorStore` o factory monta.        |
+| `QDRANT_HOST` / `QDRANT_PORT` | `localhost` / `6333` | Conexão com o Qdrant.                       |
+| `QDRANT_COLLECTION`             | `redacoes_referencia`  | Nome da coleção.                           |
 
 ## 7. Benchmark (RAG on/off) e cuidado com vazamento
 
@@ -159,3 +158,48 @@ pequeno do mesmo tema, vizinhos quase idênticos inflam a aparente qualidade.
 - **Erro ao conectar no Qdrant**: `docker compose up -d qdrant` e confira
   `QDRANT_HOST/PORT`. O sistema degrada para "sem RAG" se o backend cair.
 - **Dimensão incompatível**: trocou o embedding sem `--recreate`. Recrie a coleção.
+
+## 9. Opções para ambiente de produção pago
+
+O setup padrão (Qdrant self-hosted em Docker + BGE-m3 local) é **gratuito** e
+suficiente para demo/TCC, mas tem lacunas de robustez: sem backup automático,
+sem HA, sem monitoramento, dependente de um único container. Para uma empresa
+que vai pagar por infraestrutura, seguem as opções avaliadas — a troca é só
+configuração + (quando aplicável) uma nova classe `VectorStore`/
+`EmbeddingProvider`, sem tocar nos agentes.
+
+### Banco vetorial
+
+| Opção | Prós | Contras |
+|---|---|---|
+| **Qdrant Cloud (managed)** — recomendado | Mesmo cliente/API do Qdrant self-hosted → **zero mudança de código**, só trocar host/porta/API key nas settings. Backup automático, réplicas, SLA. | Mais um vendor na fatura; preço escala com nº de vetores + RAM. |
+| **pgvector (Postgres gerenciado)** | Menos peças móveis se a empresa já usa RDS/Cloud SQL/Supabase para o resto do sistema — um banco só, backup único, equipe já conhece SQL. | Exige implementar uma `VectorStore` nova (`app/rag/vectorstores/pgvector_store.py`), não é plug-and-play; performance de similaridade em escala grande é inferior a um vector DB dedicado. |
+| **Pinecone** | Serviço mais "hands-off" do mercado, auto-scaling agressivo. | Filtro híbrido (por `theme_key`) menos flexível que Qdrant; custo por escrita/leitura pode surpreender com corpus que cresce rápido; lock-in de vendor. |
+
+### Modelo de embedding
+
+| Opção | Prós | Contras |
+|---|---|---|
+| **Gemini `text-embedding-004` / `gemini-embedding-001`** — recomendado | A empresa já paga Gemini para a correção → mesma API key, mesmo billing. Remove a dependência de `sentence-transformers`/torch (~2GB) e de CPU/GPU dedicada só para embeddings. | Latência de rede por chamada (vs. BGE-m3 local, que é in-process); precisa lidar com rate limit da API em picos de ingestão. |
+| **OpenAI `text-embedding-3-large`** | Boa qualidade de recuperação em português. | Mais um contrato/fatura separado da Gemini; sem ganho claro sobre Gemini para textos longos em PT. |
+| **Voyage AI (`voyage-3`)** | Especializado em recuperação semântica de textos longos/domínio; usado por várias empresas de RAG em produção. | Vendor menos estabelecido no mercado; exige avaliação própria antes de comprometer produção. |
+
+**Atenção ao trocar embedding**: dimensão muda (BGE-m3 = 1024 → outras dims
+diferentes) → obrigatório `python scripts/ingest_rag.py --recreate` (seção 6).
+
+### Robustez além da troca de peça
+
+Pontos que a troca de vector store/embedding **não** resolve sozinha, mas que
+diferenciam "funciona" de "robusto" em produção:
+
+- **Observabilidade**: hoje só há log textual de hit/miss do RAG. Vale expor
+  como métrica (quantas vezes cai no `RAG_SCORE_FLOOR`, quantas vezes não
+  injeta nada) para acompanhar se o corpus de referência está sendo usado.
+- **Backup/versionamento do corpus**: os `.txt`/PDFs de origem devem viver em
+  storage durável (S3/GCS), não apenas no disco do servidor.
+- **Rate limit / retry na ingestão**: ao trocar para embedding via API
+  (Gemini/OpenAI/Voyage), `ingest_rag.py` precisa de backoff — hoje assume
+  embedding local instantâneo.
+- **Recriação de coleção sem downtime**: `--recreate` hoje é destrutivo. Em
+  produção, popular a coleção nova em paralelo (nome diferente) e só trocar
+  `QDRANT_COLLECTION` depois de validar, evitando janela sem RAG.

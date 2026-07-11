@@ -121,6 +121,25 @@ curl -X POST http://localhost:8001/essays \
 
 ---
 
+### POST `/essays/draft` — Criar rascunho sem transcrição
+
+Usado quando a transcrição automática (OCR/Gemini Vision) falha e o aluno precisa digitar o texto manualmente na tela de revisão. A foto ainda é enviada ao Cloudinary (se houver), para o aluno poder consultá-la enquanto digita.
+
+**Content-Type:** `multipart/form-data`
+
+**Campos do formulário:** os mesmos de `POST /essays`, exceto que `transcription` não é aceito aqui (o rascunho começa sem texto).
+
+**Curl de exemplo:**
+
+```bash
+curl -X POST http://localhost:8001/essays/draft \
+  -F "user_id=33333333-0000-0000-0000-000000000001" \
+  -F "theme_id=22222222-0000-0000-0000-000000000001" \
+  -F "photo=@/caminho/para/redacao.jpg"
+```
+
+---
+
 ### GET `/essays` — Listar todas as redações
 
 Retorna uma lista de todas as redações no sistema, ordenadas por data de envio (mais recentes primeiro).
@@ -154,6 +173,52 @@ curl http://localhost:8001/essays
     "submitted_at": "2026-03-25T20:00:00.000Z"
   }
 ]
+```
+
+---
+
+### GET `/essays/user/{user_id}` — Listar redações de um aluno
+
+Retorna as redações de um aluno específico, com o título do tema já resolvido. Usado pela tela "Minhas Notas" do aluno.
+
+**Curl de exemplo:**
+
+```bash
+curl http://localhost:8001/essays/user/33333333-0000-0000-0000-000000000001
+```
+
+---
+
+### GET `/essays/user/{user_id}/dashboard` — Estatísticas do aluno
+
+Retorna estatísticas agregadas para os gráficos de desempenho do aluno. Considera **apenas** redações já liberadas (`results_released_at` preenchido), para não expor notas ainda não divulgadas pelo funcionário.
+
+**Curl de exemplo:**
+
+```bash
+curl http://localhost:8001/essays/user/33333333-0000-0000-0000-000000000001/dashboard
+```
+
+**Resposta (200 OK):**
+
+```json
+{
+  "total_released": 3,
+  "average_score": 780.0,
+  "best_score": 880,
+  "essays_over_time": [
+    { "submitted_at": "2026-03-10", "total_score": 680 },
+    { "submitted_at": "2026-03-20", "total_score": 780 },
+    { "submitted_at": "2026-04-01", "total_score": 880 }
+  ],
+  "competency_averages": {
+    "C1": 150,
+    "C2": 170,
+    "C3": 160,
+    "C4": 155,
+    "C5": 165
+  }
+}
 ```
 
 ---
@@ -201,10 +266,7 @@ curl -X PATCH http://localhost:8001/essays/44444444-0000-0000-0000-000000000001/
 ### PATCH `/essays/{essay_id}/submit` — Submeter para correção
 
 Bloqueia a edição e sinaliza ao pipeline de correção que o texto está pronto.
-Muda status de `SUBMITTED` para `UNDER_REVIEW`.
-
-Após esta chamada, o front-end deve chamar as rotas de correção passando o
-`essay_id` ou o texto da redação como input.
+Muda status de `SUBMITTED` para `UNDER_REVIEW` e **publica a mensagem de correção na fila RabbitMQ** (`publish_correction_task`). O front-end não chama mais os agentes de IA diretamente — o worker consome a mensagem e executa a cascata completa (C2→C1→C3→C4→C5→C6) em segundo plano.
 
 **Curl de exemplo:**
 
@@ -220,6 +282,30 @@ curl -X PATCH http://localhost:8001/essays/44444444-0000-0000-0000-000000000001/
   "status": "UNDER_REVIEW",
   ...
 }
+```
+
+---
+
+### POST `/essays/{essay_id}/requeue` — Reenfileirar correção (STAFF)
+
+> **Autenticação:** requer token de usuário com role `STAFF`.
+
+Reenfileira manualmente uma redação que ficou travada em `UNDER_REVIEW` porque a mensagem original foi descartada do RabbitMQ após esgotar as tentativas de reprocessamento (`MAX_RETRIES` no worker). Não altera o status da redação — apenas publica uma nova mensagem de correção na fila.
+
+- Retorna `409 Conflict` se a redação já estiver `CORRECTED` (nada a fazer).
+- Retorna `409 Conflict` se a redação ainda estiver `SUBMITTED` (nunca foi submetida para correção).
+
+**Curl de exemplo:**
+
+```bash
+curl -X POST http://localhost:8001/essays/44444444-0000-0000-0000-000000000001/requeue \
+  -H "Authorization: Bearer <token_de_funcionario>"
+```
+
+**Resposta (200 OK):**
+
+```json
+{ "queued": true, "essay_id": "44444444-0000-0000-0000-000000000001" }
 ```
 
 ---
@@ -273,44 +359,15 @@ curl http://localhost:8001/essays/44444444-0000-0000-0000-000000000001/correctio
 
 ---
 
-## O que falta implementar (próximos passos)
+## Limitações conhecidas
 
-Quem pegar esta tarefa deve implementar o seguinte:
+O pipeline descrito acima já está completo e em produção. O único ponto em aberto é:
 
-### 1. Integração com os agentes de competência via `essay_id`
+### Autenticação nas rotas de `/essays`
 
-Após o `POST /essays/{id}/submit`, o front-end chama as rotas de correção.
-Hoje as rotas de correção (`/corrections/essay`, `/corrections/competency/c1..c5`)
-recebem o texto diretamente no body. O próximo passo é:
+A maioria das rotas de `/essays` ainda não exige um token JWT (o `user_id` é recebido diretamente no corpo/parâmetro da requisição, e não extraído do token). A exceção é `POST /essays/{id}/requeue`, que já exige role `STAFF`. Se o front-end passar a autenticar 100% dos fluxos de aluno, o ideal é que as demais rotas também passem a exigir JWT e obtenham o `user_id` do token em vez de confiar no valor enviado pelo cliente.
 
-- Adicionar suporte para receber `essay_id` nas rotas de correção **em vez de** (ou além de) `essay_text`.
-- O serviço de correção busca o `essay.transcription` pelo `essay_id`, garante que o status é
-  `UNDER_REVIEW` e passa esse texto para os agentes.
-- Ao finalizar, atualizar o status do essay para `CORRECTED`.
-
-Exemplo do contrato esperado (a ser implementado):
-
-```json
-POST /corrections/essay
-{
-  "essay_id": "44444444-0000-0000-0000-000000000001"
-}
-```
-
-### 2. Endpoint GET `/essays?user_id={uuid}` — Listar redações por usuário
-
-O `EssayService.get_essays_by_user(user_id)` e
-`EssayRepository.get_all_by_user(user_id)` já estão implementados.
-Falta apenas expor uma rota GET que receba `user_id` como query param e
-retorne `list[EssayResponse]`.
-
-### 3. Autenticação
-
-Todas as rotas de `/essays` devem exigir JWT de autenticação quando o módulo
-de auth estiver integrado ao front-end. O `user_id` deverá vir do token,
-não do body.
-
-### 4. Ligação completa do pipeline (diagrama alvo)
+## Pipeline completo (diagrama)
 
 ```
 POST /transcription (imagem)
@@ -319,13 +376,15 @@ POST /transcription (imagem)
               └─→ Retorna essay_id
                     ├─→ (opcional) PATCH /essays/{id}/transcription
                     └─→ PATCH /essays/{id}/submit
-                          └─→ Front-end chama agentes C1–C5 (rotas /corrections/competency/*)
-                                └─→ Notas salvas em essay_corrections + competency_scores
-                                    Aluno vê tela de sucesso (resultado oculto)
-                                        └─→ Funcionário libera: PATCH /themes/{id}/release-results
-                                              └─→ GET /themes/{id}/results-released → true
-                                                    └─→ GET /essays/{id}/correction-results
-                                                          └─→ Aluno vê as notas
+                          └─→ Backend publica mensagem na fila RabbitMQ (essay_corrections)
+                                └─→ Worker (python -m app.worker) consome a fila
+                                      └─→ Executa a cascata C2→C1→C3→C4→C5→C6 (Judge)
+                                            └─→ Notas salvas em essay_corrections + competency_scores
+                                                Aluno vê tela de sucesso (resultado ainda oculto)
+                                                    └─→ Funcionário libera: PATCH /themes/{id}/release-results
+                                                          └─→ GET /essays/{id}/results-released → true
+                                                                └─→ GET /essays/{id}/correction-results
+                                                                      └─→ Aluno vê as notas
 ```
 
-> Para o fluxo de liberação completo, veja [docs/LIBERACAO.md](LIBERACAO.md).
+> Para o fluxo de liberação completo, veja [docs/LIBERACAO.md](LIBERACAO.md). Para a arquitetura da correção multiagente e do worker, veja [docs/CORRECAO.md](CORRECAO.md).

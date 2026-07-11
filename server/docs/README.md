@@ -16,6 +16,7 @@ O RedaNubo segue uma **arquitetura em camadas**, separando responsabilidades par
 - **`app/schemas`**: define os contratos de request/response (Pydantic).
 - **`app/models`**: entidades do banco de dados.
 - **`app/adapters`**: integrações externas e agentes de IA (Gemini, agentes de competência, transcrição).
+- **`app/rag`**: camada de RAG (Retrieval-Augmented Generation), usada para calibrar a correção com redações de referência já corrigidas por humanos. Ver [docs/HANDOFF_RAG.md](HANDOFF_RAG.md).
 - **`app/handlers`**: tratamento centralizado de exceções.
 - **`app/exceptions`**: exceções de domínio da aplicação.
 - **`app/core`**: configurações e componentes de infraestrutura compartilhados.
@@ -117,15 +118,29 @@ Esse padrão reduz acoplamento, facilita testes e permite evoluir módulos sem q
 
 Endpoints disponíveis:
 
-| Método  | Rota                         | Descrição                                         |
-| ------- | ---------------------------- | ------------------------------------------------- |
-| `POST`  | `/essays`                    | Salva texto transcrito. Retorna UUID da redação.  |
-| `GET`   | `/essays`                    | Lista todas as redações (mais recentes primeiro). |
-| `GET`   | `/essays/{id}`               | Consulta redação salva.                           |
-| `PATCH` | `/essays/{id}/transcription` | Atualiza texto (usuário corrige OCR).             |
-| `PATCH` | `/essays/{id}/submit`        | Submete para correção (publica na fila RabbitMQ). |
+| Método  | Rota                               | Descrição                                                                                             |
+| ------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `POST`  | `/essays`                          | Salva texto transcrito. Retorna UUID da redação.                                                      |
+| `POST`  | `/essays/draft`                    | Cria rascunho sem texto transcrito (usado quando o OCR falha e o aluno digita à mão).                 |
+| `GET`   | `/essays`                          | Lista todas as redações (mais recentes primeiro).                                                     |
+| `GET`   | `/essays/user/{user_id}`           | Lista as redações de um aluno específico, com o título do tema.                                       |
+| `GET`   | `/essays/user/{user_id}/dashboard` | Estatísticas do aluno (média, melhor nota, histórico por competência) para os gráficos de desempenho. |
+| `GET`   | `/essays/{id}`                     | Consulta redação salva.                                                                               |
+| `PATCH` | `/essays/{id}/transcription`       | Atualiza texto (usuário corrige OCR).                                                                 |
+| `PATCH` | `/essays/{id}/submit`              | Submete para correção (publica na fila RabbitMQ).                                                     |
+| `POST`  | `/essays/{id}/requeue`             | **(STAFF)** Reenfileira uma redação travada em `UNDER_REVIEW` por falha no processamento.             |
+| `GET`   | `/essays/{id}/correction-results`  | Retorna as notas armazenadas de uma redação já corrigida.                                             |
+| `GET`   | `/essays/{id}/results-released`    | Verifica se o resultado desta redação específica foi liberado.                                        |
 
 > Mais detalhes e exemplos de uso em [docs/REDACAO.md](REDACAO.md).
+
+### RAG (calibragem da correção com redações de referência)
+
+- Antes de cada chamada aos agentes de competência, o sistema pode recuperar redações do mesmo tema já corrigidas por humanos e usar a nota/justificativa delas como calibragem do prompt.
+- É **opcional**: com `RAG_ENABLED=false` (padrão em desenvolvimento local) o comportamento é idêntico ao de não ter RAG.
+- Usa Qdrant como banco vetorial e um provedor de embeddings configurável (Gemini ou BGE-m3 local).
+
+> Guia completo de operação, troca de banco vetorial/modelo de embedding e ingestão de dados de referência em [docs/HANDOFF_RAG.md](HANDOFF_RAG.md).
 
 ---
 
@@ -135,8 +150,10 @@ Endpoints disponíveis:
 - FastAPI
 - SQLAlchemy
 - Alembic
-- PostgreSQL (via Docker)
-- RabbitMQ (via Docker) — fila de mensageria para correção assíncrona
+- PostgreSQL (via Docker em desenvolvimento; NeonDB em produção)
+- RabbitMQ (via Docker em desenvolvimento; CloudAMQP em produção) — fila de mensageria para correção assíncrona
+- Qdrant (via Docker em desenvolvimento; Qdrant Cloud em produção) — banco vetorial usado pela RAG
+- Google Gemini — correção multiagente (C1-C6) e transcrição de imagem (Gemini Vision)
 - Ruff (lint/format)
 
 ---
@@ -191,17 +208,20 @@ Endpoints disponíveis:
    Para liberar o front local, configure `CORS_ALLOWED_ORIGINS` com a origem do frontend
    (ex.: `http://localhost:3000`).
 
-8. Suba o banco PostgreSQL e o RabbitMQ com Docker:
+8. Suba o banco PostgreSQL, o RabbitMQ e o Qdrant com Docker:
 
    ```bash
    docker compose up -d
    ```
 
-   Isso inicia dois containers:
+   Isso inicia três containers:
    - **postgres-reda-nubo** — banco de dados PostgreSQL na porta 5434
    - **rabbitmq-reda-nubo** — broker de mensagens RabbitMQ na porta 5673 (AMQP) e 15673 (painel web)
+   - **qdrant-reda-nubo** — banco vetorial usado pela RAG, na porta 6333 (HTTP) e 6334 (gRPC)
 
    O painel de gerenciamento do RabbitMQ fica em [http://localhost:15673](http://localhost:15673) (usuário/senha padrão: `guest`/`guest`).
+
+   > O Qdrant só é necessário se você for usar a RAG (`RAG_ENABLED=true`). Com o padrão `RAG_ENABLED=false`, o container sobe mas fica sem uso — não é preciso instalar dependências extras nem popular a base. Veja [docs/HANDOFF_RAG.md](HANDOFF_RAG.md).
 
 9. Rode as migrações:
    ```bash
@@ -231,6 +251,22 @@ Com a API rodando, acesse:
 
 ---
 
+## Scripts auxiliares (`scripts/`)
+
+Fora da API, o diretório `scripts/` reúne utilitários de linha de comando usados no dia a dia de manutenção do projeto (nenhum deles roda automaticamente; são disparados manualmente por um desenvolvedor):
+
+| Script                     | Para que serve                                                                                                                                                                                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ingest_rag.py`            | Popula/atualiza a base vetorial (Qdrant) com as redações de referência da RAG. Ver [docs/HANDOFF_RAG.md](HANDOFF_RAG.md).                                                                                                                                 |
+| `correcao_redacoes.py`     | Roda a cascata de correção (C1–C6) offline, sem precisar da API/fila, e compara a nota da IA com a nota humana esperada. Gera `scripts/resultado.xlsx`. Usado para medir a qualidade do modelo de IA (com e sem RAG) antes de trocar prompts ou provider. |
+| `check_prompts_sync.py`    | Verifica se os prompts das competências (C1–C5) usados no benchmark (`correcao_redacoes.py`) estão sincronizados com os prompts reais da aplicação (`seed.py`). Retorna código de saída `0` (sincronizado) ou `1` (divergente).                           |
+| `sync_prompts_from_app.py` | Copia os prompts de `seed.py` (aplicação) para `correcao_redacoes.py` (benchmark), para o benchmark refletir os prompts em produção.                                                                                                                      |
+| `sync_prompts_to_app.py`   | Faz o caminho inverso: copia os prompts do benchmark de volta para `seed.py`. Útil quando um prompt é ajustado primeiro no benchmark.                                                                                                                     |
+
+> Cada script tem uma docstring no topo do arquivo com o modo de uso detalhado (`python scripts/<nome>.py --help` quando aplicável).
+
+---
+
 ## Boas práticas do projeto
 
 - **Arquitetura em camadas:** mantenha a separação de responsabilidades.
@@ -253,13 +289,34 @@ Mais detalhes e padrões estão em [INSTRUCOES.md](INSTRUCOES.md).
 
 ## Documentação complementar
 
-- **Formatação e lint:** [docs/FORMATACAO.md](docs/FORMATACAO.md)
-- **Correção de redação (IA):** [docs/CORRECAO.md](docs/CORRECAO.md)
-- **Gerenciamento de redações:** [docs/REDACAO.md](docs/REDACAO.md)
-- **Liberação de resultados (RF18):** [docs/LIBERACAO.md](docs/LIBERACAO.md)
-- **Notificações por e-mail (RF10):** [docs/NOTIFICACOES.md](docs/NOTIFICACOES.md)
-- **Transcrição de imagem:** [docs/TRANSCRICAO.md](docs/TRANSCRICAO.md)
+- **Formatação e lint:** [docs/FORMATACAO.md](FORMATACAO.md)
+- **Correção de redação (IA):** [docs/CORRECAO.md](CORRECAO.md)
+- **Gerenciamento de redações:** [docs/REDACAO.md](REDACAO.md)
+- **Liberação de resultados (RF18):** [docs/LIBERACAO.md](LIBERACAO.md)
+- **Notificações por e-mail (RF10):** [docs/NOTIFICACOES.md](NOTIFICACOES.md)
+- **Transcrição de imagem:** [docs/TRANSCRICAO.md](TRANSCRICAO.md)
+- **RAG (calibragem com redações de referência):** [docs/HANDOFF_RAG.md](HANDOFF_RAG.md)
 - **Instruções e padrões de implementação:** [INSTRUCOES.md](INSTRUCOES.md)
+
+---
+
+## Deploy
+
+A aplicação está publicada em produção com a seguinte infraestrutura:
+
+- **API e worker:** hospedados no [Render](https://render.com), configurados em [render.yaml](../render.yaml). São dois serviços que compartilham o mesmo código-fonte, mas rodam comandos diferentes:
+  - `redanubo-api` roda `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+  - `redanubo-worker` roda `python -m app.worker` e consome a fila de correções.
+- **Banco de dados:** PostgreSQL gerenciado pela [NeonDB](https://neon.tech).
+- **Fila de mensageria:** RabbitMQ gerenciado pela [CloudAMQP](https://www.cloudamqp.com) (plano gratuito "Little Lemur").
+- **Busca vetorial (RAG):** [Qdrant Cloud](https://cloud.qdrant.io).
+- **E-mail transacional:** Brevo API, usada no lugar do SMTP porque o plano gratuito do Render bloqueia a porta SMTP tradicional.
+
+Todas as credenciais de produção ficam nas variáveis de ambiente configuradas diretamente no painel do Render, nunca commitadas no repositório. O arquivo [render.yaml](../render.yaml) apenas declara **quais** variáveis existem — `sync: false` indica que o valor é preenchido manualmente no painel do Render.
+
+> **Importante:** em produção, `RAG_EMBEDDING_PROVIDER=gemini` é usado no lugar do modelo local `bge-m3`, para evitar instalar `sentence-transformers`/`torch` (~2GB) no ambiente do Render. Veja [docs/HANDOFF_RAG.md](HANDOFF_RAG.md) para detalhes de como trocar o provedor de embedding.
+
+A URL da API em produção está descrita no [README.md](../../../README.md) na raiz do repositório.
 
 ---
 
@@ -276,7 +333,7 @@ Mais detalhes e padrões estão em [INSTRUCOES.md](INSTRUCOES.md).
 - Valide `GEMINI_API_KEY` e `GEMINI_MODEL` no `.env`
 - Verifique limites/quota da chave
 - Teste novamente pelo endpoint `/corrections/essay`
-- **Para testar sem gastar tokens:** mantenha `USE_MOCK_FALLBACK=true` no `.env` (padrão). O sistema retorna dados mockados quando a API falha. Veja detalhes em [docs/CORRECAO.md](docs/CORRECAO.md).
+- **Para testar sem gastar tokens:** mantenha `USE_MOCK_FALLBACK=true` no `.env` (padrão). O sistema retorna dados mockados quando a API falha. Veja detalhes em [docs/CORRECAO.md](CORRECAO.md).
 
 ### Redações não estão sendo corrigidas
 
@@ -292,115 +349,3 @@ Mais detalhes e padrões estão em [INSTRUCOES.md](INSTRUCOES.md).
 Consulte a rota `/docs` para documentação automática dos endpoints.
 
 Para padrões, exemplos e diretrizes de implementação, consulte sempre o [INSTRUCOES.md](INSTRUCOES.md).
-
-## Pré-requisitos
-
-Instale na máquina:
-
-- Python 3.12+
-- Docker Desktop (ou Docker Engine + Compose)
-
-## Setup local (passo a passo, do zero)
-
-No diretório `server`:
-
-1. Criar ambiente virtual
-
-```bash
-python3 -m venv venv
-```
-
-2. Ativar ambiente virtual
-
-```bash
-source venv/bin/activate
-```
-
-3. Atualizar `pip`
-
-```bash
-python -m pip install --upgrade pip
-```
-
-4. Instalar dependências de runtime
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-5. Instalar dependências de desenvolvimento
-
-```bash
-python -m pip install -r requirements-dev.txt
-```
-
-6. Configurar variáveis de ambiente
-
-```bash
-cp .env.example .env
-```
-
-Depois, ajuste os valores no arquivo `.env`.
-
-7. Subir o banco PostgreSQL com Docker
-
-```bash
-docker compose up -d
-```
-
-8. Rodar migrações
-
-```bash
-alembic upgrade head
-```
-
-9. Iniciar a API
-
-```bash
-uvicorn app.main:app --reload
-```
-
-## Como acessar a documentação da API
-
-Com a API em execução:
-
-- Swagger UI: `http://127.0.0.1:8000/docs`
-- OpenAPI JSON: `http://127.0.0.1:8000/openapi.json`
-- Health/root: `http://127.0.0.1:8000/`
-
-## Fluxo de desenvolvimento recomendado
-
-1. Ative o ambiente virtual
-2. Garanta que o Docker (Postgres) está rodando
-3. Rode a API com `uvicorn`
-4. Teste endpoints pelo `/docs`
-5. Formate/linte antes de subir alterações
-
-## Boas práticas do projeto
-
-- manter código em camadas (evitar lógica de negócio em rotas)
-- tratar erros de forma centralizada (handlers/exceptions)
-- não usar comentários redundantes com `#` para descrever o óbvio
-- preferir docstrings e nomes claros em funções/classes
-- criar comentários somente quando forem realmente necessários para contexto de bloco/regra
-- manter consistência com Ruff e padrões definidos no projeto
-
-## Documentação complementar
-
-- Formatação e lint: [docs/FORMATACAO.md](docs/FORMATACAO.md)
-- Correção de redação (IA): [docs/CORRECAO.md](docs/CORRECAO.md)
-- Notificações por e-mail (RF10): [docs/NOTIFICACOES.md](docs/NOTIFICACOES.md)
-
-## Solução rápida de problemas
-
-### Erro de conexão com banco
-
-- confirme `docker compose up -d`
-- confira variáveis `DB_*` no `.env`
-- rode novamente `alembic upgrade head`
-
-### Erro na integração com Gemini
-
-- valide `GEMINI_API_KEY` e `GEMINI_MODEL` no `.env`
-- verifique limites/quota do projeto da chave
-- teste novamente pelo endpoint `/corrections/essay`

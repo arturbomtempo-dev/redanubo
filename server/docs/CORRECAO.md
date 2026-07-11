@@ -395,65 +395,7 @@ Quando `essay_id` é omitido, `competency_score_id` retorna `null`.
 | 40    | Domínio precário, desvios graves e recorrentes   |
 | 0     | Ausência de domínio ou fuga total à norma-padrão |
 
-## Exemplo de resposta: competência individual
-
-```json
-{
-  "competency_code": "C1",
-  "title": "Norma padrão da língua escrita",
-  "score": null,
-  "status": "pending_module",
-  "justification": "Módulo de avaliação da competência 1 ainda não implementado.",
-  "details": [],
-  "provider": null,
-  "model": null
-}
-```
-
-## Exemplo de resposta: correção completa (cascata)
-
-```json
-{
-  "provider": "multi_agent",
-  "model": "cascade_v1",
-  "summary": "Correção completa por agentes de competência (base placeholder).",
-  "overall_score": null,
-  "competency_results": [
-    {
-      "competency_code": "C1",
-      "title": "Norma padrão da língua escrita",
-      "score": null,
-      "status": "pending_module",
-      "justification": "Módulo de avaliação da competência 1 ainda não implementado.",
-      "details": [],
-      "provider": null,
-      "model": null
-    },
-    {
-      "competency_code": "C2",
-      "title": "Compreensão da proposta",
-      "score": null,
-      "status": "pending_module",
-      "justification": "Módulo de avaliação da competência 2 ainda não implementado.",
-      "details": [],
-      "provider": null,
-      "model": null
-    }
-  ]
-}
-```
-
-## Exemplo de resposta: transcrição
-
-```json
-{
-  "transcribed_text": "Módulo de transcrição ainda não implementado.",
-  "confidence": null,
-  "source_type": "image",
-  "provider": null,
-  "status": "pending_module"
-}
-```
+> Para o exemplo de resposta da correção completa (cascata C2→C1→C3→C4→C5→C6), veja a rota `POST /essays/{id}/correction-results` em [docs/REDACAO.md](REDACAO.md). Para o exemplo de resposta da transcrição, veja [docs/TRANSCRICAO.md](TRANSCRICAO.md).
 
 ## Arquitetura e padrão
 
@@ -492,25 +434,25 @@ Esse desenho permite:
 - Testar cada camada isoladamente
 - Adicionar novos providers sem alterar rotas
 
-## Como implementar um agente de competência (futuro)
+## Como ajustar ou estender um agente de competência
 
-1. Editar o arquivo do agente correspondente (ex: `app/adapters/competency/c1_agent.py`).
-2. Dentro do método `evaluate()`, implementar a lógica de avaliação:
-   - Construir prompt especializado para a competência.
-   - Chamar o provider de IA (Gemini ou outro).
-   - Parsear a resposta e retornar `CompetencyEvaluationResult` com `score` (0-200) e `status: 'evaluated'`.
-3. O agente é automaticamente usado pelas rotas e pelo serviço de cascata, sem alterar nenhum outro arquivo.
+Os 6 agentes (C1–C6) já estão implementados e em produção. Para ajustar a lógica de um agente existente ou criar um novo (ex.: uma futura competência extra):
 
-## Como integrar transcrição + competências
+1. Editar o arquivo do agente correspondente (ex: `app/adapters/competency/c1_agent.py`) ou criar um novo seguindo o mesmo `Protocol` de `competency/base.py`.
+2. Dentro do método `evaluate()`, a lógica de avaliação:
+   - Constrói o prompt especializado da competência (com rubrica, textos motivadores e, opcionalmente, calibragem via RAG).
+   - Chama o provider de IA (Gemini) através dos adapters de `correction/`.
+   - Parseia a resposta e retorna `CompetencyEvaluationResult` com `score` (0-200) e `status: 'evaluated'`.
+3. O agente é automaticamente usado pelas rotas e pelo serviço de cascata (`competency_service.py`), sem precisar alterar nenhum outro arquivo.
 
-Pipeline completo (transcrição → salvar → editar → corrigir):
+## Pipeline completo: transcrição → salvar → editar → corrigir
 
 1. `POST /transcription` com a imagem → Gemini Vision retorna `transcribed_text`.
 2. `POST /essays` com o `transcribed_text` → texto salvo no banco (status `SUBMITTED`), retorna `essay_id`.
 3. Front-end exibe o texto para o usuário revisar.
 4. (Opcional) `PATCH /essays/{id}/transcription` → usuário corrige erros do OCR.
-5. `POST /essays/{id}/submit` → texto bloqueado (status `UNDER_REVIEW`).
-6. `POST /corrections/essay` com o texto da redação → sistema avalia as 5 competências em cascata.
-7. Resposta final expõe visão geral, notas por competência e rastreabilidade.
+5. `PATCH /essays/{id}/submit` → texto bloqueado (status `UNDER_REVIEW`) e mensagem publicada na fila RabbitMQ.
+6. O **worker** (`python -m app.worker`) consome a fila e executa a cascata completa (C2→C1→C3→C4→C5→C6) em segundo plano, sem envolver o front-end.
+7. Ao concluir, o worker marca a redação como `CORRECTED`. As notas ficam ocultas até o funcionário liberar o tema (veja [docs/LIBERACAO.md](LIBERACAO.md)).
 
-> Detalhes das rotas de gerenciamento de redações em [docs/REDACAO.md](REDACAO.md).
+> As rotas `/corrections/essay` e `/corrections/competency/*` continuam existindo para uso direto/manual (ex.: testes), mas **não fazem parte do fluxo padrão do aluno** — esse fluxo é todo orquestrado pelo `submit` + worker acima. Detalhes das rotas de gerenciamento de redações em [docs/REDACAO.md](REDACAO.md).

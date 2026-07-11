@@ -30,7 +30,7 @@ Este projeto é uma aplicação web desenvolvida com Next.js (App Router), React
         ```sh
         cp .env.example .env
         ```
-    - Ajuste valores se necessário (por padrão, a API está em `http://localhost:8000`).
+    - Ajuste valores se necessário (por padrão, a API está em `http://localhost:8001`, conforme configurado em `Codigo/server`).
 4. **Rode a aplicação localmente:**
     ```sh
     npm run dev
@@ -48,3 +48,9 @@ Este projeto é uma aplicação web desenvolvida com Next.js (App Router), React
 - **Comentários:** Não utilize comentários no código. O código deve ser autoexplicativo.
 
 Consulte o arquivo `docs/INSTRUCOES.md` para instruções detalhadas de desenvolvimento e padrões do projeto.
+
+## Deploy
+
+O frontend é publicado automaticamente na [Vercel](https://vercel.com) a cada push na branch principal, com as configurações definidas em `vercel.json` (cabeçalhos de segurança e regras de cache/redirect). Em produção, a variável `NEXT_PUBLIC_API_BASE_URL` aponta para a API hospedada no Render.
+
+URL da aplicação em produção: veja o [README.md](../../../README.md) na raiz do repositório.

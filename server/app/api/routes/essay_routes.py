@@ -33,20 +33,6 @@ def create_essay(
     photo: UploadFile | None = File(None),
     db: Session = Depends(get_db),
 ):
-    """
-    Save a transcribed essay text to the database.
-
-    Accepts multipart/form-data with the following fields:
-    - transcription: Full transcribed text (required, min 100 characters).
-    - user_id: UUID of the student who owns this essay (optional).
-    - theme_id: UUID of the associated writing theme (optional).
-    - photo: Original essay image file to be uploaded to Cloudinary (optional).
-
-    If a photo is provided, an upload to Cloudinary is attempted and the resulting
-    URL is stored in photo_url. If the upload fails, the essay is still saved
-    without the photo URL — the transcription is the critical data.
-    Returns the created essay UUID for subsequent calls.
-    """
     photo_url: str | None = None
     if photo:
         try:
@@ -75,13 +61,6 @@ def create_essay_draft(
     photo: UploadFile | None = File(None),
     db: Session = Depends(get_db),
 ):
-    """
-    Create an essay draft without transcription text.
-
-    Used when automatic transcription (OCR) fails and the user needs to
-    type the essay manually on the review page. The photo is still uploaded
-    to Cloudinary so the user can reference it while typing.
-    """
     photo_url: str | None = None
     if photo:
         try:
@@ -102,53 +81,24 @@ def create_essay_draft(
 
 @router.get('/', response_model=list[EssayResponse])
 def get_essays(db: Session = Depends(get_db)):
-    """
-    Retrieve all essays in the system, ordered by submission date (most recent first).
-
-    This endpoint returns summaries of all essays without content filtering.
-    """
     service = EssayService(db)
     return service.get_essays_all()
 
 
 @router.get('/user/{user_id}/dashboard')
 def get_student_dashboard(user_id: UUID, db: Session = Depends(get_db)):
-    """
-    Return dashboard statistics for a student.
-
-    Only essays with ``results_released_at`` set (released by staff) are
-    considered, preventing score spoilers for unreleased corrections.
-
-    Returns:
-    - total_released: count of released essays
-    - average_score: mean total score across released essays
-    - best_score: highest total score
-    - essays_over_time: list ordered by release date for the line chart
-    - competency_averages: mean score per competency (C1-C5) for the bar chart
-    """
     service = EssayService(db)
     return service.get_student_dashboard(user_id)
 
 
 @router.get('/user/{user_id}')
 def get_student_essays(user_id: UUID, db: Session = Depends(get_db)):
-    """
-    Retrieve all essays belonging to a specific student, with theme title.
-
-    Returns essays ordered by submission date (most recent first).
-    Used by the student's Notas page to display their essay history.
-    """
     service = EssayService(db)
     return service.get_student_essays(user_id)
 
 
 @router.get('/{essay_id}', response_model=EssayResponse)
 def get_essay(essay_id: UUID, db: Session = Depends(get_db)):
-    """
-    Retrieve a saved essay by its UUID.
-
-    Returns all fields including the current transcription text and status.
-    """
     service = EssayService(db)
     return service.get_essay(essay_id)
 
@@ -159,32 +109,12 @@ def update_transcription(
     payload: EssayTranscriptionUpdate,
     db: Session = Depends(get_db),
 ):
-    """
-    Update the transcription text of a SUBMITTED essay.
-
-    The user reviews the auto-transcribed text and may correct typos, fix
-    paragraph breaks or adjust content before sending to the correction agents.
-    Only essays with status SUBMITTED can be edited. Once submitted for
-    correction (UNDER_REVIEW), the text is locked.
-
-    Request body (JSON):
-    - transcription: The revised full essay text.
-    """
     service = EssayService(db)
     return service.update_transcription(essay_id, payload)
 
 
 @router.patch('/{essay_id}/submit', response_model=EssayResponse)
 def submit_for_correction(essay_id: UUID, db: Session = Depends(get_db)):
-    """
-    Submit a SUBMITTED essay for competency correction.
-
-    Changes status from SUBMITTED to UNDER_REVIEW, locking the transcription
-    text. A correction task is published to the RabbitMQ queue so the worker
-    can process it asynchronously via the competency agents (C1–C5).
-
-    Returns the updated essay with status UNDER_REVIEW.
-    """
     service = EssayService(db)
     essay = service.submit_for_correction(essay_id)
     publish_correction_task(str(essay.id))
@@ -193,27 +123,12 @@ def submit_for_correction(essay_id: UUID, db: Session = Depends(get_db)):
 
 @router.get('/{essay_id}/correction-results')
 def get_correction_results(essay_id: UUID, db: Session = Depends(get_db)):
-    """
-    Retrieve stored correction results for an essay.
-
-    Returns the competency scores saved during the correction process.
-    If no correction exists yet, returns an empty list.
-    """
     service = EssayService(db)
     return service.get_correction_results(essay_id)
 
 
 @router.get('/{essay_id}/results-released')
 def check_essay_results_released(essay_id: UUID, db: Session = Depends(get_db)):
-    """
-    Check whether correction results have been released for a specific essay.
-
-    Uses the essay-level ``results_released_at`` field. An essay that was
-    submitted and corrected after a previous theme release will return
-    ``released: false`` until the employee releases again.
-
-    Returns ``{ "released": true/false }``.
-    """
     service = EssayService(db)
     essay = service.get_essay(essay_id)
     return {'released': essay.results_released_at is not None}
@@ -221,13 +136,6 @@ def check_essay_results_released(essay_id: UUID, db: Session = Depends(get_db)):
 
 @router.post('/{essay_id}/requeue', dependencies=[Depends(get_current_staff_user)])
 def requeue_correction(essay_id: UUID, db: Session = Depends(get_db)):
-    """
-    Re-enqueue a stuck essay for correction (staff only).
-
-    Use this when an essay is permanently stuck in UNDER_REVIEW because its
-    correction message was discarded from RabbitMQ after too many failures.
-    Publishes a new correction task without changing the essay status.
-    """
     service = EssayService(db)
     essay = service.get_essay(essay_id)
 

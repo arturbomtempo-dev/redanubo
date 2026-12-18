@@ -7,7 +7,6 @@ _READER = None
 
 
 def _get_reader():
-    """Return the shared EasyOCR reader; initializes on first call (lazy singleton)."""
     global _READER
     if _READER is None:
         import easyocr
@@ -17,26 +16,12 @@ def _get_reader():
 
 
 class OCRAdapter:
-    """
-    Wraps EasyOCR to extract structured text from a preprocessed image.
-    Uses a module-level lazy singleton so the model loads only once per process.
-    Reconstructs paragraph structure based on vertical position and line spacing.
-    """
-
     def extract_text(self, image: np.ndarray) -> str:
-        """Run OCR on the image; returns extracted text with paragraphs preserved."""
         reader = _get_reader()
         detections = reader.readtext(image, detail=1, paragraph=False)
         return self._assemble_paragraphs(detections)
 
     def _assemble_paragraphs(self, detections: list) -> str:
-        """
-        Reconstruct paragraphs from EasyOCR detections.
-        Each detection is (bounding_box, text, confidence).
-        Lines are sorted by vertical center, then grouped into paragraphs
-        when the vertical gap between consecutive lines exceeds
-        1.5× the average line height.
-        """
         lines: list[tuple[float, float, str]] = []
 
         for bounding_box, text, confidence in detections:

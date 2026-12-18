@@ -1,11 +1,3 @@
-"""add theme result release fields
-
-Revision ID: b7e4f5a6c8d9
-Revises: f6c1d2e3a4b5
-Create Date: 2026-04-28 12:00:00.000000
-
-"""
-
 from collections.abc import Sequence
 
 import sqlalchemy as sa

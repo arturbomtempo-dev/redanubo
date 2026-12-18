@@ -7,15 +7,11 @@ from app.models.enums import CompetencyCode
 
 
 class PromptCreateRequest(BaseModel):
-    """Request body to create a new prompt version."""
-
     title: str = Field(..., min_length=3, max_length=150)
     content: str = Field(..., min_length=20)
 
 
 class PromptVersionResponse(BaseModel):
-    """Prompt version payload used by list/history endpoints."""
-
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
@@ -30,8 +26,6 @@ class PromptVersionResponse(BaseModel):
 
 
 class PromptHistoryResponse(BaseModel):
-    """Paginated history response for one competency."""
-
     competency_code: CompetencyCode
     items: list[PromptVersionResponse]
     page: int
@@ -41,6 +35,4 @@ class PromptHistoryResponse(BaseModel):
 
 
 class PromptDeleteResponse(BaseModel):
-    """Delete confirmation payload."""
-
     detail: str

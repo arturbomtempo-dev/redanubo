@@ -33,7 +33,7 @@ interface FormErrors {
     blocks?: Record<number, { content?: string; image?: string }>;
 }
 
-export default function EditarTemaPage() {
+export default function EditThemePage() {
     const router = useRouter();
     const params = useParams();
     const themeId = params.id as string;
@@ -153,7 +153,6 @@ export default function EditarTemaPage() {
         if (!originalTheme) return;
         setIsSubmitting(true);
 
-        // Build motivational_texts_ops diff
         const originalIds = new Set(originalTheme.motivational_texts.map((mt) => mt.id));
         const currentIds = new Set(blocks.filter((b) => b.id).map((b) => b.id!));
 
@@ -250,7 +249,6 @@ export default function EditarTemaPage() {
 
     return (
         <div className="flex min-h-full flex-col">
-            {/* Breadcrumb */}
             <div className="px-6 pt-6 lg:px-8">
                 <p className="text-text-secondary text-xs font-semibold tracking-wider uppercase">
                     <Link
@@ -264,7 +262,6 @@ export default function EditarTemaPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="flex flex-1 flex-col">
-                {/* Page header */}
                 <div className="flex items-center justify-between px-6 pt-4 pb-6 lg:px-8">
                     <div>
                         <h1 className="text-text-heading text-2xl font-semibold">Editar Tema</h1>
@@ -296,9 +293,7 @@ export default function EditarTemaPage() {
                     </div>
                 </div>
 
-                {/* Sections */}
                 <div className="flex flex-1 flex-col gap-8 px-6 pb-8 lg:px-8">
-                    {/* Informações Gerais */}
                     <div className="bg-surface border-border rounded-xl border p-6 shadow-sm">
                         <ThemeFormSection
                             title="Informações Gerais"
@@ -422,7 +417,6 @@ export default function EditarTemaPage() {
                                     <span className="text-danger text-xs">{errors.dateRange}</span>
                                 )}
 
-                                {/* URL Vídeo */}
                                 <div className="flex flex-col gap-1.5">
                                     <label className="text-primary text-[14px] font-semibold tracking-wider">
                                         URL do Vídeo de Apoio
@@ -460,7 +454,6 @@ export default function EditarTemaPage() {
                         </ThemeFormSection>
                     </div>
 
-                    {/* Textos Motivadores */}
                     <div className="bg-surface border-border rounded-xl border p-6 shadow-sm">
                         <ThemeFormSection
                             title="Textos Motivadores"
@@ -498,7 +491,6 @@ export default function EditarTemaPage() {
                     </div>
                 </div>
 
-                {/* Footer */}
                 <div className="border-border bg-surface sticky bottom-0 z-10 flex flex-col-reverse gap-2 border-t px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3 lg:px-8">
                     <Button
                         type="button"

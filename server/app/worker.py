@@ -1,15 +1,3 @@
-"""
-Correction worker — consumes essay correction tasks from RabbitMQ.
-
-This process runs independently of the FastAPI server. It listens to the
-``essay_corrections`` queue, picks one message at a time, runs the full
-competency evaluation cascade (C2-priority), persists the scores in the
-database, and marks the essay as CORRECTED.
-
-Usage:
-    python -m app.worker
-"""
-
 import json
 import logging
 import sys
@@ -38,13 +26,10 @@ logger = logging.getLogger('correction_worker')
 MAX_RETRIES = 3
 RETRY_DELAY_SECONDS = 10
 
-# Built once at startup (loads the embedding model lazily on first use) and
-# reused across messages. None when RAG is disabled or its backend is down.
 _retriever: 'Retriever | None' = None
 
 
 def process_correction(essay_id: str) -> None:
-    """Run the full competency cascade for a single essay and persist results."""
     db = SessionLocal()
     try:
         repo = EssayRepository(db)
@@ -79,7 +64,6 @@ def on_message(
     properties: pika.spec.BasicProperties,
     body: bytes,
 ) -> None:
-    """Callback invoked for each message consumed from the queue."""
     try:
         data = json.loads(body)
         essay_id = data.get('essay_id')
@@ -127,7 +111,6 @@ def on_message(
 
 
 def main() -> None:
-    """Start the correction worker and begin consuming messages."""
     global _retriever
     if settings.rag_enabled:
         from app.rag.factory import build_retriever

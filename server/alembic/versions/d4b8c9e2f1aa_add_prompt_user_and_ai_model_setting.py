@@ -1,11 +1,3 @@
-"""add prompt user and ai model setting
-
-Revision ID: d4b8c9e2f1aa
-Revises: a3f7c2d9e501
-Create Date: 2026-04-15 21:00:00.000000
-
-"""
-
 import uuid
 from collections.abc import Sequence
 
@@ -21,7 +13,6 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    """Upgrade schema."""
     op.add_column(
         'prompts', sa.Column('user_id', postgresql.UUID(as_uuid=True), nullable=True)
     )
@@ -73,7 +64,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Downgrade schema."""
     op.drop_table('ai_model_settings')
 
     op.drop_index('uq_prompts_active_by_competency', table_name='prompts')

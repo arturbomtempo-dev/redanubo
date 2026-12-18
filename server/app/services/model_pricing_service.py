@@ -21,8 +21,6 @@ logger = logging.getLogger(__name__)
 
 
 class ModelPricingService:
-    """Service layer for per-model pricing and cost estimates."""
-
     def __init__(self, db: Session):
         self.db = db
         self.pricing_repository = ModelPricingRepository(db)
@@ -69,7 +67,6 @@ class ModelPricingService:
         output_tokens: int | None,
         essay_id=None,
     ) -> None:
-        """Persist one telemetry row. Best-effort: any error is logged and swallowed."""
         if not model_name:
             return
         if input_tokens is None and output_tokens is None:
@@ -86,7 +83,7 @@ class ModelPricingService:
             )
             self.usage_repository.add(usage)
             self.db.commit()
-        except Exception as exc:  # noqa: BLE001 - telemetry must never abort correction
+        except Exception as exc:
             logger.warning('Failed to persist token usage for %s: %s', model_name, exc)
             self.db.rollback()
 

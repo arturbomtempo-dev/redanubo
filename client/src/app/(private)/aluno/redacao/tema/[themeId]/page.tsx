@@ -9,7 +9,7 @@ import { useAuth } from '@/hooks/use-auth';
 import type { StudentEssay, Theme } from '@/lib/essay-service';
 import { getStudentEssays, getThemeById } from '@/lib/essay-service';
 
-export default function TemaPage() {
+export default function EssayThemePage() {
     const params = useParams<{ themeId: string }>();
     const router = useRouter();
     const { user } = useAuth();
@@ -44,8 +44,7 @@ export default function TemaPage() {
         (async () => {
             const essays = await getStudentEssays(user.id);
             const themeEssays = essays.filter((e) => e.theme_id === themeId);
-            // Só conta como "enviada" depois de confirmar o envio para correção.
-            // SUBMITTED ainda é rascunho editável; o aluno pode continuar a redação.
+
             const sent = themeEssays.find((e) =>
                 ['UNDER_REVIEW', 'CORRECTED'].includes(e.status?.toUpperCase() ?? '')
             );
@@ -89,7 +88,6 @@ export default function TemaPage() {
         <>
             <div className="bg-bg-subtle min-h-screen">
                 <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
-                    {/* Back */}
                     <button
                         className="text-primary flex cursor-pointer items-center gap-1 text-sm"
                         onClick={() => router.back()}
@@ -98,9 +96,7 @@ export default function TemaPage() {
                         Voltar
                     </button>
 
-                    {/* Header: title + action buttons */}
                     <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-                        {/* Left: axes + title */}
                         <div className="space-y-3">
                             {theme.axes.length > 0 && (
                                 <div className="flex flex-wrap gap-2">
@@ -119,9 +115,7 @@ export default function TemaPage() {
                             </h1>
                         </div>
 
-                        {/* Right: action buttons — always visible */}
                         <div className="flex w-full shrink-0 flex-col gap-3 sm:flex-row md:w-auto md:flex-col">
-                            {/* Start essay — only if can submit */}
                             {canSubmit && (
                                 <button
                                     onClick={() =>
@@ -137,7 +131,7 @@ export default function TemaPage() {
                                     {draftEssay ? 'Continuar redação' : 'Começar redação'}
                                 </button>
                             )}
-                            {/* PDF button — always shown */}
+
                             <button
                                 onClick={handleDownloadThemePDF}
                                 disabled={isPdfLoading}
@@ -154,7 +148,6 @@ export default function TemaPage() {
                         </div>
                     </div>
 
-                    {/* Status banners */}
                     {submittedEssay && (
                         <div
                             className="flex flex-col gap-4 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between"
@@ -238,7 +231,6 @@ export default function TemaPage() {
                         </div>
                     )}
 
-                    {/* Content grid */}
                     <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
                         <div>
                             {theme.video_url ? (

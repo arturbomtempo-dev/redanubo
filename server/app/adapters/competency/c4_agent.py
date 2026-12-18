@@ -18,8 +18,6 @@ _VALID_SCORES = frozenset({0, 40, 80, 120, 160, 200})
 
 
 class C4Agent:
-    """Evaluate Competency 4: Coesão e mecanismos linguísticos."""
-
     competency_code = 'C4'
     competency_title = 'Coesão e mecanismos linguísticos'
     provider_name = 'gemini'

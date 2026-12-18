@@ -84,7 +84,7 @@ export function BulkReleaseDialog({
                                 </div>
                                 <div className="text-text-secondary bg-gray-05 flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium">
                                     <Calendar className="h-3 w-3" />
-                                    {theme.reference_week ? `Semana ${theme.reference_week}` : '—'}
+                                    {theme.reference_week ? `Semana ${theme.reference_week}` : '-'}
                                 </div>
                             </div>
                         ))}

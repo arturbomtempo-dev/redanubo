@@ -1,11 +1,3 @@
-"""create users table
-
-Revision ID: 18a31d8b4a6b
-Revises:
-Create Date: 2026-03-19 01:02:30.885594
-
-"""
-
 from collections.abc import Sequence
 
 import sqlalchemy as sa
@@ -20,7 +12,6 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    """Upgrade schema."""
     op.create_table(
         'users',
         sa.Column('id', postgresql.UUID(as_uuid=True), nullable=False),
@@ -57,7 +48,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Downgrade schema."""
     op.drop_index(op.f('ix_users_email'), table_name='users')
     op.drop_table('users')
     sa.Enum('ACTIVE', 'INACTIVE', 'PENDING_APPROVAL', name='userstatus').drop(

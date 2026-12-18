@@ -1,7 +1,5 @@
 import { getAuthHeaders } from '@/lib/auth-storage';
-import axiosInstance from '@/lib/axios';
-
-// ─── Types ───────────────────────────────────────────────────────────────────
+import { axiosInstance } from '@/lib/axios';
 
 export interface ThemeAxis {
     id: string;
@@ -89,8 +87,6 @@ export interface ThemeFormMotivationalBlock {
     kind: MotivationalTextKind;
     image_url: string;
 }
-
-// ─── API functions ────────────────────────────────────────────────────────────
 
 export async function getThemes(params?: {
     active_only?: boolean;

@@ -4,7 +4,7 @@ import { Eye, Pencil, Trash2 } from 'lucide-react';
 
 import { Switch } from '@/components/ui/switch';
 import type { ThemeListItem } from '@/lib/theme-service';
-import { convertISODateToBrazilian } from '@/utils/dateUtils';
+import { convertISODateToBrazilian } from '@/utils/date';
 
 interface ThemeTableRowProps {
     theme: ThemeListItem;
@@ -23,14 +23,12 @@ export function ThemeTableRow({
 }: ThemeTableRowProps) {
     return (
         <tr className="border-line-2 border-b transition-colors last:border-b-0 hover:bg-[--color-gray-05]">
-            {/* Título */}
             <td className="py-3 pr-3 pl-5">
                 <span className="text-text-heading text-sm leading-snug font-medium">
                     {theme.title}
                 </span>
             </td>
 
-            {/* Período */}
             <td className="hidden px-3 py-3 sm:table-cell">
                 <div className="flex flex-col gap-0.5 text-xs">
                     <span className="text-text-secondary">
@@ -48,7 +46,6 @@ export function ThemeTableRow({
                 </div>
             </td>
 
-            {/* Status */}
             <td className="px-3 py-3">
                 <div className="flex items-center gap-2">
                     <Switch
@@ -66,7 +63,6 @@ export function ThemeTableRow({
                 </div>
             </td>
 
-            {/* Ações */}
             <td className="py-3 pr-5 pl-3 text-right">
                 <div className="flex items-center justify-end gap-1">
                     <button

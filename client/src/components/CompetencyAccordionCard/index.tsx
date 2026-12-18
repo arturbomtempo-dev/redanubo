@@ -37,7 +37,6 @@ export function CompetencyAccordionCard({
             className="bg-surface rounded-xl border"
             style={{ borderColor: 'var(--color-border)' }}
         >
-            {/* Header */}
             <div className="flex items-center gap-3 px-4 py-3">
                 <span
                     className="shrink-0 rounded-md px-2 py-1 text-xs font-bold tracking-wide uppercase"
@@ -65,7 +64,6 @@ export function CompetencyAccordionCard({
                     {level.label}
                 </span>
 
-                {/* Score — hidden on mobile */}
                 <span
                     className="hidden shrink-0 text-sm font-bold tabular-nums sm:inline"
                     style={{ color: level.color }}
@@ -97,7 +95,6 @@ export function CompetencyAccordionCard({
                 )}
             </div>
 
-            {/* Nullified banner */}
             {isNullified && (
                 <div
                     className="mx-4 mb-3 rounded-lg px-3 py-2 text-xs font-semibold"
@@ -106,11 +103,10 @@ export function CompetencyAccordionCard({
                         color: 'var(--color-danger)',
                     }}
                 >
-                    Anulada pela Competência 2 — a redação não atendeu ao tema proposto.
+                    Anulada pela Competência 2: a redação não atendeu ao tema proposto.
                 </div>
             )}
 
-            {/* Expandable body */}
             <div
                 className="overflow-hidden transition-all duration-300"
                 style={{ maxHeight: open ? '1000px' : '0px' }}

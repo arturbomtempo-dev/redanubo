@@ -25,7 +25,7 @@ interface FormErrors {
     blocks?: Record<number, { content?: string; image?: string }>;
 }
 
-export default function CriarTemaPage() {
+export default function CreateThemePage() {
     const router = useRouter();
 
     const [axes, setAxes] = useState<Axis[]>([]);
@@ -151,7 +151,6 @@ export default function CriarTemaPage() {
 
     return (
         <div className="flex min-h-full flex-col">
-            {/* Breadcrumb */}
             <div className="px-6 pt-6 lg:px-8">
                 <p className="text-text-secondary text-xs font-semibold tracking-wider uppercase">
                     <Link
@@ -165,7 +164,6 @@ export default function CriarTemaPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="flex flex-1 flex-col">
-                {/* Page header */}
                 <div className="flex items-center justify-between px-6 pt-4 pb-6 lg:px-8">
                     <div>
                         <h1 className="text-text-heading text-2xl font-semibold">
@@ -199,16 +197,13 @@ export default function CriarTemaPage() {
                     </div>
                 </div>
 
-                {/* Sections */}
                 <div className="flex flex-1 flex-col gap-8 px-6 pb-8 lg:px-8">
-                    {/* Informações Gerais */}
                     <div className="bg-surface border-border rounded-xl border p-6 shadow-sm">
                         <ThemeFormSection
                             title="Informações Gerais"
                             description="Defina a base estrutural do tema de redação."
                         >
                             <div className="flex flex-col gap-4">
-                                {/* Título */}
                                 <div className="flex flex-col gap-1.5">
                                     <label className="text-primary text-[14px] font-semibold tracking-wider">
                                         Título do Tema
@@ -229,7 +224,6 @@ export default function CriarTemaPage() {
                                     )}
                                 </div>
 
-                                {/* Semana + Datas */}
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                                     <div className="flex flex-col gap-1.5">
                                         <label className="text-primary text-[14px] font-semibold tracking-wider">
@@ -327,7 +321,6 @@ export default function CriarTemaPage() {
                                     <span className="text-danger text-xs">{errors.dateRange}</span>
                                 )}
 
-                                {/* URL Vídeo */}
                                 <div className="flex flex-col gap-1.5">
                                     <label className="text-primary text-[14px] font-semibold tracking-wider">
                                         URL do Vídeo de Apoio
@@ -344,7 +337,6 @@ export default function CriarTemaPage() {
                                     />
                                 </div>
 
-                                {/* Eixos */}
                                 <div className="flex flex-col gap-1.5">
                                     <label className="text-primary text-[14px] font-semibold tracking-wider">
                                         Eixo Temático
@@ -372,7 +364,6 @@ export default function CriarTemaPage() {
                         </ThemeFormSection>
                     </div>
 
-                    {/* Textos Motivadores */}
                     <div className="bg-surface border-border rounded-xl border p-6 shadow-sm">
                         <ThemeFormSection
                             title="Textos Motivadores"
@@ -410,7 +401,6 @@ export default function CriarTemaPage() {
                     </div>
                 </div>
 
-                {/* Footer */}
                 <div className="border-border bg-surface sticky bottom-0 z-10 flex flex-col-reverse gap-2 border-t px-6 py-4 sm:flex-row sm:items-center sm:justify-end sm:gap-3 lg:px-8">
                     <Button
                         type="button"

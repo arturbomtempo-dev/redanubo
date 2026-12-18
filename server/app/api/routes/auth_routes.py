@@ -17,12 +17,6 @@ def exchange_magic_link(
     token: str = Query(..., description='Magic link JWT token from email'),
     db: Session = Depends(get_db),
 ):
-    """Exchange a magic link token for a full authentication session.
-
-    Verifies the JWT has token_type='magic_link', loads the corresponding user,
-    and returns a standard access + refresh token pair. This endpoint is public
-    so alumni can authenticate directly from email without a password.
-    """
     payload = verify_token(token, expected_type='magic_link')
     user_id = payload.get('sub')
 

@@ -16,7 +16,6 @@ router = APIRouter(prefix='/corrections/competency', tags=['competency'])
 def evaluate_competency_c1(
     payload: CompetencyEvaluationRequest, db: Session = Depends(get_db)
 ):
-    """Evaluate Competency 1: Norma padrão da língua escrita."""
     service = CompetencyService(db=db)
     return service.evaluate_single('C1', payload)
 
@@ -25,7 +24,6 @@ def evaluate_competency_c1(
 def evaluate_competency_c2(
     payload: CompetencyEvaluationRequest, db: Session = Depends(get_db)
 ):
-    """Evaluate Competency 2: Compreensão da proposta."""
     service = CompetencyService(db=db)
     return service.evaluate_single('C2', payload)
 
@@ -34,7 +32,6 @@ def evaluate_competency_c2(
 def evaluate_competency_c3(
     payload: CompetencyEvaluationRequest, db: Session = Depends(get_db)
 ):
-    """Evaluate Competency 3: Seleção e organização de argumentos."""
     service = CompetencyService(db=db)
     return service.evaluate_single('C3', payload)
 
@@ -43,7 +40,6 @@ def evaluate_competency_c3(
 def evaluate_competency_c4(
     payload: CompetencyEvaluationRequest, db: Session = Depends(get_db)
 ):
-    """Evaluate Competency 4: Coesão e mecanismos linguísticos."""
     service = CompetencyService(db=db)
     return service.evaluate_single('C4', payload)
 
@@ -52,7 +48,6 @@ def evaluate_competency_c4(
 def evaluate_competency_c5(
     payload: CompetencyEvaluationRequest, db: Session = Depends(get_db)
 ):
-    """Evaluate Competency 5: Proposta de intervenção."""
     service = CompetencyService(db=db)
     return service.evaluate_single('C5', payload)
 
@@ -61,6 +56,5 @@ def evaluate_competency_c5(
 def evaluate_all_competencies(
     payload: CompetencyEvaluationRequest, db: Session = Depends(get_db)
 ):
-    """Evaluate all 5 competencies in cascade and return the aggregated result."""
     service = CompetencyService(db=db)
     return service.full_correction(payload)

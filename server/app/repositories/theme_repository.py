@@ -7,8 +7,6 @@ from app.models.theme import MotivationalText, Theme, ThemeAxis
 
 
 class ThemeRepository:
-    """Repository for Theme database operations."""
-
     def __init__(self, db: Session):
         self.db = db
 
@@ -52,7 +50,6 @@ class ThemeRepository:
         )
 
     def get_themes_with_corrected_essays(self) -> list[Theme]:
-        """Return themes that have at least one essay submitted for correction."""
         from app.models.enums import EssayStatus
         from app.models.essay import Essay
 
@@ -66,11 +63,6 @@ class ThemeRepository:
         )
 
     def all_submitted_essays_corrected(self, theme_id: UUID) -> bool:
-        """Check if every essay submitted for a theme has status CORRECTED.
-
-        Returns False when there are no submitted essays at all, or when at
-        least one essay still has status UNDER_REVIEW (waiting for the worker).
-        """
         from app.models.enums import EssayStatus
         from app.models.essay import Essay
 
@@ -92,7 +84,6 @@ class ThemeRepository:
         return theme
 
     def add_axis(self, theme_id: UUID, axis_id: UUID) -> None:
-        """Link an axis to a theme via the theme_axes join table."""
         link = ThemeAxis(theme_id=theme_id, axis_id=axis_id)
         self.db.add(link)
 
@@ -123,7 +114,6 @@ class ThemeRepository:
         self.db.commit()
 
     def get_axes(self, theme_id: UUID):
-        """Return axis UUIDs linked to a theme."""
         return self.db.query(ThemeAxis).filter(ThemeAxis.theme_id == theme_id).all()
 
     def get_motivational_text_by_id(
@@ -162,12 +152,6 @@ class ThemeRepository:
         )
 
     def has_unreleased_corrected_essays(self, theme_id: UUID) -> bool:
-        """Check if the theme has CORRECTED essays without results_released_at.
-
-        Returns True when at least one corrected essay has not been included
-        in any release yet (i.e. submitted after the last release or never
-        released at all).
-        """
         from app.models.enums import EssayStatus
         from app.models.essay import Essay
 
@@ -183,11 +167,6 @@ class ThemeRepository:
         )
 
     def release_corrected_essays(self, theme_id: UUID, released_at: datetime) -> int:
-        """Stamp results_released_at on all CORRECTED essays for a theme
-        that have not been released yet.
-
-        Returns the number of essays released.
-        """
         from app.models.enums import EssayStatus
         from app.models.essay import Essay
 

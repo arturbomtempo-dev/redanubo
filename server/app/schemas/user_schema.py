@@ -13,10 +13,6 @@ from app.utils.validators import (
 
 
 class UserBase(BaseModel):
-    """
-    Base schema with common user fields.
-    """
-
     name: str
     email: EmailStr
     cpf: str | None = None
@@ -26,18 +22,11 @@ class UserBase(BaseModel):
 
 
 class UserCreate(UserBase):
-    """
-    Schema for creating a new user with password.
-    """
-
     password: str
 
     @field_validator('name')
     @classmethod
     def validate_name_field(cls, v: str) -> str:
-        """
-        Validate name length and format
-        """
         is_valid, error_msg = validate_name(v)
         if not is_valid:
             raise ValueError(error_msg)
@@ -46,9 +35,6 @@ class UserCreate(UserBase):
     @field_validator('password')
     @classmethod
     def validate_password_field(cls, v: str) -> str:
-        """
-        Validate password strength
-        """
         is_valid, error_msg = validate_password_strength(v)
         if not is_valid:
             raise ValueError(error_msg)
@@ -79,12 +65,6 @@ class UserCreate(UserBase):
 
 
 class UserUpdate(BaseModel):
-    """
-    Schema for updating user information via PATCH.
-    All fields are optional - only provided fields will be updated.
-    Supports updating: personal data, password, status, and role.
-    """
-
     name: str | None = None
     email: EmailStr | None = None
     cpf: str | None = None
@@ -97,7 +77,6 @@ class UserUpdate(BaseModel):
     @field_validator('name')
     @classmethod
     def validate_name_field(cls, v: str | None) -> str | None:
-        """Validate name if provided"""
         if v is not None:
             is_valid, error_msg = validate_name(v)
             if not is_valid:
@@ -107,7 +86,6 @@ class UserUpdate(BaseModel):
     @field_validator('password')
     @classmethod
     def validate_password_field(cls, v: str | None) -> str | None:
-        """Validate password strength if provided"""
         if v is not None:
             is_valid, error_msg = validate_password_strength(v)
             if not is_valid:
@@ -141,10 +119,6 @@ class UserUpdate(BaseModel):
 
 
 class UserResponse(BaseModel):
-    """
-    Schema for single user response.
-    """
-
     id: UUID
     name: str
     email: EmailStr
@@ -157,10 +131,6 @@ class UserResponse(BaseModel):
 
 
 class UserListResponse(BaseModel):
-    """
-    Schema for user in list responses.
-    """
-
     id: UUID
     name: str
     email: EmailStr
@@ -173,9 +143,5 @@ class UserListResponse(BaseModel):
 
 
 class AlumniBroadcastResponse(BaseModel):
-    """
-    Schema for the result of an alumni email broadcast.
-    """
-
     sent: int
     total: int

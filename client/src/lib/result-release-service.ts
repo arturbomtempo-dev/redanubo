@@ -1,5 +1,5 @@
 import { getStoredAccessToken } from '@/lib/auth-storage';
-import axiosInstance from '@/lib/axios';
+import { axiosInstance } from '@/lib/axios';
 
 export interface ThemeReleaseStatus {
     id: string;

@@ -50,7 +50,7 @@ interface ResultData {
     isNullified: boolean;
 }
 
-export default function CorrecaoPage() {
+export default function EssayCorrectionPage() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const { user } = useAuth();
@@ -238,7 +238,6 @@ export default function CorrecaoPage() {
     return (
         <div className="bg-bg-subtle min-h-screen">
             <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-                {/* Breadcrumb + PDF button */}
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <nav className="flex items-center gap-1.5 text-sm">
                         <button
@@ -280,7 +279,6 @@ export default function CorrecaoPage() {
                     </button>
                 </div>
 
-                {/* Performance analysis card */}
                 <section
                     className="bg-surface rounded-2xl border p-6"
                     style={{ borderColor: 'var(--color-border)' }}
@@ -333,7 +331,6 @@ export default function CorrecaoPage() {
                     </div>
                 </section>
 
-                {/* Nullified banner */}
                 {essayIsNullified && (
                     <div
                         className="flex items-start gap-3 rounded-xl border p-4"
@@ -358,7 +355,7 @@ export default function CorrecaoPage() {
                         </svg>
                         <div>
                             <p className="font-bold" style={{ color: 'var(--color-danger)' }}>
-                                Redação anulada — Nota final: 0
+                                Redação anulada. Nota final: 0
                             </p>
                             <p className="text-text-secondary mt-1 text-sm">
                                 A Competência 2 identificou fuga ao tema ou outro critério de
@@ -369,7 +366,6 @@ export default function CorrecaoPage() {
                     </div>
                 )}
 
-                {/* Competency breakdown */}
                 <section>
                     <div className="mb-3 flex items-center justify-between">
                         <h2 className="text-text-heading text-base font-bold">
@@ -400,12 +396,10 @@ export default function CorrecaoPage() {
                     </div>
                 </section>
 
-                {/* Essay transcription */}
                 {essay.transcription && (
                     <EssayTranscriptionSection transcription={essay.transcription} />
                 )}
 
-                {/* Footer */}
                 {theme && (
                     <div className="flex justify-center pb-4">
                         <button

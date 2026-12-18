@@ -39,12 +39,6 @@ def create_access_token(
 
 
 def create_magic_link_token(user_id: str, role: UserRole | str) -> str:
-    """Create a 7-day JWT for magic-link email authentication.
-
-    The ``token_type`` is set to ``'magic_link'`` so it cannot be used as a
-    regular access token. Exchange it at ``GET /auth/magic-link?token=<token>``
-    to obtain a standard access + refresh token pair.
-    """
     return create_access_token(
         user_id=user_id,
         role=role,
@@ -54,13 +48,6 @@ def create_magic_link_token(user_id: str, role: UserRole | str) -> str:
 
 
 def verify_token(token: str, expected_type: str | None = None) -> dict:
-    """Decode and verify JWT, returning its payload dict.
-
-    If `expected_type` is provided, the token's `token_type` claim must match
-    (e.g. 'access' or 'refresh'). On decode error a `JWTError` is raised and
-    handled by the global handler; on missing `sub` or mismatched type a
-    `DomainValidationError(401)` is raised.
-    """
     payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
     if not payload.get('sub'):
         raise DomainValidationError(

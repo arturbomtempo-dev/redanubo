@@ -1,10 +1,3 @@
-"""Composes an embedding provider and a vector store into one retrieval call.
-
-This is the only RAG type the competency pipeline depends on. It owns the
-same-theme + similarity-floor policy; it knows nothing about which concrete
-backend is behind the interfaces.
-"""
-
 from __future__ import annotations
 
 from app.rag.interfaces import EmbeddingProvider, RetrievedReference, VectorStore
@@ -30,11 +23,6 @@ class Retriever:
         theme: str | None,
         exclude_ids: list[str] | None = None,
     ) -> list[RetrievedReference]:
-        """Return same-theme reference essays similar to ``essay_text``.
-
-        Empty list (no injection) when the theme is unknown, the essay is
-        empty, or nothing clears the similarity floor.
-        """
         theme_key = normalize_theme(theme)
         if not theme_key or not essay_text or not essay_text.strip():
             return []

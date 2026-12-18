@@ -1,10 +1,3 @@
-"""Normalize a theme title into a stable key for hard filtering.
-
-Raw theme strings are brittle: trailing spaces, casing, accents, and prefixes
-like "Tema 2 - " all differ between the corrector's PDF and the generated
-``.txt``. Both must collapse to the same key so retrieval stays within theme.
-"""
-
 from __future__ import annotations
 
 import re

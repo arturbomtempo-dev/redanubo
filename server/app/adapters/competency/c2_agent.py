@@ -18,27 +18,6 @@ _VALID_SCORES = frozenset({0, 40, 80, 120, 160, 200})
 
 
 class C2Agent:
-    """Agent responsible for evaluating Competency 2: Compreensão da proposta.
-
-    Evaluates three core aspects:
-    1. Theme approach — whether the student addresses the proposed theme with
-       all relevant keywords and avoids tangential or off-topic writing.
-    2. Text type — whether the essay follows the dissertative-argumentative
-       genre expected in the ENEM (introduction, development, conclusion).
-    3. Sociocultural repertoire — whether the student uses pertinent,
-       legitimised references (data, citations, historical facts) to
-       support the thesis and arguments.
-
-    Critical rule: a score of 0 in C2 (off-topic / tangential theme / wrong
-    text type / blank essay) nullifies the entire essay — all other
-    competencies receive 0 automatically.
-
-    Safety mechanism: when the primary evaluation returns score 0, a second
-    confirmation call verifies the nullification decision to prevent
-    false positives. This mirrors the ENEM practice where a second
-    evaluator reviews zero-score decisions.
-    """
-
     competency_code = 'C2'
     competency_title = 'Compreensão da proposta'
     provider_name = 'gemini'
@@ -93,12 +72,6 @@ class C2Agent:
         payload: CompetencyEvaluationRequest,
         initial_result: CompetencyEvaluationResult,
     ) -> str:
-        """Build a second-pass prompt to confirm a zero-score decision.
-
-        When the first evaluation returns score 0, this prompt asks the model
-        to act as a second evaluator and verify the nullification. This
-        prevents false positives that would incorrectly nullify the entire essay.
-        """
         return (
             'Você é um segundo corretor do ENEM, atuando como revisor de '
             'segurança para decisões de ANULAÇÃO na Competência 2.\n\n'
@@ -112,7 +85,7 @@ class C2Agent:
             'ATENÇÃO: anulação é uma decisão GRAVE que zera toda a redação. '
             'Só confirme se houver evidência clara e inequívoca. Se o texto '
             'abordar o tema mesmo que de forma tangencial ou superficial, '
-            'NÃO confirme a anulação — atribua a nota adequada (40 ou 80).\n\n'
+            'NÃO confirme a anulação: atribua a nota adequada (40 ou 80).\n\n'
             f'Tema da redação: {payload.theme or "não informado"}\n\n'
             f'Justificativa do primeiro corretor para a anulação:\n'
             f'{initial_result.justification or "não informada"}\n\n'
@@ -208,12 +181,6 @@ class C2Agent:
         initial_result: CompetencyEvaluationResult,
         selected_model: str,
     ) -> CompetencyEvaluationResult:
-        """Run a second evaluation to confirm a zero-score (nullification) decision.
-
-        If the confirmation disagrees with the zero, returns the corrected result.
-        If the confirmation call fails for any reason, the initial zero stands
-        (fail-safe: avoids silently ignoring a legitimate nullification).
-        """
         confirmation_payload = {
             'contents': [
                 {

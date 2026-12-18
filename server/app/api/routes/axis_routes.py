@@ -19,7 +19,6 @@ def create_axis(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_teacher_user),
 ):
-    """Create a new knowledge axis (e.g. 'Tecnologia e Inovação')."""
     return AxisService(db).create_axis(payload)
 
 
@@ -28,7 +27,6 @@ def get_axes(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_teacher_user),
 ):
-    """List all available axes ordered alphabetically."""
     return AxisService(db).get_axes()
 
 
@@ -38,7 +36,6 @@ def get_axis(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_teacher_user),
 ):
-    """Retrieve a single axis by UUID."""
     return AxisService(db).get_axis(axis_id)
 
 
@@ -49,7 +46,6 @@ def update_axis(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_teacher_user),
 ):
-    """Update an axis title by UUID."""
     return AxisService(db).update_axis(axis_id, payload)
 
 
@@ -59,5 +55,4 @@ def delete_axis(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_teacher_user),
 ):
-    """Delete an axis by UUID."""
     AxisService(db).delete_axis(axis_id)

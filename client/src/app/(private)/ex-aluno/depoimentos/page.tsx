@@ -18,7 +18,7 @@ const ACCEPTED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 type PageMode = 'loading' | 'create' | 'view' | 'edit';
 
-export default function ExAlunoDepoimentosPage() {
+export default function AlumniTestimonialPage() {
     const [testimonial, setTestimonial] = useState<Testimonial | null>(null);
     const [mode, setMode] = useState<PageMode>('loading');
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -169,17 +169,15 @@ export default function ExAlunoDepoimentosPage() {
                     </div>
                 )}
 
-                {/* ── VIEW MODE ─────────────────────────────────────── */}
                 {mode === 'view' && testimonial && (
                     <div className="bg-surface rounded-xl border p-6 shadow-sm">
                         <div className="mb-5 flex items-start justify-between gap-4">
                             <div className="flex items-start gap-3">
                                 {testimonial.photo_url ? (
-                                    /* eslint-disable-next-line @next/next/no-img-element */
                                     <img
                                         src={testimonial.photo_url}
                                         alt="Sua foto"
-                                        className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-primary/20"
+                                        className="ring-primary/20 h-12 w-12 shrink-0 rounded-full object-cover ring-2"
                                     />
                                 ) : (
                                     <div className="bg-primary-ghost flex h-12 w-12 shrink-0 items-center justify-center rounded-full">
@@ -213,7 +211,7 @@ export default function ExAlunoDepoimentosPage() {
                                 <p className="text-text-secondary mb-1 text-xs font-semibold tracking-wider uppercase">
                                     Depoimento
                                 </p>
-                                <p className="text-text-primary text-sm leading-relaxed whitespace-pre-wrap wrap-break-word">
+                                <p className="text-text-primary text-sm leading-relaxed wrap-break-word whitespace-pre-wrap">
                                     {testimonial.content}
                                 </p>
                             </div>
@@ -285,7 +283,6 @@ export default function ExAlunoDepoimentosPage() {
                     </div>
                 )}
 
-                {/* ── CREATE / EDIT MODE ────────────────────────────── */}
                 {(mode === 'create' || mode === 'edit') && (
                     <div className="bg-surface rounded-xl border p-6 shadow-sm">
                         <div className="mb-6 flex items-start gap-3">
@@ -297,14 +294,13 @@ export default function ExAlunoDepoimentosPage() {
                                     {mode === 'edit' ? 'Editar depoimento' : 'Escrever depoimento'}
                                 </h2>
                                 <p className="text-text-secondary mt-0.5 text-sm">
-                                    Conte como foi sua experiência, o que aprendeu e como a
-                                    RedaNubo impactou sua jornada.
+                                    Conte como foi sua experiência, o que aprendeu e como a RedaNubo
+                                    impactou sua jornada.
                                 </p>
                             </div>
                         </div>
 
                         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
-                            {/* ── FOTO ── */}
                             <div className="space-y-1.5">
                                 <label className="text-text-heading block text-sm font-medium">
                                     Foto{' '}
@@ -324,11 +320,10 @@ export default function ExAlunoDepoimentosPage() {
 
                                 {photoPreview ? (
                                     <div className="flex items-center gap-4">
-                                        {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img
                                             src={photoPreview}
                                             alt="Preview da foto"
-                                            className="h-20 w-20 rounded-full object-cover ring-2 ring-primary/20"
+                                            className="ring-primary/20 h-20 w-20 rounded-full object-cover ring-2"
                                         />
                                         <div className="flex flex-col gap-2">
                                             {isUploadingPhoto ? (
@@ -376,7 +371,6 @@ export default function ExAlunoDepoimentosPage() {
                                 )}
                             </div>
 
-                            {/* ── DEPOIMENTO ── */}
                             <div className="space-y-1.5">
                                 <label
                                     htmlFor="content"
@@ -414,7 +408,6 @@ export default function ExAlunoDepoimentosPage() {
                                 </div>
                             </div>
 
-                            {/* ── UNIVERSIDADE / CURSO ── */}
                             <div className="grid gap-5 sm:grid-cols-2">
                                 <div className="space-y-1.5">
                                     <label
@@ -459,7 +452,6 @@ export default function ExAlunoDepoimentosPage() {
                                 </div>
                             </div>
 
-                            {/* ── FOOTER ── */}
                             <div className="flex items-center justify-between gap-4 border-t pt-5">
                                 <div className="flex items-center gap-2">
                                     <BookOpen className="text-text-secondary h-4 w-4 shrink-0" />

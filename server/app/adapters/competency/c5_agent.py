@@ -222,23 +222,18 @@ IMPORTANTE:
 
         logger.info('C5 ELEMENTS FOUND: %s', elements)
 
-        # 200 só com TODOS os elementos
         if total == 5:
             return min(score, 200)
 
-        # 160 com 4 elementos
         if total == 4:
             return min(score, 160)
 
-        # 120 com 3 elementos
         if total == 3:
             return min(score, 120)
 
-        # 80 com 2 elementos
         if total == 2:
             return min(score, 80)
 
-        # 40 com 1 elemento
         if total == 1:
             return min(score, 40)
 

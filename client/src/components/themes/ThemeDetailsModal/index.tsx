@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getThemeById, type Theme } from '@/lib/theme-service';
-import { convertISODateToBrazilian } from '@/utils/dateUtils';
+import { convertISODateToBrazilian } from '@/utils/date';
 
 interface ThemeDetailsModalProps {
     themeId: string | null;
@@ -138,12 +138,11 @@ export function ThemeDetailsModal({ themeId, open, onClose }: ThemeDetailsModalP
                                                 {text.title && (
                                                     <p className="text-primary mb-1.5 text-[11px] font-bold tracking-wide uppercase">
                                                         Texto {String(idx + 1).padStart(2, '0')}{' '}
-                                                        {text.title && `— ${text.title}`}
+                                                        {text.title && `| ${text.title}`}
                                                     </p>
                                                 )}
                                                 {text.kind === 'IMAGE' && text.image_url ? (
                                                     <div className="flex flex-col gap-2">
-                                                        {/* eslint-disable-next-line @next/next/no-img-element */}
                                                         <img
                                                             src={text.image_url}
                                                             alt={text.title ?? `Imagem ${idx + 1}`}

@@ -15,7 +15,7 @@ import {
 
 const ITEMS_PER_PAGE = 4;
 
-export default function LiberacaoDeNotasPage() {
+export default function ResultReleasePage() {
     const [themes, setThemes] = useState<ThemeReleaseStatus[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [releasingThemeId, setReleasingThemeId] = useState<string | null>(null);
@@ -218,7 +218,7 @@ export default function LiberacaoDeNotasPage() {
                             const isReleased = !!theme.results_released_at;
                             const weekLabel = theme.reference_week
                                 ? `Semana ${theme.reference_week}`
-                                : '—';
+                                : '-';
 
                             return (
                                 <div

@@ -1,11 +1,3 @@
-"""add theme interval, week number and active status
-
-Revision ID: b7e4a1c9d2f0
-Revises: f6c1d2e3a4b5
-Create Date: 2026-04-28 15:30:00.000000
-
-"""
-
 from collections.abc import Sequence
 
 import sqlalchemy as sa
@@ -20,7 +12,6 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    """Upgrade schema."""
     op.add_column('themes', sa.Column('week_number', sa.Integer(), nullable=True))
     op.add_column('themes', sa.Column('release_date', sa.Date(), nullable=True))
     op.add_column('themes', sa.Column('due_date', sa.Date(), nullable=True))
@@ -78,7 +69,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Downgrade schema."""
     op.add_column('themes', sa.Column('reference_week', sa.Date(), nullable=True))
     op.execute('UPDATE themes SET reference_week = release_date')
 

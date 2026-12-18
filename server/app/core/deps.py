@@ -14,11 +14,6 @@ db_dependency = Depends(get_db)
 
 
 async def get_current_user(request: Request, db: Session = db_dependency):
-    """Dependency: return current authenticated user.
-
-    Ruff B008: avoid calling `Depends(...)` in argument defaults. Instead we
-    obtain the token by calling the OAuth2 scheme inside the function.
-    """
     token = await oauth2_scheme(request)
     payload = verify_token(token, expected_type='access')
     user_id = payload.get('sub')
@@ -30,7 +25,6 @@ async def get_current_user(request: Request, db: Session = db_dependency):
 
 
 async def get_current_staff_user(request: Request, db: Session = db_dependency):
-    """Dependency that only allows authenticated staff users."""
     user = await get_current_user(request, db)
     if user.role != UserRole.STAFF:
         raise HTTPException(status_code=403, detail='Forbidden: staff only')
@@ -38,7 +32,6 @@ async def get_current_staff_user(request: Request, db: Session = db_dependency):
 
 
 async def get_current_teacher_user(request: Request, db: Session = db_dependency):
-    """Dependency that only allows authenticated teacher users."""
     user = await get_current_user(request, db)
     if user.role != UserRole.TEACHER:
         raise HTTPException(status_code=403, detail='Forbidden: teacher only')
@@ -46,7 +39,6 @@ async def get_current_teacher_user(request: Request, db: Session = db_dependency
 
 
 async def get_current_alumni_user(request: Request, db: Session = db_dependency):
-    """Dependency that only allows authenticated alumni users."""
     user = await get_current_user(request, db)
     if user.role != UserRole.ALUMNI:
         raise HTTPException(status_code=403, detail='Forbidden: alumni only')

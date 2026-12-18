@@ -25,11 +25,6 @@ _MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024
 
 
 class TranscriptionService:
-    """
-    Orchestrates image-to-text transcription using Gemini Vision.
-    If Gemini is unavailable or fails, returns a clear error to the client.
-    """
-
     def __init__(self, db: Session | None = None) -> None:
         self.db = db
         model_name = ModelConfigService(db).get_runtime_model_name() if db else None
@@ -39,20 +34,12 @@ class TranscriptionService:
         )
 
     def transcribe(self, image_bytes: bytes, content_type: str) -> TranscriptionResult:
-        """
-        Transcribe an image to text using Gemini Vision.
-
-        When ``USE_MOCK_FALLBACK`` is enabled and the API call fails (quota
-        exceeded, invalid key, timeout, 502, etc.), the service transparently
-        returns a pre-defined mock transcription so the full user flow can be
-        tested without consuming API tokens.
-        """
         self._validate_upload(image_bytes, content_type)
 
         if not self._vision.is_available():
             if settings.use_mock_fallback:
                 logger.warning(
-                    'Gemini API key not configured — returning mock transcription '
+                    'Gemini API key not configured: returning mock transcription '
                     '(USE_MOCK_FALLBACK=true).'
                 )
                 return TranscriptionResult(
@@ -70,7 +57,7 @@ class TranscriptionService:
         except Exception as exc:
             if settings.use_mock_fallback:
                 logger.warning(
-                    'Gemini Vision API failed (%s) — returning mock transcription '
+                    'Gemini Vision API failed (%s): returning mock transcription '
                     '(USE_MOCK_FALLBACK=true).',
                     exc,
                 )

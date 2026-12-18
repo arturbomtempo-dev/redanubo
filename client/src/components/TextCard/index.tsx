@@ -1,7 +1,7 @@
 import { ChevronRight, ImageIcon } from 'lucide-react';
 
 import type { MotivationalText } from '@/lib/essay-service';
-import { stripMarkdownForPreview } from '@/utils/markdownUtils';
+import { stripMarkdownForPreview } from '@/utils/markdown';
 
 export function TextCard({
     text,
@@ -40,7 +40,6 @@ export function TextCard({
                 )}
                 {isImage && text.image_url ? (
                     <div className="flex flex-col gap-2">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                             src={text.image_url}
                             alt={text.title || `Imagem ${index + 1}`}

@@ -1,11 +1,3 @@
-"""add ai model pricing and token usage tables
-
-Revision ID: e8c1f2a4b7d3
-Revises: d7a9b2c4e6f1
-Create Date: 2026-06-16 12:00:00.000000
-
-"""
-
 from collections.abc import Sequence
 
 import sqlalchemy as sa
@@ -20,7 +12,6 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    """Upgrade schema."""
     op.create_table(
         'ai_model_pricing',
         sa.Column('id', postgresql.UUID(as_uuid=True), nullable=False),
@@ -87,7 +78,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Downgrade schema."""
     op.drop_index('ix_ai_token_usage_created_at', table_name='ai_token_usage')
     op.drop_index('ix_ai_token_usage_essay_id', table_name='ai_token_usage')
     op.drop_index('ix_ai_token_usage_model_name', table_name='ai_token_usage')

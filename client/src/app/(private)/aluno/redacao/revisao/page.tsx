@@ -2,7 +2,7 @@
 
 import { AlertTriangle, Check, Loader2, PenLine, Send } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -39,7 +39,7 @@ function normalizeTranscriptionForEditor(rawText: string): string {
     return paragraphs.join('\n\n');
 }
 
-export default function RevisaoPage() {
+export default function EssayReviewPage() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const essayId = searchParams.get('essayId');
@@ -55,10 +55,8 @@ export default function RevisaoPage() {
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [isLeaveOpen, setIsLeaveOpen] = useState(false);
 
-    // "Sujo" = texto editado diferente do último salvo/carregado.
     const isDirty = text !== savedText;
 
-    // Refs lidas dentro de listeners globais (closures não veem o state atual).
     const isDirtyRef = useRef(isDirty);
     isDirtyRef.current = isDirty;
     const pendingNavRef = useRef<(() => void) | null>(null);
@@ -74,7 +72,7 @@ export default function RevisaoPage() {
         if (type === 'success') toast.success(message);
     }
 
-    useEffect(() => {
+    const loadEssay = useEffectEvent(() => {
         if (!essayId) {
             router.push('/aluno/redacao');
             return;
@@ -112,6 +110,10 @@ export default function RevisaoPage() {
                 router.push('/aluno/redacao');
             }
         })();
+    });
+
+    useEffect(() => {
+        loadEssay();
     }, [essayId]);
 
     async function handleSaveDraft(): Promise<boolean> {
@@ -134,8 +136,6 @@ export default function RevisaoPage() {
         }
     }
 
-    // Centraliza qualquer tentativa de sair da página: se houver edição não
-    // salva, guarda a navegação pendente e abre o modal; senão, navega direto.
     function requestLeave(navigate: () => void) {
         if (isDirtyRef.current) {
             pendingNavRef.current = navigate;
@@ -145,7 +145,6 @@ export default function RevisaoPage() {
         navigate();
     }
 
-    // Fechar aba / recarregar: aviso nativo do navegador.
     useEffect(() => {
         const handler = (e: BeforeUnloadEvent) => {
             if (!isDirtyRef.current) return;
@@ -156,8 +155,6 @@ export default function RevisaoPage() {
         return () => window.removeEventListener('beforeunload', handler);
     }, []);
 
-    // Intercepta cliques em links internos (sidebar, etc.) enquanto houver
-    // edição não salva, para abrir o modal em vez de navegar direto.
     useEffect(() => {
         const onClick = (e: MouseEvent) => {
             if (!isDirtyRef.current || e.defaultPrevented) return;
@@ -173,7 +170,6 @@ export default function RevisaoPage() {
         return () => document.removeEventListener('click', onClick, true);
     }, [router]);
 
-    // Saída pelo botão "Voltar para o envio".
     function handleBackClick() {
         requestLeave(() => router.back());
     }
@@ -192,7 +188,6 @@ export default function RevisaoPage() {
     }
 
     function handleLeaveWithoutSaving() {
-        // Garante que a navegação não seja barrada de novo pelos interceptadores.
         isDirtyRef.current = false;
         runPendingNav();
     }

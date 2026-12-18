@@ -48,8 +48,6 @@ VALID_ENEM_SCORES = [0, 40, 80, 120, 160, 200]
 
 
 class CompetencyService:
-    """Service that orchestrates competency evaluation agents."""
-
     def __init__(
         self,
         agents: dict[str, CompetencyAgent] | None = None,
@@ -167,7 +165,6 @@ class CompetencyService:
     def evaluate_single(
         self, competency_code: str, payload: CompetencyEvaluationRequest
     ) -> CompetencyEvaluationResult:
-        """Evaluate a single competency with independent fallback support."""
         agent = self._build_agent(competency_code)
 
         try:
@@ -205,7 +202,6 @@ class CompetencyService:
     def _evaluate_without_fallback(
         self, competency_code: str, payload: CompetencyEvaluationRequest
     ) -> CompetencyEvaluationResult:
-        """Evaluate a single competency without fallback and without persistence."""
         agent = self._build_agent(competency_code)
         return agent.evaluate(payload)
 
@@ -384,12 +380,11 @@ class CompetencyService:
         results: list[CompetencyEvaluationResult],
         payload: CompetencyEvaluationRequest,
     ) -> None:
-        """Persist token usage for each agent run. Best-effort; never raises."""
         if not self.db or not self.model_name:
             return
         try:
             pricing_service = ModelPricingService(self.db)
-        except Exception as exc:  # noqa: BLE001 - telemetry only
+        except Exception as exc:
             logger.warning('Skipping token usage telemetry: %s', exc)
             return
 
@@ -407,11 +402,6 @@ class CompetencyService:
     def _attach_rag_references(
         self, payload: CompetencyEvaluationRequest
     ) -> CompetencyEvaluationRequest:
-        """Retrieve same-theme human references and attach them to the payload.
-
-        Best-effort: any failure (or RAG disabled) leaves the payload unchanged,
-        so grading proceeds exactly as without RAG.
-        """
         if not settings.rag_enabled or self.retriever is None:
             return payload
         try:
@@ -419,7 +409,7 @@ class CompetencyService:
             references = self.retriever.retrieve(
                 payload.essay_text, payload.theme, exclude_ids=exclude_ids
             )
-        except Exception as exc:  # noqa: BLE001 - degrade gracefully
+        except Exception as exc:
             logger.warning('RAG retrieval failed, grading without it: %s', exc)
             return payload
         if not references:
@@ -434,7 +424,6 @@ class CompetencyService:
     def evaluate_all(
         self, payload: CompetencyEvaluationRequest
     ) -> list[CompetencyEvaluationResult]:
-        """Evaluate full C2-priority cascade and apply C6 judge before persistence."""
         self._last_judge_result = None
         logger.info(
             'Correction starting essay_id=%s model=%s',

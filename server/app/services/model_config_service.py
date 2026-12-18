@@ -11,13 +11,10 @@ from app.schemas.model_config_schema import AIModelSettingResponse
 
 
 class ModelConfigService:
-    """Service layer for global AI model setting operations."""
-
     def __init__(self, db: Session):
         self.repository = AIModelSettingRepository(db)
 
     def get_runtime_model_name(self) -> str:
-        """Return selected model for runtime usage, falling back to app settings."""
         setting = self.repository.get_current()
         if setting and setting.model_name:
             return setting.model_name

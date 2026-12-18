@@ -77,3 +77,4 @@ logs/
 .env.swp
 .vscode/launch.json
 *.bak
+scripts/results.xlsx

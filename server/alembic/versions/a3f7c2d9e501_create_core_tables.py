@@ -1,11 +1,3 @@
-"""create core tables
-
-Revision ID: a3f7c2d9e501
-Revises: 18a31d8b4a6b
-Create Date: 2026-03-24 12:00:00.000000
-
-"""
-
 from collections.abc import Sequence
 
 import sqlalchemy as sa
@@ -20,7 +12,6 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    """Upgrade schema."""
     competencycode_enum = postgresql.ENUM(
         'C1', 'C2', 'C3', 'C4', 'C5', name='competencycode', create_type=False
     )
@@ -165,7 +156,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Downgrade schema."""
     op.drop_index(op.f('ix_prompts_competency_code'), table_name='prompts')
     op.drop_table('prompts')
     op.drop_table('competency_scores')

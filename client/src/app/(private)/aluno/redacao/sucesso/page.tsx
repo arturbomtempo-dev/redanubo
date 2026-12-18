@@ -3,7 +3,7 @@
 import { CheckCircle2, Mail } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-export default function RedacaoSucessoPage() {
+export default function EssaySuccessPage() {
     const router = useRouter();
 
     return (

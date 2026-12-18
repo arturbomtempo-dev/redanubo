@@ -19,10 +19,6 @@ _template_cache: dict[str, object] = {}
 
 
 def _get_template(template_name: str):
-    """Load and compile a Handlebars template, caching the result.
-
-    Templates live in ``app/templates/email/<template_name>.hbs``.
-    """
     if template_name in _template_cache:
         return _template_cache[template_name]
 
@@ -37,13 +33,11 @@ def _get_template(template_name: str):
 
 
 def render_template(template_name: str, context: dict) -> str:
-    """Render a Handlebars template with the given context variables."""
     template = _get_template(template_name)
     return template(context)
 
 
 def _send_via_brevo(to_email: str, subject: str, html_body: str) -> bool:
-    """Send email via Brevo HTTP API (works on Render free tier)."""
     response = httpx.post(
         'https://api.brevo.com/v3/smtp/email',
         headers={
@@ -70,7 +64,6 @@ def _send_via_brevo(to_email: str, subject: str, html_body: str) -> bool:
 
 
 def _send_via_smtp(to_email: str, subject: str, html_body: str) -> bool:
-    """Send email via SMTP (only works on paid hosting or local dev)."""
     message = MIMEMultipart('alternative')
     message['From'] = f'RedaNubo <{settings.smtp_user}>'
     message['To'] = to_email
@@ -92,17 +85,8 @@ def send_email(
     subject: str,
     html_body: str,
 ) -> bool:
-    """Send an HTML email.
-
-    Uses Brevo HTTP API when ``BREVO_API_KEY`` is set (works on any hosting,
-    including Render free tier). Falls back to SMTP for local development.
-
-    Returns True on success, False on failure (errors are logged, never raised).
-    """
     if not settings.smtp_user:
-        logger.warning(
-            'SMTP_USER not configured — skipping email to %s', to_email
-        )
+        logger.warning('SMTP_USER not configured: skipping email to %s', to_email)
         return False
 
     try:
@@ -111,8 +95,8 @@ def send_email(
 
         if not settings.smtp_password:
             logger.warning(
-                'No email backend configured (BREVO_API_KEY or SMTP_PASSWORD) '
-                '— skipping email to %s',
+                'No email backend configured (BREVO_API_KEY or SMTP_PASSWORD), '
+                'skipping email to %s',
                 to_email,
             )
             return False

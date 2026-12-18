@@ -19,7 +19,6 @@ def list_model_pricing(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_staff_user),
 ):
-    """List per-token pricing configured for each AI model."""
     return ModelPricingService(db).list_pricing()
 
 
@@ -30,7 +29,6 @@ def upsert_model_pricing(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_staff_user),
 ):
-    """Create or update per-token pricing for a given AI model."""
     return ModelPricingService(db).upsert_pricing(model_name, payload, current_user)
 
 
@@ -40,5 +38,4 @@ def estimate_model_cost(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_staff_user),
 ):
-    """Estimate per-essay cost (BRL) from real token usage and configured pricing."""
     return ModelPricingService(db).compute_estimate(model_name)

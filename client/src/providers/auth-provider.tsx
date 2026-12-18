@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
 
 import { refreshAccessTokenIfNeeded, shouldRefreshAccessToken } from '@/lib/auth-session-service';
 import {
@@ -69,22 +69,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         };
     }, [state.isAuthenticated]);
 
+    const syncAvatarUrl = useEffectEvent(async () => {
+        const currentUser = state.user;
+        if (!currentUser) return;
+        try {
+            const profile = await fetchUserById(currentUser.id);
+            const freshAvatarUrl = profile.profile_image ?? undefined;
+            if (freshAvatarUrl !== currentUser.avatarUrl) {
+                setStoredAuthUser({ ...currentUser, avatarUrl: freshAvatarUrl });
+            }
+        } catch {}
+    });
+
+    const userId = state.user?.id;
+
     useEffect(() => {
-        if (!state.user) return;
-
-        const syncAvatarUrl = async () => {
-            try {
-                const profile = await fetchUserById(state.user!.id);
-                const freshAvatarUrl = profile.profile_image ?? undefined;
-                if (freshAvatarUrl !== state.user!.avatarUrl) {
-                    const updatedUser: User = { ...state.user!, avatarUrl: freshAvatarUrl };
-                    setStoredAuthUser(updatedUser);
-                }
-            } catch {}
-        };
-
+        if (!userId) return;
         void syncAvatarUrl();
-    }, [state.user?.id]);
+    }, [userId]);
 
     const login = useCallback((user: User) => {
         setStoredAuthUser(user);

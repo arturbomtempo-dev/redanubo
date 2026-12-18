@@ -19,11 +19,6 @@ def upload_testimonial_photo(
     photo: UploadFile = File(...),
     _: User = Depends(get_current_alumni_user),
 ):
-    """Upload a profile photo for a testimonial to Cloudinary.
-
-    Returns the hosted image URL, which the client then sends back inside the
-    testimonial payload as ``photo_url``.
-    """
     if photo.content_type not in ALLOWED_PHOTO_CONTENT_TYPES:
         raise HTTPException(
             status_code=http_status.HTTP_400_BAD_REQUEST,
@@ -37,7 +32,6 @@ def list_all_testimonials(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_staff_user),
 ):
-    """Return all submitted testimonials. Staff only."""
     service = TestimonialService(db)
     return service.get_all()
 
@@ -47,7 +41,6 @@ def get_my_testimonial(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_alumni_user),
 ):
-    """Return the authenticated alumni's testimonial, or null if none exists."""
     service = TestimonialService(db)
     return service.get_my_testimonial(current_user.id)
 
@@ -58,11 +51,6 @@ def upsert_testimonial(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_alumni_user),
 ):
-    """Create or update the authenticated alumni's testimonial (upsert).
-
-    If no testimonial exists for this user, one is created. If one already
-    exists, it is updated in place. Each alumni can have only one testimonial.
-    """
     service = TestimonialService(db)
     return service.upsert(current_user.id, data)
 
@@ -72,6 +60,5 @@ def delete_my_testimonial(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_alumni_user),
 ):
-    """Permanently delete the authenticated alumni's testimonial."""
     service = TestimonialService(db)
     service.delete_my_testimonial(current_user.id)

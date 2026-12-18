@@ -1,11 +1,3 @@
-"""add essay email_notified_at
-
-Revision ID: e5f6a7b8c9d0
-Revises: d4b8c9e2f1aa
-Create Date: 2026-04-29 18:00:00.000000
-
-"""
-
 from collections.abc import Sequence
 
 import sqlalchemy as sa

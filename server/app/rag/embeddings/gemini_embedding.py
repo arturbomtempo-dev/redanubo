@@ -1,10 +1,3 @@
-"""Gemini embedding provider via REST API.
-
-Uses ``text-embedding-004`` (768 dims, multilingual, free tier: 1500 req/day).
-No local model is loaded — every call hits the Gemini embedding endpoint,
-so this provider works on any RAM-constrained deployment.
-"""
-
 from __future__ import annotations
 
 import httpx
@@ -16,7 +9,7 @@ _TIMEOUT = 30
 
 
 class GeminiEmbeddingProvider:
-    dimension = 768  # text-embedding-004 output size
+    dimension = 768
 
     def __init__(
         self,

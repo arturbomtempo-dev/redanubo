@@ -15,8 +15,6 @@ _COMPETENCY_CODES = ('C1', 'C2', 'C3', 'C4', 'C5')
 
 
 class C6JudgeAgent:
-    """LLM-as-a-Judge agent that audits C1-C5 scores before final grading."""
-
     provider_name = 'gemini'
     api_version = 'v1beta'
 

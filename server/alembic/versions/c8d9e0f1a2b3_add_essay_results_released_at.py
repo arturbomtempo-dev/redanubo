@@ -1,11 +1,3 @@
-"""add essay results_released_at
-
-Revision ID: c8d9e0f1a2b3
-Revises: b7e4f5a6c8d9
-Create Date: 2026-04-29 12:00:00.000000
-
-"""
-
 from collections.abc import Sequence
 
 import sqlalchemy as sa

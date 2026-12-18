@@ -27,7 +27,6 @@ SAO_PAULO_TZ = timezone(timedelta(hours=-3))
 def _build_theme_response(
     theme: Theme, theme_repo: ThemeRepository, axis_repo: AxisRepository
 ) -> ThemeResponse:
-    """Assemble ThemeResponse by fetching related axes and motivational texts."""
     theme_axis_links = theme_repo.get_axes(theme.id)
     axes = []
     for link in theme_axis_links:
@@ -64,12 +63,6 @@ def _build_theme_response(
 
 
 class ThemeService:
-    """
-    Service for theme lifecycle management.
-
-    Handles creation with axes and motivational texts, retrieval, update and deletion.
-    """
-
     def __init__(self, db: Session):
         self.db = db
         self.repository = ThemeRepository(db)
@@ -92,12 +85,6 @@ class ThemeService:
         return deduplicated
 
     def create_theme(self, data: ThemeCreate) -> ThemeResponse:
-        """
-        Create a new theme, optionally linking axes and motivational texts.
-
-        Validates that all provided axis_ids and user_id actually exist before
-        persisting to avoid orphaned FK references.
-        """
         if data.user_id is not None:
             if not self.user_repository.get_by_id(data.user_id):
                 raise NotFoundError(f'User {data.user_id} not found')
@@ -172,7 +159,6 @@ class ThemeService:
         ]
 
     def update_theme(self, theme_id: UUID, data: ThemeUpdate) -> ThemeResponse:
-        """Partially update a theme, including axes and motivational texts."""
         theme = self.repository.get_by_id(theme_id)
         if not theme:
             raise NotFoundError('Theme not found')
@@ -270,13 +256,6 @@ class ThemeService:
         self.repository.delete(theme)
 
     def get_themes_release_status(self) -> list[ThemeReleaseStatusResponse]:
-        """Return themes that have corrected essays, with their release status.
-
-        ``has_pending_release`` is True when the theme has CORRECTED essays
-        whose ``results_released_at`` is still NULL — meaning they were
-        submitted (and corrected) after the last release, or the theme was
-        never released at all.
-        """
         themes = self.repository.get_themes_with_corrected_essays()
         return [
             ThemeReleaseStatusResponse(
@@ -296,15 +275,6 @@ class ThemeService:
     def release_results(
         self, theme_id: UUID, staff_user_id: UUID
     ) -> ThemeReleaseStatusResponse:
-        """Release correction results for a theme so students can view them.
-
-        Stamps ``results_released_at`` on each CORRECTED essay that has not
-        been released yet. This allows multiple releases for the same theme:
-        if new essays are submitted and corrected after a previous release,
-        the employee can release again and only the new essays get stamped.
-
-        Students whose essays were already released keep seeing their results.
-        """
         theme = self.repository.get_by_id(theme_id)
         if not theme:
             raise NotFoundError('Theme not found')
@@ -348,11 +318,6 @@ class ThemeService:
     def bulk_release_results(
         self, theme_ids: list[UUID], staff_user_id: UUID
     ) -> list[ThemeReleaseStatusResponse]:
-        """Release correction results for multiple themes at once.
-
-        Skips themes whose essays are not all corrected or that have no
-        unreleased corrected essays.
-        """
         released = []
         now = datetime.now(SAO_PAULO_TZ)
 
@@ -394,12 +359,6 @@ class ThemeService:
         return released
 
     def check_results_released(self, theme_id: UUID) -> bool:
-        """Check if results have been released for a specific theme.
-
-        .. deprecated::
-            Kept for backward compatibility. The student-facing check now
-            uses the essay-level ``results_released_at`` field instead.
-        """
         theme = self.repository.get_by_id(theme_id)
         if not theme:
             raise NotFoundError('Theme not found')

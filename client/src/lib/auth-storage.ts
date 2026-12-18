@@ -26,19 +26,14 @@ export const AUTH_STORAGE_KEYS = {
 const AUTH_SESSION_EVENT = 'auth-session-changed';
 
 const backendRoleToUserRole: Record<BackendRole, UserRole> = {
-    STUDENT: 'aluno',
-    TEACHER: 'professor',
-    STAFF: 'funcionario',
-    ALUMNI: 'ex-aluno',
+    STUDENT: 'student',
+    TEACHER: 'teacher',
+    STAFF: 'staff',
+    ALUMNI: 'alumni',
 };
 
 function isUserRole(value: unknown): value is UserRole {
-    return (
-        value === 'aluno' ||
-        value === 'professor' ||
-        value === 'funcionario' ||
-        value === 'ex-aluno'
-    );
+    return value === 'student' || value === 'teacher' || value === 'staff' || value === 'alumni';
 }
 
 export function mapBackendRoleToUserRole(role: BackendRole): UserRole {

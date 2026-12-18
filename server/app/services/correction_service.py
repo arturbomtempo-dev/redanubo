@@ -10,8 +10,6 @@ from app.services.model_config_service import ModelConfigService
 
 
 class CorrectionService:
-    """Orchestrates general correction + cascade of 5 competency agents."""
-
     def __init__(
         self,
         provider: CorrectionProvider | None = None,
@@ -34,7 +32,6 @@ class CorrectionService:
         return ModelConfigService(self.db).get_runtime_model_name()
 
     def correct_essay(self, payload: CorrectionRequest) -> CorrectionResult:
-        """Run general correction via provider, then cascade all 5 competency agents."""
         correction_result = self.provider.correct_text(payload)
 
         competency_payload = CompetencyEvaluationRequest(

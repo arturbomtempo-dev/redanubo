@@ -150,7 +150,7 @@ export function ThemeMotivationalTextBlock({
                     <Input
                         value={value.title}
                         onChange={(e) => onChange({ ...value, title: e.target.value })}
-                        placeholder="Ex: Fragmento — Folha de S. Paulo"
+                        placeholder="Ex: Fragmento, Folha de S. Paulo"
                         disabled={disabled}
                         className="h-9 text-sm"
                     />
@@ -180,7 +180,6 @@ export function ThemeMotivationalTextBlock({
                                         : 'border-border'
                                 }`}
                             >
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                     src={value.image_url}
                                     alt={value.title || 'Imagem do texto motivador'}
@@ -228,7 +227,7 @@ export function ThemeMotivationalTextBlock({
                                 </span>
                                 {!isUploading && (
                                     <span className="text-text-secondary text-xs font-normal">
-                                        Clique ou arraste — JPEG, PNG ou WebP
+                                        Clique ou arraste: JPEG, PNG ou WebP
                                     </span>
                                 )}
                             </button>

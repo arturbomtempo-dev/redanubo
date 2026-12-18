@@ -1,11 +1,3 @@
-"""add video_url to themes
-
-Revision ID: c9e2f3a4b5d6
-Revises: b7e4a1c9d2f0
-Create Date: 2026-04-29 00:00:00.000000
-
-"""
-
 from collections.abc import Sequence
 
 import sqlalchemy as sa
@@ -19,7 +11,6 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    """Add video_url column to themes table."""
     op.add_column(
         'themes',
         sa.Column('video_url', sa.String(2048), nullable=True),
@@ -27,5 +18,4 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Remove video_url column from themes table."""
     op.drop_column('themes', 'video_url')

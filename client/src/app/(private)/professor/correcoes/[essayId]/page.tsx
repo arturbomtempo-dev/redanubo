@@ -327,7 +327,6 @@ export default function CorrectionDetailPage() {
     return (
         <div className="bg-bg-subtle min-h-screen">
             <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-                {/* Breadcrumb */}
                 <nav className="flex items-center gap-1.5 text-sm">
                     <button
                         onClick={() => router.push('/professor/correcoes')}
@@ -340,7 +339,6 @@ export default function CorrectionDetailPage() {
                     <span className="text-text-heading font-semibold">{data.student_name}</span>
                 </nav>
 
-                {/* Header card */}
                 <section
                     className="bg-surface rounded-2xl border p-6"
                     style={{ borderColor: 'var(--color-border)' }}
@@ -425,7 +423,6 @@ export default function CorrectionDetailPage() {
                     </div>
                 </section>
 
-                {/* Info banner */}
                 <div
                     className="flex items-start gap-3 rounded-xl border px-4 py-3"
                     style={{
@@ -443,7 +440,6 @@ export default function CorrectionDetailPage() {
                     </p>
                 </div>
 
-                {/* Competency section */}
                 <section>
                     <div className="mb-4 flex items-center justify-between">
                         <h2 className="text-text-heading text-lg font-bold">
@@ -475,7 +471,6 @@ export default function CorrectionDetailPage() {
                                     className="bg-surface rounded-xl border"
                                     style={{ borderColor: 'var(--color-border)' }}
                                 >
-                                    {/* Accordion header */}
                                     <button
                                         className="flex w-full items-center gap-3 px-5 py-4 text-left"
                                         onClick={() => toggleCard(comp.competency_score_id)}
@@ -538,14 +533,12 @@ export default function CorrectionDetailPage() {
                                         </div>
                                     </button>
 
-                                    {/* Accordion body */}
                                     {isOpen && (
                                         <div
                                             className="border-t px-5 py-5"
                                             style={{ borderColor: 'var(--color-border)' }}
                                         >
                                             <div className="flex flex-col gap-5">
-                                                {/* Score block */}
                                                 <div
                                                     className="rounded-xl border p-4"
                                                     style={{
@@ -628,7 +621,6 @@ export default function CorrectionDetailPage() {
                                                     )}
                                                 </div>
 
-                                                {/* Comment block */}
                                                 <div>
                                                     <div className="mb-3 flex items-center justify-between">
                                                         <div className="flex items-center gap-2">
@@ -709,7 +701,6 @@ export default function CorrectionDetailPage() {
                                                     )}
                                                 </div>
 
-                                                {/* Observations block */}
                                                 <div
                                                     className="border-t pt-4"
                                                     style={{ borderColor: 'var(--color-border)' }}
@@ -920,7 +911,6 @@ export default function CorrectionDetailPage() {
                     </div>
                 </section>
 
-                {/* Essay text */}
                 {data.transcription && (
                     <EssayTranscriptionSection
                         transcription={data.transcription}
@@ -929,7 +919,6 @@ export default function CorrectionDetailPage() {
                 )}
             </div>
 
-            {/* Delete confirmation dialog */}
             <Dialog
                 open={deleteObsId !== null}
                 onOpenChange={(open) => {

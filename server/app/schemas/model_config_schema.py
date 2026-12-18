@@ -10,8 +10,6 @@ AIModelName = Literal[
 
 
 class AIModelSettingResponse(BaseModel):
-    """Current global AI model setting used by correction prompts."""
-
     model_name: AIModelName
     updated_by_user_id: UUID | None = None
     updated_by_user_name: str | None = None
@@ -19,6 +17,4 @@ class AIModelSettingResponse(BaseModel):
 
 
 class AIModelSettingUpdateRequest(BaseModel):
-    """Request body to update current global AI model."""
-
     model_name: AIModelName

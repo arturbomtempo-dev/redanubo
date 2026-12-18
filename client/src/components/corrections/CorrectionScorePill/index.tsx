@@ -3,7 +3,7 @@ interface CorrectionScorePillProps {
 }
 
 export function CorrectionScorePill({ score }: CorrectionScorePillProps) {
-    if (score === null) return <span className="text-text-secondary text-sm">—</span>;
+    if (score === null) return <span className="text-text-secondary text-sm">-</span>;
     const cls =
         score >= 800
             ? 'bg-[#12b937]/10 text-[#0C8026]'

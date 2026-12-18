@@ -4,8 +4,6 @@ from app.models.ai_model_pricing import AIModelPricing
 
 
 class ModelPricingRepository:
-    """Repository for per-model pricing rows."""
-
     def __init__(self, db: Session):
         self.db = db
 

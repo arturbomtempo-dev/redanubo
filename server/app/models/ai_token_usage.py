@@ -8,8 +8,6 @@ from app.db.base import Base
 
 
 class AITokenUsage(Base):
-    """Records token usage per Gemini call so the cost-per-essay estimate is real."""
-
     __tablename__ = 'ai_token_usage'
     __table_args__ = (
         CheckConstraint(

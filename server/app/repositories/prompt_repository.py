@@ -6,8 +6,6 @@ from app.models.prompt import Prompt
 
 
 class PromptRepository:
-    """Repository for prompt versioning and retrieval operations."""
-
     def __init__(self, db: Session):
         self.db = db
 
@@ -47,7 +45,6 @@ class PromptRepository:
         return latest.version if latest else 0
 
     def get_latest_version_number_locked(self, code: CompetencyCode) -> int:
-        """Return latest version while holding a transaction-scoped lock."""
         statement = select(func.max(Prompt.version)).where(
             Prompt.competency_code == code
         )
@@ -55,7 +52,6 @@ class PromptRepository:
         return int(latest) if latest is not None else 0
 
     def lock_competency_versioning(self, code: CompetencyCode) -> None:
-        """Serialize versioning operations per competency in PostgreSQL."""
         lock_key = f'prompts:{code.value}'
         self.db.execute(
             text('SELECT pg_advisory_xact_lock(hashtext(:lock_key))'),

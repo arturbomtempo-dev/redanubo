@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
         fontSize: 10,
         color: PDF_COLORS.textBody,
     },
-    // Header
+
     headerRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
         fontSize: 11,
         color: PDF_COLORS.textSecondary,
     },
-    // Info block
+
     infoBlock: {
         backgroundColor: PDF_COLORS.bgSubtle,
         borderRadius: 6,
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
         flex: 1,
         color: PDF_COLORS.textHeading,
     },
-    // Score block
+
     scoreBlock: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
         fontFamily: 'Helvetica-Bold',
         marginTop: 2,
     },
-    // Competencies table
+
     sectionTitle: {
         fontSize: 11,
         fontFamily: 'Helvetica-Bold',
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
         color: PDF_COLORS.textSecondary,
         lineHeight: 1.5,
     },
-    // Transcription
+
     transcriptionTitle: {
         fontSize: 11,
         fontFamily: 'Helvetica-Bold',
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
         lineHeight: 1.6,
         color: PDF_COLORS.textBody,
     },
-    // Nullified banner
+
     nullifiedBanner: {
         backgroundColor: '#fff0f2',
         borderLeftWidth: 3,
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     },
 });
 
-export interface CorrecaoReportPDFProps {
+export interface CorrectionReportPDFProps {
     studentName: string;
     submittedAt: string;
     themeTitle: string;
@@ -218,7 +218,7 @@ export interface CorrecaoReportPDFProps {
     isNullified?: boolean;
 }
 
-export function CorrecaoReportPDF({
+export function CorrectionReportPDF({
     studentName,
     submittedAt,
     themeTitle,
@@ -226,7 +226,7 @@ export function CorrecaoReportPDF({
     competencies,
     transcription,
     isNullified,
-}: CorrecaoReportPDFProps) {
+}: CorrectionReportPDFProps) {
     const totalColor = getPdfScoreColor(totalScore, 1000);
     const totalLabel = getPdfScoreLabel(totalScore, 1000);
     const paragraphs = transcription
@@ -235,15 +235,13 @@ export function CorrecaoReportPDF({
         .filter(Boolean);
 
     return (
-        <Document title="Resultado da Correção — RedaNubo" author="RedaNubo">
+        <Document title="Resultado da Correção | RedaNubo" author="RedaNubo">
             <Page size="A4" style={styles.page}>
-                {/* Header */}
                 <View style={styles.headerRow}>
                     <Text style={styles.brandName}>RedaNubo</Text>
                     <Text style={styles.reportTitle}>Relatório de Correção</Text>
                 </View>
 
-                {/* Info block */}
                 <View style={styles.infoBlock}>
                     <View style={styles.infoRow}>
                         <Text style={styles.infoLabel}>Aluno</Text>
@@ -259,7 +257,6 @@ export function CorrecaoReportPDF({
                     </View>
                 </View>
 
-                {/* Score block */}
                 <View style={styles.scoreBlock}>
                     <Text style={[styles.bigScore, { color: totalColor }]}>{totalScore}</Text>
                     <View>
@@ -273,7 +270,6 @@ export function CorrecaoReportPDF({
                     </View>
                 </View>
 
-                {/* Nullified banner */}
                 {isNullified && (
                     <View style={styles.nullifiedBanner}>
                         <Text style={styles.nullifiedText}>
@@ -283,7 +279,6 @@ export function CorrecaoReportPDF({
                     </View>
                 )}
 
-                {/* Competencies */}
                 <Text style={styles.sectionTitle}>Competências</Text>
                 {competencies.map((c) => {
                     const isNull = c.status === 'nullified_by_c2';
@@ -335,10 +330,10 @@ export function CorrecaoReportPDF({
 }
 
 export async function downloadPDF(
-    props: CorrecaoReportPDFProps,
+    props: CorrectionReportPDFProps,
     fileName = 'resultado-correcao.pdf'
 ) {
-    const blob = await pdf(<CorrecaoReportPDF {...props} />).toBlob();
+    const blob = await pdf(<CorrectionReportPDF {...props} />).toBlob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

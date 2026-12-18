@@ -4,8 +4,6 @@ from app.models.ai_model_setting import AIModelSetting
 
 
 class AIModelSettingRepository:
-    """Repository for global AI model setting persistence."""
-
     def __init__(self, db: Session):
         self.db = db
 

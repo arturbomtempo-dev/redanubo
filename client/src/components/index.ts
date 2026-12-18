@@ -1,10 +1,10 @@
 export { CompetencyAccordionCard } from './CompetencyAccordionCard';
 export { CompetencyChip } from './CompetencyChip';
-export type { CorrecaoReportPDFProps } from './CorrecaoReportPDF';
-export { CorrecaoReportPDF, downloadPDF } from './CorrecaoReportPDF';
 export { CorrectionErrorState } from './CorrectionErrorState';
 export { CorrectionItem, stripMarkdown } from './CorrectionItem';
 export { CorrectionLoadingState } from './CorrectionLoadingState';
+export type { CorrectionReportPDFProps } from './CorrectionReportPDF';
+export { CorrectionReportPDF, downloadPDF } from './CorrectionReportPDF';
 export { EssayTranscriptionSection } from './EssayTranscriptionSection';
 export { Logo } from './Logo';
 export { MarkdownContent } from './MarkdownContent';

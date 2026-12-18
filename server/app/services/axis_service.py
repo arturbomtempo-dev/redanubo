@@ -10,8 +10,6 @@ from app.schemas.theme_schema import AxisCreate, AxisResponse
 
 
 class AxisService:
-    """Service for axis business logic."""
-
     def __init__(self, db: Session):
         self.repository = AxisRepository(db)
 

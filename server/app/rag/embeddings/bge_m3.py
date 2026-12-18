@@ -1,9 +1,3 @@
-"""Local BGE-m3 embedding provider (sentence-transformers).
-
-Free, offline, multilingual (strong PT), 8192-token context (a whole essay
-fits), 1024-dim. The model is loaded lazily and once, on first use.
-"""
-
 from __future__ import annotations
 
 import threading

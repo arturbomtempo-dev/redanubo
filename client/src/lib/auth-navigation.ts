@@ -5,12 +5,12 @@ export function getAuthenticatedDestination(
 ): { href: string; label: string } | null {
     if (!user) return null;
 
-    if (user.role === 'aluno') return { href: '/aluno/dashboard', label: 'Ir para o dashboard' };
-    if (user.role === 'professor')
+    if (user.role === 'student') return { href: '/aluno/dashboard', label: 'Ir para o dashboard' };
+    if (user.role === 'teacher')
         return { href: '/professor/dashboard', label: 'Ir para o dashboard' };
-    if (user.role === 'funcionario')
+    if (user.role === 'staff')
         return { href: '/funcionario/aprovacoes', label: 'Ir para aprovações' };
-    if (user.role === 'ex-aluno')
+    if (user.role === 'alumni')
         return { href: '/ex-aluno/depoimentos', label: 'Ir para depoimentos' };
 
     return null;

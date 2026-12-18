@@ -1,15 +1,3 @@
-"""
-Centralized mock/fallback data for local development and testing.
-
-When the Gemini API is unavailable (quota exceeded, invalid key, 502 errors,
-timeouts), the application falls back to these pre-defined responses so that
-the full user flow can be tested end-to-end without consuming API tokens.
-
-The fallback is all-or-nothing: the system tries the real API first for each
-competency. If ANY competency agent fails, ALL competencies switch to mock
-data to ensure consistency (no partial real/mock mix in a single correction).
-"""
-
 MOCK_TRANSCRIPTION = (
     'O filme francês "Lindinhas" apresenta, em sua narrativa, a história '
     'de uma garota muçulmana de 11 anos que enfrenta diversos tipos de '

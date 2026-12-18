@@ -1,5 +1,5 @@
 import { getAuthHeaders } from '@/lib/auth-storage';
-import axiosInstance from '@/lib/axios';
+import { axiosInstance } from '@/lib/axios';
 
 export interface TeacherEssayListItem {
     essay_id: string;

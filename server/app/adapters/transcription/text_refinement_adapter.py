@@ -5,12 +5,6 @@ from app.exceptions.base import DomainValidationError
 
 
 class TextRefinementAdapter:
-    """
-    Uses the Gemini API to correct OCR errors and restore natural text structure.
-    Handles accent restoration, broken words, and paragraph reconstruction
-    without altering the original content.
-    """
-
     provider_name = 'gemini'
     api_version = 'v1beta'
 
@@ -23,10 +17,6 @@ class TextRefinementAdapter:
         return bool(self.api_key)
 
     def refine(self, raw_text: str) -> str:
-        """
-        Send raw OCR text to Gemini for correction and layout restoration.
-        Returns the cleaned text. Raises DomainValidationError on API failure.
-        """
         endpoint = (
             f'https://generativelanguage.googleapis.com/'
             f'{self.api_version}/models/{self.model}'
@@ -67,7 +57,7 @@ class TextRefinementAdapter:
             'broken words, missing accents).\n'
             '2. Restore natural paragraph breaks based on '
             'context and textual flow.\n'
-            '3. Preserve the original content exactly — '
+            '3. Preserve the original content exactly: '
             'do NOT add, remove, summarize, or interpret anything.\n'
             '4. Do NOT translate. The output must be in the same '
             'language as the input (Brazilian Portuguese).\n'

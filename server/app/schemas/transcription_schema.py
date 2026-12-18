@@ -2,8 +2,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class TranscriptionResult(BaseModel):
-    """Result of a transcription operation."""
-
     model_config = ConfigDict(extra='forbid')
 
     transcribed_text: str = Field(

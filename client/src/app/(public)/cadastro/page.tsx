@@ -19,7 +19,7 @@ import { IMaskInput } from 'react-imask';
 import { toast } from 'sonner';
 
 import { FieldError } from '@/components/FieldError';
-import axiosClient from '@/lib/axios';
+import { axiosInstance } from '@/lib/axios';
 import { cleanCPF, cleanPhone, validateRegistrationForm } from '@/utils/validation';
 
 import { PasswordStrengthChecklist } from './_components/PasswordStrengthChecklist';
@@ -44,7 +44,7 @@ const inputBaseClass =
 const labelClass = 'block text-xs font-medium text-text-heading md:text-sm';
 const iconClass = 'pointer-events-none absolute left-3 mt-1 text-text-secondary';
 
-export default function CadastroPage() {
+export default function SignUpPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
@@ -146,7 +146,7 @@ export default function CadastroPage() {
                 formPayload.append('profile_image', profilePhotoFile);
             }
 
-            await axiosClient.post('/users', formPayload, {
+            await axiosInstance.post('/users', formPayload, {
                 headers: { 'Content-Type': 'multipart/form-data' },
             });
 

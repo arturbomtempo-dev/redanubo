@@ -12,7 +12,7 @@ import { getAiModelOptions } from '@/lib/model-cost-service';
 import type { CompetencyCode, PromptAgentSummary } from '@/lib/prompt-service';
 import { getSelectedAiModel, listPromptAgents, updateSelectedAiModel } from '@/lib/prompt-service';
 
-export default function GestaoDePromptsPage() {
+export default function PromptManagementPage() {
     const router = useRouter();
 
     const [searchText, setSearchText] = useState('');

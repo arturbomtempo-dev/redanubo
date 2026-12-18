@@ -20,18 +20,6 @@ if settings.cloudinary_disable_ssl_verify:
 
 
 def upload_image(file) -> str:
-    """
-    Upload an image file to Cloudinary.
-
-    Args:
-        file: FastAPI UploadFile object to upload.
-
-    Returns:
-        str: Secure HTTPS URL of the uploaded image.
-
-    Raises:
-        HTTPException 502: If credentials are missing or the upload fails.
-    """
     if not all(
         [
             settings.cloudinary_cloud_name,

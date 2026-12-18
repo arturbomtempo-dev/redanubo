@@ -28,7 +28,7 @@ export function MotivationalTextModal({
         }
         window.addEventListener('keydown', handleKey);
         return () => window.removeEventListener('keydown', handleKey);
-    }, [activeIndex, texts.length]);
+    }, [activeIndex, texts.length, onClose, onNavigate]);
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-100/50 p-4">
@@ -51,7 +51,6 @@ export function MotivationalTextModal({
                 <div className="flex-1 overflow-y-auto px-6 py-5">
                     {current.kind === 'IMAGE' && current.image_url ? (
                         <div className="flex flex-col gap-4">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={current.image_url}
                                 alt={current.title ?? `Imagem ${activeIndex + 1}`}

@@ -26,10 +26,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/u
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { getTeacherCorrections, type TeacherEssayListItem } from '@/lib/teacher-correction-service';
-import { getAvatarStyle, getInitials } from '@/utils/avatarUtils';
-import { formatISODateTimeToBrazilian } from '@/utils/dateUtils';
+import { getAvatarStyle, getInitials } from '@/utils/avatar';
+import { formatISODateTimeToBrazilian } from '@/utils/date';
 
-export default function ProfessorCorrecoesPage() {
+export default function TeacherCorrectionsPage() {
     const router = useRouter();
 
     const [allItems, setAllItems] = useState<TeacherEssayListItem[]>([]);
@@ -147,7 +147,7 @@ export default function ProfessorCorrecoesPage() {
                         />
                         <ThemeKpiCard
                             label="Média Geral"
-                            value={stats.average_score !== null ? stats.average_score : '—'}
+                            value={stats.average_score !== null ? stats.average_score : '-'}
                             sub="de 1000 pontos"
                             iconClassName="bg-warning-ghost"
                             icon={

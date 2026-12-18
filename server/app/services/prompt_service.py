@@ -13,8 +13,6 @@ from app.schemas.prompt_schema import PromptHistoryResponse, PromptVersionRespon
 
 
 class PromptService:
-    """Service layer for prompt version lifecycle management."""
-
     def __init__(self, db: Session):
         self.repository = PromptRepository(db)
 

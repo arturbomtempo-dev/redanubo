@@ -14,8 +14,6 @@ from app.rag.interfaces import RetrievedReference
 
 
 class CompetencyEvaluationRequest(BaseModel):
-    """Request payload for evaluating a single competency."""
-
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
     _rag_references: list[RetrievedReference] = PrivateAttr(default_factory=list)
 
@@ -34,7 +32,6 @@ class CompetencyEvaluationRequest(BaseModel):
 
     @property
     def rag_references(self) -> list[RetrievedReference]:
-        """Internal RAG calibration references; never accepted from API input."""
         return self._rag_references
 
     def with_rag_references(
@@ -77,8 +74,6 @@ class CompetencyEvaluationRequest(BaseModel):
 
 
 class CompetencyEvaluationResult(BaseModel):
-    """Result of a single competency evaluation by an AI agent."""
-
     model_config = ConfigDict(extra='forbid')
 
     competency_code: str = Field(..., min_length=2, max_length=40)
@@ -95,8 +90,6 @@ class CompetencyEvaluationResult(BaseModel):
 
 
 class JudgeEvaluationResult(BaseModel):
-    """Result returned by the LLM-as-a-Judge agent (C6)."""
-
     model_config = ConfigDict(extra='forbid')
 
     status: str = Field(default='not_executed', min_length=2, max_length=60)
@@ -108,8 +101,6 @@ class JudgeEvaluationResult(BaseModel):
 
 
 class FullCorrectionResult(BaseModel):
-    """Aggregated result from all five competency agents plus general correction."""
-
     model_config = ConfigDict(extra='forbid')
 
     provider: str

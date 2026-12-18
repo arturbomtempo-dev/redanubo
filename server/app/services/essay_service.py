@@ -20,26 +20,12 @@ from app.schemas.essay_schema import (
 
 
 class EssayService:
-    """
-    Service for managing essay lifecycle:
-    save transcription → user editing → submit for correction.
-    """
-
     def __init__(self, db: Session):
         self.repository = EssayRepository(db)
         self.user_repository = UserRepository(db)
         self.theme_repository = ThemeRepository(db)
 
     def create_from_transcription(self, data: EssayCreateFromTranscription) -> Essay:
-        """
-        Persist a new essay record from a transcription result.
-
-        Validates that user_id and theme_id exist when provided.
-        The essay is created with status SUBMITTED, meaning the transcription is
-        saved and ready for the user to review or send directly to correction.
-        The transcription column uses PostgreSQL TEXT (no length limit), so full
-        essays with paragraphs, accented characters and line breaks are stored as-is.
-        """
         if data.user_id is not None:
             if not self.user_repository.get_by_id(data.user_id):
                 raise NotFoundError(f'User {data.user_id} not found')
@@ -57,12 +43,6 @@ class EssayService:
         return self.repository.create(essay)
 
     def create_draft(self, data: EssayDraftCreate) -> Essay:
-        """
-        Create an essay draft without transcription text.
-
-        Used when automatic transcription fails and the user needs to type
-        the essay manually on the review page.
-        """
         if data.user_id is not None:
             if not self.user_repository.get_by_id(data.user_id):
                 raise NotFoundError(f'User {data.user_id} not found')
@@ -81,18 +61,15 @@ class EssayService:
         return self.repository.create(essay)
 
     def get_essay(self, essay_id: UUID) -> Essay:
-        """Get an essay by ID or raise 404."""
         essay = self.repository.get_by_id(essay_id)
         if not essay:
             raise NotFoundError('Essay not found')
         return essay
 
     def get_essays_by_user(self, user_id: UUID) -> list[Essay]:
-        """Return all essays belonging to a user."""
         return self.repository.get_all_by_user(user_id)
 
     def get_student_essays(self, user_id: UUID) -> list[dict]:
-        """Return essays for a student with theme title, ordered by most recent."""
         db = self.repository.db
         rows = (
             db.query(Essay, Theme.title)
@@ -118,20 +95,12 @@ class EssayService:
         ]
 
     def get_essays_all(self) -> list[Essay]:
-        """Return all essays ordered by submission date (most recent first)."""
         essays = self.repository.get_all()
         return sorted(essays, key=lambda e: e.submitted_at, reverse=True)
 
     def update_transcription(
         self, essay_id: UUID, data: EssayTranscriptionUpdate
     ) -> Essay:
-        """
-        Update the transcription text of a SUBMITTED essay.
-
-        Only essays with status SUBMITTED can be edited. Once an essay has been
-        submitted for correction (UNDER_REVIEW) the text is locked to ensure
-        correction results are consistent with the text that was evaluated.
-        """
         essay = self.get_essay(essay_id)
 
         if essay.status != EssayStatus.SUBMITTED:
@@ -145,13 +114,6 @@ class EssayService:
         return self.repository.update(essay)
 
     def submit_for_correction(self, essay_id: UUID) -> Essay:
-        """
-        Mark an essay as UNDER_REVIEW, making the transcription immutable.
-
-        This is the action that signals the competency evaluation pipeline
-        that the essay text is final and ready to be scored.
-        The correction agents will read essay.transcription as their input.
-        """
         essay = self.get_essay(essay_id)
 
         if essay.status != EssayStatus.SUBMITTED:
@@ -177,12 +139,6 @@ class EssayService:
         return self.repository.update_status(essay, EssayStatus.UNDER_REVIEW)
 
     def get_student_dashboard(self, user_id: UUID) -> dict:
-        """
-        Return dashboard data for a student, considering ONLY essays whose
-        results_released_at is set (i.e. results have been released by staff).
-
-        This prevents the student from seeing scores for essays not yet released.
-        """
         db = self.repository.db
 
         released_essays = (

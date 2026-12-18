@@ -24,7 +24,7 @@ export interface NavItem {
     isLogout?: boolean;
 }
 
-const alunoNav: NavItem[] = [
+const studentNav: NavItem[] = [
     { label: 'Início', href: '/', icon: Home },
     { label: 'Redação', href: '/aluno/temas', icon: PenLine },
     { label: 'Notas', href: '/aluno/notas', icon: ClipboardList },
@@ -32,7 +32,7 @@ const alunoNav: NavItem[] = [
     { label: 'Meu Perfil', href: '/aluno/perfil', icon: UserCircle2 },
 ];
 
-const professorNav: NavItem[] = [
+const teacherNav: NavItem[] = [
     { label: 'Início', href: '/', icon: Home },
     { label: 'Gerenciar Temas', href: '/professor/temas', icon: Settings },
     { label: 'Eixos Temáticos', href: '/professor/eixos', icon: Layers },
@@ -40,7 +40,7 @@ const professorNav: NavItem[] = [
     { label: 'Dashboard', href: '/professor/dashboard', icon: LayoutDashboard },
 ];
 
-const funcionarioNav: NavItem[] = [
+const staffNav: NavItem[] = [
     { label: 'Início', href: '/', icon: Home },
     { label: 'Gestão de Prompts', href: '/funcionario/gestao-de-prompts', icon: Bot },
     {
@@ -51,7 +51,7 @@ const funcionarioNav: NavItem[] = [
     { label: 'Liberação de Notas', href: '/funcionario/aprovacoes', icon: CheckCircle },
 ];
 
-const exAlunoNav: NavItem[] = [
+const alumniNav: NavItem[] = [
     { label: 'Início', href: '/', icon: Home },
     {
         label: 'Depoimentos',
@@ -68,15 +68,15 @@ export const logoutItem: NavItem = {
 };
 
 export const navigationByRole: Record<UserRole, NavItem[]> = {
-    aluno: alunoNav,
-    professor: professorNav,
-    funcionario: funcionarioNav,
-    'ex-aluno': exAlunoNav,
+    student: studentNav,
+    teacher: teacherNav,
+    staff: staffNav,
+    alumni: alumniNav,
 };
 
 export const roleLabelMap: Record<UserRole, string> = {
-    aluno: 'Aluno',
-    professor: 'Professor',
-    funcionario: 'Funcionário',
-    'ex-aluno': 'Ex-Aluno',
+    student: 'Aluno',
+    teacher: 'Professor',
+    staff: 'Funcionário',
+    alumni: 'Ex-Aluno',
 };

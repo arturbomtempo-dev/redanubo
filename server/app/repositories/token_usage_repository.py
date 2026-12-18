@@ -5,8 +5,6 @@ from app.models.ai_token_usage import AITokenUsage
 
 
 class TokenUsageRepository:
-    """Repository for AI token-usage telemetry."""
-
     def __init__(self, db: Session):
         self.db = db
 
@@ -18,7 +16,6 @@ class TokenUsageRepository:
     def average_tokens_for_model(
         self, model_name: str, sample_size: int
     ) -> tuple[float | None, float | None, int]:
-        """Return (avg_input, avg_output, sample_size_actual) for the latest N rows."""
         subquery = (
             self.db.query(
                 AITokenUsage.input_tokens,

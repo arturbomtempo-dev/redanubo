@@ -1,5 +1,5 @@
 import { getAuthHeaders } from '@/lib/auth-storage';
-import axiosInstance from '@/lib/axios';
+import { axiosInstance } from '@/lib/axios';
 import type { AiModelId } from '@/lib/model-cost-service';
 
 export type CompetencyCode = 'C1' | 'C2' | 'C3' | 'C4' | 'C5';

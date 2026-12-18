@@ -1,9 +1,3 @@
-"""Render retrieved references into the grounding block injected into prompts.
-
-Competency agents see only their own competency's slice; the C6 judge sees the
-full scorecard of each reference. Both are framed as calibration, not rules.
-"""
-
 from __future__ import annotations
 
 from app.rag.interfaces import COMPETENCY_CODES, RetrievedReference
@@ -28,11 +22,6 @@ def format_competency_grounding(
     competency_code: str,
     char_limit: int = DEFAULT_CHAR_LIMIT,
 ) -> str:
-    """Grounding block for one competency agent (its own slice only).
-
-    Returns an empty string when there is nothing to inject, so the caller can
-    append unconditionally and the prompt stays identical to the no-RAG case.
-    """
     if not references:
         return ''
 
@@ -50,7 +39,6 @@ def format_judge_grounding(
     references: list[RetrievedReference],
     char_limit: int = DEFAULT_CHAR_LIMIT,
 ) -> str:
-    """Grounding block for the C6 judge (full scorecard per reference)."""
     if not references:
         return ''
 

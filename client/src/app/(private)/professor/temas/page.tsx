@@ -30,7 +30,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { type Axis, getAxes } from '@/lib/axis-service';
 import { deleteTheme, getThemes, type ThemeListItem, updateThemeStatus } from '@/lib/theme-service';
-import { convertISODateToBrazilian } from '@/utils/dateUtils';
+import { convertISODateToBrazilian } from '@/utils/date';
 
 type DialogState =
     | { type: 'closed' }
@@ -40,7 +40,7 @@ type DialogState =
 
 const PAGE_SIZE = 10;
 
-export default function ProfessorTemasPage() {
+export default function TeacherThemesPage() {
     const router = useRouter();
 
     const [themes, setThemes] = useState<ThemeListItem[]>([]);
@@ -134,7 +134,6 @@ export default function ProfessorTemasPage() {
 
     return (
         <div className="p-6 lg:p-8">
-            {/* Header */}
             <div className="mb-6 flex items-start justify-between gap-4">
                 <div>
                     <h1 className="text-text-heading text-2xl font-semibold">Temas de Redação</h1>
@@ -151,7 +150,6 @@ export default function ProfessorTemasPage() {
                 </Button>
             </div>
 
-            {/* KPI Cards */}
             <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {isLoading ? (
                     Array.from({ length: 3 }).map((_, i) => (
@@ -188,9 +186,7 @@ export default function ProfessorTemasPage() {
                 )}
             </div>
 
-            {/* Table card */}
             <div className="bg-surface border-border rounded-xl border shadow-sm">
-                {/* Toolbar */}
                 <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                     <span className="text-text-heading text-sm font-semibold">
                         Listagem de Temas
@@ -258,7 +254,6 @@ export default function ProfessorTemasPage() {
                     </div>
                 </div>
 
-                {/* Table / Cards */}
                 <div className="border-line-2 border-t">
                     {isLoading && (
                         <div className="flex flex-col gap-0">
@@ -309,7 +304,6 @@ export default function ProfessorTemasPage() {
 
                     {!isLoading && !hasError && paginated.length > 0 && (
                         <>
-                            {/* Mobile cards */}
                             <div className="flex flex-col divide-y divide-[--color-line-2] sm:hidden">
                                 {paginated.map((theme) => (
                                     <div key={theme.id} className="flex flex-col gap-2 px-4 py-3">
@@ -385,7 +379,7 @@ export default function ProfessorTemasPage() {
                                     </div>
                                 ))}
                             </div>
-                            {/* Desktop table */}
+
                             <table className="hidden w-full text-left sm:table">
                                 <thead>
                                     <tr className="border-line-2 bg-border/40 border-b">
@@ -428,11 +422,10 @@ export default function ProfessorTemasPage() {
                     )}
                 </div>
 
-                {/* Pagination */}
                 {!isLoading && paginated.length > 0 && (
                     <div className="flex items-center justify-between px-5 py-3">
                         <p className="text-text-secondary text-xs">
-                            Mostrando {(page - 1) * PAGE_SIZE + 1}–
+                            Mostrando {(page - 1) * PAGE_SIZE + 1} a{' '}
                             {Math.min(page * PAGE_SIZE, filtered.length)} de {filtered.length} temas
                         </p>
                         <div className="flex items-center gap-2">
@@ -460,7 +453,6 @@ export default function ProfessorTemasPage() {
                 )}
             </div>
 
-            {/* Dialogs */}
             <ThemeStatusDialog
                 open={dialog.type === 'status'}
                 onOpenChange={(v) => !v && setDialog({ type: 'closed' })}

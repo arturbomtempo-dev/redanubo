@@ -1,15 +1,3 @@
-"""
-Script de correção de redações ENEM via IA (Gemini e OpenAI).
-
-Uso:
-    python correcao_redacoes.py
-
-Lê arquivos de .txt em input_redacoes/, executa a cascata de correção
-(C2 → C1 → C3 → C4 → C5) para cada modelo configurado e gera resultado.xlsx.
-
-Formato dos arquivos de entrada: veja input_redacoes/exemplo_redacao_01.txt
-"""
-
 from __future__ import annotations
 
 import json
@@ -40,8 +28,8 @@ OPENAI_MODELS = [
 TIMEOUT = int(os.getenv('TIMEOUT_SECONDS', '120'))
 
 VALID_SCORES = frozenset({0, 40, 80, 120, 160, 200})
-INPUT_DIR = Path(__file__).parent / 'input_redacoes'
-OUTPUT_FILE = Path(__file__).parent / 'resultado.xlsx'
+INPUT_DIR = Path(__file__).parent / 'input_essays'
+OUTPUT_FILE = Path(__file__).parent / 'results.xlsx'
 
 SERVER_DIR = Path(__file__).parent.parent
 RAG_TOP_K = int(os.getenv('RAG_TOP_K', '3'))
@@ -75,7 +63,6 @@ class TokenUsage:
 
 
 def _load_prices() -> dict[str, tuple[float, float]]:
-    """Carrega preços por 1M tokens do .env. Retorna {label: (price_in, price_out)}."""
     prices: dict[str, tuple[float, float]] = {}
     for prefix, cap in (('Gemini', 'GEMINI'), ('OpenAI', 'OPENAI')):
         for idx in range(1, 10):
@@ -130,7 +117,7 @@ A Competência 2 avalia QUATRO aspectos obrigatórios, nesta ordem de prioridade
 1. ABORDAGEM DO TEMA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 - O aluno DEVE abordar o tema proposto com TODAS as palavras-chave e o recorte temático apresentado na proposta.
-- Verifique se o texto aborda o TEMA COMPLETO (não apenas parte dele). O tema do ENEM costuma ter um recorte específico (ex.: "Os desafios da educação inclusiva no Brasil" — o aluno precisa abordar EDUCAÇÃO INCLUSIVA + BRASIL + DESAFIOS, não apenas "educação" de forma genérica).
+- Verifique se o texto aborda o TEMA COMPLETO (não apenas parte dele). O tema do ENEM costuma ter um recorte específico (ex.: "Os desafios da educação inclusiva no Brasil": o aluno precisa abordar EDUCAÇÃO INCLUSIVA + BRASIL + DESAFIOS, não apenas "educação" de forma genérica).
 - Se o aluno escreve sobre um assunto adjacente mas não aborda o recorte temático específico da proposta, isso é TANGENCIAMENTO.
 - Se o aluno ignora completamente o tema ou escreve sobre algo sem relação, isso é FUGA TOTAL AO TEMA.
 
@@ -196,7 +183,7 @@ Os únicos valores válidos são: 0, 40, 80, 120, 160 ou 200.
 - 120 pontos: Desenvolve o tema recorrendo à cópia de trechos dos textos motivadores ou apresenta domínio mediano do tipo textual. Pode apresentar argumentação previsível, repertório baseado em senso comum, desenvolvimento superficial do tema, ou projeto de texto confuso.
 - 80 pontos: Desenvolve o tema tangenciando a proposta (aborda o assunto geral mas não o recorte temático específico), OU apresenta domínio insuficiente do tipo textual, com traços constantes de outros tipos. Repertório fraco ou ausente. Projeto de texto precário.
 - 40 pontos: Apresenta o assunto de forma vaga, com pouco ou nenhum desenvolvimento, e domínio precário do tipo textual dissertativo-argumentativo. Tangenciamento grave. Sem projeto de texto identificável.
-- 0 pontos: ANULAÇÃO — fuga total ao tema, texto não dissertativo-argumentativo, texto em branco, texto insuficiente (até 7 linhas), cópia integral dos textos motivadores, ou partes deliberadamente desconectadas do tema (insultos, orações, propaganda). ATENÇÃO: score 0 na C2 anula TODA a redação.
+- 0 pontos: ANULAÇÃO: fuga total ao tema, texto não dissertativo-argumentativo, texto em branco, texto insuficiente (até 7 linhas), cópia integral dos textos motivadores, ou partes deliberadamente desconectadas do tema (insultos, orações, propaganda). ATENÇÃO: score 0 na C2 anula TODA a redação.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 INSTRUÇÕES FINAIS
@@ -235,7 +222,7 @@ C2_CONFIRMATION_PROMPT_TEMPLATE = (
     'ATENÇÃO: anulação é uma decisão GRAVE que zera toda a redação. '
     'Só confirme se houver evidência clara e inequívoca. Se o texto '
     'abordar o tema mesmo que de forma tangencial ou superficial, '
-    'NÃO confirme a anulação — atribua a nota adequada (40 ou 80).\n\n'
+    'NÃO confirme a anulação: atribua a nota adequada (40 ou 80).\n\n'
     'Tema da redação: {theme}\n\n'
     'Justificativa do primeiro corretor para a anulação:\n'
     '{justification}\n\n'
@@ -499,14 +486,14 @@ class Essay:
         ]
         if any(s is None for s in scores):
             return None
-        return sum(scores)  # type: ignore[arg-type]
+        return sum(scores)
 
 
 @dataclass
 class CompetencyResult:
     code: str
     score: int | None
-    status: str  # evaluated | parse_error | nullified_by_c2
+    status: str
     justification: str
     details: list[str] = field(default_factory=list)
     tokens: TokenUsage = field(default_factory=TokenUsage)
@@ -529,7 +516,7 @@ class CorrectionResult:
         results = [self.c1, self.c2, self.c3, self.c4, self.c5]
         if any(r is None or r.score is None for r in results):
             return None
-        return sum(r.score for r in results)  # type: ignore[union-attr]
+        return sum(r.score for r in results)
 
     @property
     def total_tokens(self) -> TokenUsage:
@@ -540,7 +527,6 @@ class CorrectionResult:
         return t
 
     def cost(self) -> tuple[float, float, float]:
-        """Retorna (custo_entrada, custo_saída, custo_total) em USD."""
         price_in, price_out = PRICES.get(self.model_label, (0.0, 0.0))
         t = self.total_tokens
         c_in = t.input_tokens / 1_000_000 * price_in
@@ -576,8 +562,8 @@ def parse_essay_file(path: Path) -> Essay:
             if cleaned:
                 motivational_texts.append(cleaned.strip())
 
-    redacao_match = re.search(r'REDACAO:\s*\n(.*)', text, re.DOTALL)
-    essay_text = redacao_match.group(1).strip() if redacao_match else ''
+    essay_match = re.search(r'REDACAO:\s*\n(.*)', text, re.DOTALL)
+    essay_text = essay_match.group(1).strip() if essay_match else ''
 
     return Essay(
         filename=path.name,
@@ -603,7 +589,6 @@ def normalize_score(raw: object) -> int | None:
 
 
 def extract_json_text(response_json: dict) -> str:
-    """Extrai o texto da resposta Gemini."""
     candidates = response_json.get('candidates', [])
     if not candidates:
         raise ValueError('Resposta vazia (sem candidates)')
@@ -644,7 +629,6 @@ def gemini_call(
     top_p: float = 1.0,
     use_json_mode: bool = True,
 ) -> tuple[str, TokenUsage]:
-    """Chama a API Gemini e retorna (texto, tokens usados)."""
     endpoint = (
         f'https://generativelanguage.googleapis.com/v1beta/models/{model}'
         f':generateContent?key={api_key}'
@@ -676,7 +660,7 @@ def gemini_call(
                 else base_wait * (2**attempt) + random.uniform(0, 1)
             )
             log.warning(
-                '    Gemini %s HTTP %d — tentativa %d/%d; aguardando %.1fs...',
+                '    Gemini %s HTTP %d: attempt %d/%d; waiting %.1fs...',
                 model,
                 resp.status_code,
                 attempt + 1,
@@ -702,9 +686,8 @@ def gemini_call(
 def openai_call(
     api_key: str, model: str, prompt: str, temperature: float = 0.1
 ) -> tuple[str, TokenUsage]:
-    """Chama a API OpenAI (chat completions) e retorna (texto JSON, tokens usados)."""
     try:
-        import openai as _openai  # type: ignore[import-not-found]
+        import openai as _openai
     except ImportError as err:
         raise ImportError(
             "Pacote 'openai' não instalado. Execute: pip install openai"
@@ -769,7 +752,6 @@ def provider_call(
 
 
 def build_harness_retriever():
-    """Build a Retriever from the shared app/rag package (Qdrant + BGE-m3)."""
     sys.path.insert(0, str(SERVER_DIR))
     from app.rag.embeddings.bge_m3 import BgeM3EmbeddingProvider
     from app.rag.retriever import Retriever
@@ -825,7 +807,7 @@ def evaluate_c2(essay: Essay, provider: str, model: str) -> CompetencyResult:
     result = parse_competency_json(raw, 'C2')
 
     if result.status == 'evaluated' and result.score == 0:
-        log.info('    C2 retornou 0 — executando confirmação de anulação...')
+        log.info('    C2 returned 0: running voiding confirmation...')
         try:
             confirm_prompt = C2_CONFIRMATION_PROMPT_TEMPLATE.format(
                 theme=essay.theme or 'não informado',
@@ -841,7 +823,7 @@ def evaluate_c2(essay: Essay, provider: str, model: str) -> CompetencyResult:
             if not confirmed:
                 rec = normalize_score(data_confirm.get('recommended_score'))
                 if rec and rec > 0:
-                    log.info('    C2 zero REVERTIDO para %d', rec)
+                    log.info('    C2 zero REVERTED to %d', rec)
                     result = CompetencyResult(
                         code='C2',
                         score=rec,
@@ -856,9 +838,9 @@ def evaluate_c2(essay: Essay, provider: str, model: str) -> CompetencyResult:
                         ],
                     )
             else:
-                log.info('    C2 zero CONFIRMADO.')
+                log.info('    C2 zero CONFIRMED.')
         except Exception as e:
-            log.warning('    Confirmação C2 falhou (%s); mantendo zero.', e)
+            log.warning('    C2 confirmation failed (%s); keeping zero.', e)
 
     result.tokens = tokens
     return result
@@ -888,7 +870,7 @@ def evaluate_c3(essay: Essay, provider: str, model: str) -> CompetencyResult:
         and result.score is not None
         and result.score >= 160
     ):
-        log.info('    C3 score=%d >= 160 — executando calibração...', result.score)
+        log.info('    C3 score=%d >= 160: running calibration...', result.score)
         try:
             details_text = '\n'.join(f'- {item}' for item in result.details)
             cal_prompt = C3_CALIBRATION_PROMPT_TEMPLATE.format(
@@ -917,7 +899,7 @@ def evaluate_c3(essay: Essay, provider: str, model: str) -> CompetencyResult:
                 )
 
                 if severity in {'moderate', 'high'} or has_fragility:
-                    log.info('    C3 calibrado: %d → %d', result.score, cap)
+                    log.info('    C3 calibrated: %d → %d', result.score, cap)
                     result = CompetencyResult(
                         code='C3',
                         score=cap,
@@ -926,9 +908,9 @@ def evaluate_c3(essay: Essay, provider: str, model: str) -> CompetencyResult:
                         details=result.details,
                     )
                 else:
-                    log.info('    C3 cap=%d ignorado (sem severity/fragilidade).', cap)
+                    log.info('    C3 cap=%d ignored (no severity/weakness).', cap)
         except Exception as e:
-            log.warning('    Calibração C3 falhou (%s); mantendo score original.', e)
+            log.warning('    C3 calibration failed (%s); keeping original score.', e)
 
     result.tokens = tokens
     return result
@@ -991,7 +973,7 @@ def evaluate_c5(essay: Essay, provider: str, model: str) -> CompetencyResult:
     result = parse_competency_json(raw, 'C5')
 
     if result.status == 'evaluated' and result.score is not None:
-        log.info('    C5 score=%d — executando calibração...', result.score)
+        log.info('    C5 score=%d: running calibration...', result.score)
         try:
             details_text = '\n'.join(f'- {item}' for item in result.details)
             cal_prompt = C5_CALIBRATION_PROMPT_TEMPLATE.format(
@@ -1030,7 +1012,7 @@ def evaluate_c5(essay: Essay, provider: str, model: str) -> CompetencyResult:
                 )
 
                 if has_fragility:
-                    log.info('    C5 calibrado: %d → %d', result.score, cap)
+                    log.info('    C5 calibrated: %d → %d', result.score, cap)
                     result = CompetencyResult(
                         code='C5',
                         score=cap,
@@ -1039,9 +1021,9 @@ def evaluate_c5(essay: Essay, provider: str, model: str) -> CompetencyResult:
                         details=result.details,
                     )
                 else:
-                    log.info('    C5 cap=%d ignorado (sem fragilidade).', cap)
+                    log.info('    C5 cap=%d ignored (no weakness).', cap)
         except Exception as e:
-            log.warning('    Calibração C5 falhou (%s); mantendo score original.', e)
+            log.warning('    C5 calibration failed (%s); keeping original score.', e)
 
     result.tokens = tokens
     return result
@@ -1119,27 +1101,25 @@ def run_cascade(
                 essay.essay_text, essay.theme, exclude_ids=[own_id]
             )
             if essay.rag_references:
-                log.info(
-                    '  [RAG] %d referência(s) injetada(s).', len(essay.rag_references)
-                )
+                log.info('  [RAG] %d reference(s) injected.', len(essay.rag_references))
             else:
-                log.info('  [RAG] nenhuma referência do mesmo tema — sem injeção.')
+                log.info('  [RAG] no reference for the same topic: nothing injected.')
         except Exception as e:
-            log.warning('  [RAG] indisponível, corrigindo sem RAG: %s', e)
+            log.warning('  [RAG] unavailable, grading without RAG: %s', e)
             essay.rag_references = []
 
-    log.info('  [C2] Avaliando...')
+    log.info('  [C2] Evaluating...')
     try:
         c2 = evaluate_c2(essay, provider, model)
     except Exception as e:
         result.error = f'Erro em C2: {e}'
-        log.error('  Erro em C2: %s', e)
+        log.error('  Error in C2: %s', e)
         return result
 
     result.c2 = c2
 
     if c2.status == 'evaluated' and c2.score == 0:
-        log.info('  C2 = 0 → anulando redação completa.')
+        log.info('  C2 = 0 → voiding the whole essay.')
         result.c1 = _nullified('C1', c2.justification)
         result.c3 = _nullified('C3', c2.justification)
         result.c4 = _nullified('C4', c2.justification)
@@ -1152,13 +1132,13 @@ def run_cascade(
         ('C4', evaluate_c4),
         ('C5', evaluate_c5),
     ]:
-        log.info('  [%s] Avaliando...', code)
+        log.info('  [%s] Evaluating...', code)
         try:
-            res = func(essay, provider, model)  # type: ignore[operator]
+            res = func(essay, provider, model)
             setattr(result, code.lower(), res)
             log.info('  [%s] score=%s status=%s', code, res.score, res.status)
         except Exception as e:
-            log.error('  Erro em %s: %s', code, e)
+            log.error('  Error in %s: %s', code, e)
             setattr(
                 result,
                 code.lower(),
@@ -1175,7 +1155,7 @@ def run_cascade(
 
 def write_excel(results: list[CorrectionResult], output_path: Path) -> None:
     try:
-        import openpyxl  # type: ignore[import-not-found]
+        import openpyxl
         from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
         from openpyxl.utils import get_column_letter
     except ImportError as err:
@@ -1256,7 +1236,7 @@ def write_excel(results: list[CorrectionResult], output_path: Path) -> None:
             return comp.score if comp else None
 
         def status_val(comp: CompetencyResult | None) -> str:
-            return comp.status if comp else '—'
+            return comp.status if comp else '-'
 
         t = r.total_tokens
         c_in, c_out, c_total = r.cost()
@@ -1268,7 +1248,7 @@ def write_excel(results: list[CorrectionResult], output_path: Path) -> None:
             e.theme,
             total_expected,
             total_received,
-            f'{deviation}%' if deviation is not None else '—',
+            f'{deviation}%' if deviation is not None else '-',
             e.expected_c1,
             score_val(r.c1),
             e.expected_c2,
@@ -1519,7 +1499,7 @@ def write_excel(results: list[CorrectionResult], output_path: Path) -> None:
     ws3.freeze_panes = 'D2'
 
     wb.save(output_path)
-    log.info('Excel salvo em: %s', output_path)
+    log.info('Excel saved to: %s', output_path)
 
 
 def main() -> None:
@@ -1527,57 +1507,57 @@ def main() -> None:
 
     import argparse
 
-    parser = argparse.ArgumentParser(description='Corretor de Redações ENEM via IA')
+    parser = argparse.ArgumentParser(description='ENEM essay grader using AI')
     parser.add_argument(
         '--rag',
         dest='rag',
         action='store_true',
-        help='Injeta referências humanas do mesmo tema (RAG) antes de cada nota.',
+        help='Injects human references for the same topic (RAG) before each score.',
     )
     parser.add_argument(
         '--no-rag',
         dest='rag',
         action='store_false',
-        help='Desliga a RAG (padrão).',
+        help='Disables RAG (default).',
     )
     parser.set_defaults(rag=False)
     args = parser.parse_args()
 
     log.info('=' * 60)
-    log.info('Corretor de Redações ENEM via IA')
+    log.info('ENEM essay grader using AI')
     log.info('=' * 60)
 
     if args.rag:
-        log.info('RAG: ligada — construindo retriever (Qdrant + BGE-m3)...')
+        log.info('RAG: enabled, building retriever (Qdrant + BGE-m3)...')
         try:
             _RETRIEVER = build_harness_retriever()
             RAG_ENABLED = True
         except Exception as e:
-            log.warning('RAG indisponível (%s) — seguindo sem RAG.', e)
+            log.warning('RAG unavailable (%s): continuing without RAG.', e)
             RAG_ENABLED = False
     else:
-        log.info('RAG: desligada (use --rag para ligar).')
+        log.info('RAG: disabled (use --rag to enable).')
 
     if not GEMINI_API_KEY and GEMINI_MODELS:
-        log.warning('GEMINI_API_KEY não configurada — modelos Gemini serão ignorados.')
+        log.warning('GEMINI_API_KEY not set: Gemini models will be skipped.')
     if not OPENAI_API_KEY and OPENAI_MODELS:
-        log.warning('OPENAI_API_KEY não configurada — modelos OpenAI serão ignorados.')
+        log.warning('OPENAI_API_KEY not set: OpenAI models will be skipped.')
 
     essay_files = sorted(INPUT_DIR.glob('*.txt'))
     if not essay_files:
-        log.error('Nenhum arquivo .txt encontrado em: %s', INPUT_DIR)
+        log.error('No .txt file found in: %s', INPUT_DIR)
         sys.exit(1)
 
     essays: list[Essay] = []
     for path in essay_files:
-        log.info('Carregando: %s', path.name)
+        log.info('Loading: %s', path.name)
         try:
             essays.append(parse_essay_file(path))
         except Exception as e:
-            log.error('Erro ao carregar %s: %s', path.name, e)
+            log.error('Error loading %s: %s', path.name, e)
 
     if not essays:
-        log.error('Nenhuma redação carregada com sucesso.')
+        log.error('No essay was loaded successfully.')
         sys.exit(1)
 
     models_to_run: list[tuple[str, str, str]] = []
@@ -1591,12 +1571,12 @@ def main() -> None:
             models_to_run.append(('openai', m, f'OpenAI_{idx}'))
 
     if not models_to_run:
-        log.error('Nenhum modelo configurado com chave de API válida.')
+        log.error('No model configured with a valid API key.')
         sys.exit(1)
 
-    log.info('Modelos: %s', [label for _, _, label in models_to_run])
+    log.info('Models: %s', [label for _, _, label in models_to_run])
     log.info(
-        'Redações: %d | Modelos: %d | Total de correções: %d',
+        'Essays: %d | Models: %d | Total gradings: %d',
         len(essays),
         len(models_to_run),
         len(essays) * len(models_to_run),
@@ -1606,26 +1586,26 @@ def main() -> None:
     all_results: list[CorrectionResult] = []
 
     for essay in essays:
-        log.info('\nRedação: %s | Tema: %s', essay.filename, essay.theme[:60])
+        log.info('\nEssay: %s | Topic: %s', essay.filename, essay.theme[:60])
         for provider, model, label in models_to_run:
-            log.info(' Modelo: %s (%s)', label, model)
+            log.info(' Model: %s (%s)', label, model)
             result = run_cascade(essay, provider, model, label)
             all_results.append(result)
             log.info(
-                ' Total recebido: %s | Esperado: %s', result.total, essay.expected_total
+                ' Total received: %s | Expected: %s', result.total, essay.expected_total
             )
 
     log.info('\n' + '=' * 60)
-    log.info('Gerando Excel...')
+    log.info('Generating Excel...')
     write_excel(all_results, OUTPUT_FILE)
-    log.info('Concluído! Arquivo: %s', OUTPUT_FILE)
+    log.info('Done! File: %s', OUTPUT_FILE)
 
-    log.info('\n--- SUMÁRIO ---')
+    log.info('\n--- SUMMARY ---')
     for r in all_results:
         dev = ''
         if r.total is not None and r.essay.expected_total is not None:
             d = abs(r.total - r.essay.expected_total) / 1000 * 100
-            dev = f' | Desvio: {d:.1f}%'
+            dev = f' | Deviation: {d:.1f}%'
         log.info('[%s] %s → Total: %s%s', r.model_label, r.essay.filename, r.total, dev)
 
 

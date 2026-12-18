@@ -78,7 +78,6 @@ app.include_router(model_pricing_router)
 
 @app.get('/', tags=['root'])
 def root():
-    """Root endpoint - API status check"""
     return {
         'message': 'RedaNubo API is running',
         'version': '1.0.0',

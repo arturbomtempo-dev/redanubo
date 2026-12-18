@@ -9,8 +9,6 @@ from app.db.base import Base
 
 
 class AIModelPricing(Base):
-    """Per-token pricing for each AI model, updated by staff."""
-
     __tablename__ = 'ai_model_pricing'
     __table_args__ = (
         CheckConstraint(

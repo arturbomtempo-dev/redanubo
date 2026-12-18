@@ -14,10 +14,6 @@ export default function HomePage() {
 
     if (isLoading) return null;
 
-    const primaryActionHref = isAuthenticated ? (destination?.href ?? '/cadastro') : '/cadastro';
-    const primaryActionLabel = isAuthenticated
-        ? (destination?.label ?? 'Começar agora')
-        : 'Começar agora';
     const secondaryActionHref = '/login';
     const secondaryActionLabel = 'Já tenho conta';
 

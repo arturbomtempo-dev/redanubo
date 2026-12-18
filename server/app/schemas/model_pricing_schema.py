@@ -11,8 +11,6 @@ _PRICE_FIELDS = ('input_price_per_million_tokens', 'output_price_per_million_tok
 
 
 class ModelPricingUpsertRequest(BaseModel):
-    """Payload accepted by PUT /config/precos-modelos/{model_name}."""
-
     model_config = ConfigDict(extra='forbid')
 
     input_price_per_million_tokens: float = Field(..., ge=0, le=_MAX_PRICE_PER_MILLION)
@@ -27,8 +25,6 @@ class ModelPricingUpsertRequest(BaseModel):
 
 
 class ModelPricingResponse(BaseModel):
-    """Pricing record returned to the staff UI."""
-
     model_config = ConfigDict(extra='forbid', from_attributes=True)
 
     id: UUID
@@ -40,8 +36,6 @@ class ModelPricingResponse(BaseModel):
 
 
 class ModelCostEstimateResponse(BaseModel):
-    """Estimated cost-per-essay for a model based on recent token usage."""
-
     model_config = ConfigDict(extra='forbid')
 
     model_name: str

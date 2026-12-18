@@ -50,7 +50,6 @@ export function AxisFormModal({ open, onOpenChange, axis, onSubmit }: AxisFormMo
             if (msg.startsWith('CONFLICT:')) {
                 setError(msg.slice('CONFLICT:'.length));
             }
-            // non-conflict errors are already handled by the parent (toast)
         } finally {
             setIsSubmitting(false);
         }

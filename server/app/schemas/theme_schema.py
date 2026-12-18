@@ -7,14 +7,10 @@ from app.models.enums import MotivationalTextKind
 
 
 class AxisCreate(BaseModel):
-    """Schema for creating a new axis."""
-
     title: str = Field(..., min_length=3, max_length=200, description='Axis title.')
 
 
 class AxisResponse(BaseModel):
-    """Schema returned for an axis record."""
-
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
@@ -23,12 +19,6 @@ class AxisResponse(BaseModel):
 
 
 class MotivationalTextCreate(BaseModel):
-    """Schema for adding a motivational text to a theme.
-
-    For ``kind=IMAGE``, ``image_url`` is required and ``content`` holds the
-    image description used by the correction agents.
-    """
-
     title: str | None = Field(None, max_length=300)
     content: str = Field(..., min_length=10, max_length=5000)
     kind: MotivationalTextKind = MotivationalTextKind.TEXT
@@ -45,8 +35,6 @@ class MotivationalTextCreate(BaseModel):
 
 
 class MotivationalTextUpdate(BaseModel):
-    """Schema for updating an existing motivational text."""
-
     id: UUID
     title: str | None = Field(None, max_length=300)
     content: str | None = Field(None, min_length=10, max_length=5000)
@@ -68,8 +56,6 @@ class MotivationalTextUpdate(BaseModel):
 
 
 class MotivationalTextsOps(BaseModel):
-    """Batch operations for motivational texts during theme updates."""
-
     create: list[MotivationalTextCreate] = Field(default_factory=list)
     update: list[MotivationalTextUpdate] = Field(default_factory=list)
     delete_ids: list[UUID] = Field(default_factory=list)
@@ -87,8 +73,6 @@ class MotivationalTextsOps(BaseModel):
 
 
 class MotivationalTextResponse(BaseModel):
-    """Schema returned for a motivational text record."""
-
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
@@ -100,20 +84,6 @@ class MotivationalTextResponse(BaseModel):
 
 
 class ThemeCreate(BaseModel):
-    """
-    Schema for creating a new theme.
-
-    Fields:
-    - title: Theme title (e.g. 'Inteligência Artificial na sociedade').
-    - week_number: Manual week identifier defined by the teacher.
-    - release_date: Date when the theme becomes available.
-    - due_date: Date when submission period ends.
-    - user_id: Optional UUID of the teacher who created the theme.
-    - axis_ids: List of axis UUIDs to associate with this theme.
-    - motivational_texts: Optional list of motivational texts for this theme.
-    - is_active: Whether the theme is visible for students.
-    """
-
     title: str = Field(..., min_length=5, max_length=300)
     week_number: int = Field(..., ge=1)
     release_date: date
@@ -132,8 +102,6 @@ class ThemeCreate(BaseModel):
 
 
 class ThemeUpdate(BaseModel):
-    """Schema for partially updating a theme. All fields are optional."""
-
     title: str | None = Field(None, min_length=5, max_length=300)
     week_number: int | None = Field(None, ge=1)
     release_date: date | None = None
@@ -146,8 +114,6 @@ class ThemeUpdate(BaseModel):
 
 
 class ThemeResponse(BaseModel):
-    """Full theme response including axes and motivational texts."""
-
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
@@ -167,14 +133,10 @@ class ThemeResponse(BaseModel):
 
 
 class ThemeStatusUpdate(BaseModel):
-    """Schema for toggling theme active status."""
-
     is_active: bool
 
 
 class ThemeReleaseStatusResponse(BaseModel):
-    """Theme with release status info for staff dashboard."""
-
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
@@ -187,8 +149,6 @@ class ThemeReleaseStatusResponse(BaseModel):
 
 
 class BulkReleaseRequest(BaseModel):
-    """Request to bulk-release results for multiple themes."""
-
     theme_ids: list[UUID] = Field(
         ..., min_length=1, description='List of theme UUIDs to release results for.'
     )

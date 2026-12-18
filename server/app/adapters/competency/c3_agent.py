@@ -13,8 +13,6 @@ from app.schemas.competency_schema import (
 
 
 class C3Agent:
-    """Agent responsible for evaluating Competency 3: argumentation quality."""
-
     competency_code = 'C3'
     competency_title = 'Seleção e organização de argumentos'
     provider_name = 'gemini'

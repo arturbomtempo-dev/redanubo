@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/hooks/use-auth';
 import { getAuthenticatedDestination } from '@/lib/auth-navigation';
 import { type LoginApiResponse, saveAuthSession } from '@/lib/auth-storage';
-import axiosInstance from '@/lib/axios';
+import { axiosInstance } from '@/lib/axios';
 
 interface ApiErrorBody {
     detail?: string;

@@ -1,11 +1,3 @@
-"""seed default prompts for C1-C5
-
-Revision ID: f6c1d2e3a4b5
-Revises: d4b8c9e2f1aa
-Create Date: 2026-04-16 22:30:00.000000
-
-"""
-
 import uuid
 from collections.abc import Sequence
 
@@ -61,7 +53,7 @@ A Competência 2 avalia QUATRO aspectos obrigatórios, nesta ordem de prioridade
 1. ABORDAGEM DO TEMA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 - O aluno DEVE abordar o tema proposto com TODAS as palavras-chave e o recorte temático apresentado na proposta.
-- Verifique se o texto aborda o TEMA COMPLETO (não apenas parte dele). O tema do ENEM costuma ter um recorte específico (ex.: "Os desafios da educação inclusiva no Brasil" — o aluno precisa abordar EDUCAÇÃO INCLUSIVA + BRASIL + DESAFIOS, não apenas "educação" de forma genérica).
+- Verifique se o texto aborda o TEMA COMPLETO (não apenas parte dele). O tema do ENEM costuma ter um recorte específico (ex.: "Os desafios da educação inclusiva no Brasil": o aluno precisa abordar EDUCAÇÃO INCLUSIVA + BRASIL + DESAFIOS, não apenas "educação" de forma genérica).
 - Se o aluno escreve sobre um assunto adjacente mas não aborda o recorte temático específico da proposta, isso é TANGENCIAMENTO.
 - Se o aluno ignora completamente o tema ou escreve sobre algo sem relação, isso é FUGA TOTAL AO TEMA.
 
@@ -127,7 +119,7 @@ Os únicos valores válidos são: 0, 40, 80, 120, 160 ou 200.
 - 120 pontos: Desenvolve o tema recorrendo à cópia de trechos dos textos motivadores ou apresenta domínio mediano do tipo textual. Pode apresentar argumentação previsível, repertório baseado em senso comum, desenvolvimento superficial do tema, ou projeto de texto confuso.
 - 80 pontos: Desenvolve o tema tangenciando a proposta (aborda o assunto geral mas não o recorte temático específico), OU apresenta domínio insuficiente do tipo textual, com traços constantes de outros tipos. Repertório fraco ou ausente. Projeto de texto precário.
 - 40 pontos: Apresenta o assunto de forma vaga, com pouco ou nenhum desenvolvimento, e domínio precário do tipo textual dissertativo-argumentativo. Tangenciamento grave. Sem projeto de texto identificável.
-- 0 pontos: ANULAÇÃO — fuga total ao tema, texto não dissertativo-argumentativo, texto em branco, texto insuficiente (até 7 linhas), cópia integral dos textos motivadores, ou partes deliberadamente desconectadas do tema (insultos, orações, propaganda). ATENÇÃO: score 0 na C2 anula TODA a redação.
+- 0 pontos: ANULAÇÃO: fuga total ao tema, texto não dissertativo-argumentativo, texto em branco, texto insuficiente (até 7 linhas), cópia integral dos textos motivadores, ou partes deliberadamente desconectadas do tema (insultos, orações, propaganda). ATENÇÃO: score 0 na C2 anula TODA a redação.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 INSTRUÇÕES FINAIS
@@ -228,7 +220,6 @@ def _latest_prompt_id(
 
 
 def upgrade() -> None:
-    """Ensure default prompt coverage (C1-C5) with one active prompt per competency."""
     bind = op.get_bind()
 
     for competency_code, seed_data in SEED_PROMPTS.items():
@@ -267,7 +258,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Remove only default prompt rows inserted by this migration."""
     bind = op.get_bind()
     for seed_data in SEED_PROMPTS.values():
         bind.execute(

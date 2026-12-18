@@ -19,7 +19,7 @@ from app.models.user import User
 AXIS_ID = uuid.UUID('11111111-0000-0000-0000-000000000001')
 THEME_ID = uuid.UUID('22222222-0000-0000-0000-000000000001')
 AXIS_INFANCIA_ID = uuid.UUID('11111111-0000-0000-0000-000000000002')
-THEME_ADULTIZACAO_ID = uuid.UUID('22222222-0000-0000-0000-000000000002')
+THEME_ADULTIFICATION_ID = uuid.UUID('22222222-0000-0000-0000-000000000002')
 STUDENT_ID = uuid.UUID('33333333-0000-0000-0000-000000000001')
 TEACHER_ID = uuid.UUID('33333333-0000-0000-0000-000000000002')
 STAFF_ID = uuid.UUID('33333333-0000-0000-0000-000000000003')
@@ -29,7 +29,6 @@ PROMPT_C3_ID = uuid.UUID('55555555-0000-0000-0000-000000000003')
 PROMPT_C4_ID = uuid.UUID('55555555-0000-0000-0000-000000000004')
 PROMPT_C5_ID = uuid.UUID('55555555-0000-0000-0000-000000000005')
 
-# Laura — aluno real para visualização no frontend
 LAURA_ID = uuid.UUID('6ef077ab-017c-43cd-b3b5-029e5a2dd39e')
 
 ESSAY_1_ID = uuid.UUID('44444444-0000-0000-0000-000000000001')
@@ -39,7 +38,6 @@ CORRECTION_1_ID = uuid.UUID('44444444-0001-0000-0000-000000000001')
 CORRECTION_2_ID = uuid.UUID('44444444-0001-0000-0000-000000000002')
 CORRECTION_3_ID = uuid.UUID('44444444-0001-0000-0000-000000000003')
 
-# Carlos — aluno de teste com redação corrigida mas não liberada
 CARLOS_ID = uuid.UUID('cccccccc-0000-0000-0000-000000000001')
 CARLOS_ESSAY_ID = uuid.UUID('cccccccc-0000-0000-0000-000000000002')
 CARLOS_CORRECTION_ID = uuid.UUID('cccccccc-0000-0000-0000-000000000003')
@@ -133,8 +131,8 @@ MOTIVATIONAL_TEXT_1 = (
     '"a ciência e engenharia de produzir sistemas inteligentes".\n'
     'Esses sistemas se alimentam basicamente de dados, aprendem com eles e vão se '
     'ajustando a cada entrada de novos dados. Com a inteligência artificial, os '
-    'computadores são treinados para cumprir tarefas específicas — antes feitas por '
-    'humanos —, ou podem até mesmo tentar achar novas soluções a partir do '
+    'computadores são treinados para cumprir tarefas específicas, antes feitas por '
+    'humanos, ou podem até mesmo tentar achar novas soluções a partir do '
     'reconhecimento de um padrão nos dados.\n'
     'Esse é um grande ponto de virada da inteligência artificial nos dias de hoje, pois '
     'progressivamente, as IAs têm maior capacidade de "auto-aprendizado".\n'
@@ -152,7 +150,7 @@ MOTIVATIONAL_TEXT_3 = (
     'emoções nem empatia verdadeiras, as máquinas não serão capazes de pensar como nós.\n'
     '"Daqui a 7 ou 10 anos, teremos uma quantidade de algoritmos suficiente para '
     'começarmos a sentir o impacto social da automação no mundo", diz Álvaro. As mudanças '
-    'acontecem em ritmo mais acelerado do que em revoluções anteriores — e talvez não '
+    'acontecem em ritmo mais acelerado do que em revoluções anteriores, e talvez não '
     'haja tempo para que grandes parcelas da população aprendam novas profissões. "Talvez '
     'tenhamos a proliferação de algoritmos capazes de ocupar o papel de pessoas na esfera '
     'produtiva com mais velocidade do que as pessoas conseguem reinventar seus empregos. '
@@ -165,7 +163,7 @@ MOTIVATIONAL_TEXT_4 = (
     'Por muito tempo a inteligência artificial ficou restrita às obras de ficção '
     'científica, muitas vezes assumindo função de antagonista. Do computador de bordo '
     'HAL 9000 de "2001: uma odisseia no espaço" (1968), passando pelos replicantes de '
-    '"Blade Runner — O caçador de androides" (1982) até chegar na criação de um universo '
+    '"Blade Runner: O caçador de androides" (1982) até chegar na criação de um universo '
     'artificial em "Matrix" (1999), a sétima arte explorou o potencial destrutivo da IA '
     'em inúmeras produções. Hoje, a inteligência artificial volta à pauta em Hollywood. '
     'Mas do lado de trás das câmeras.\n'
@@ -177,8 +175,8 @@ MOTIVATIONAL_TEXT_4 = (
     'que os atores defendem uma regulação mais transparente da técnica.'
 )
 
-ADULTIZACAO_TEXT_1_TITLE = 'Texto I — A adultização e seus fatores'
-ADULTIZACAO_TEXT_1 = (
+ADULTIFICATION_TEXT_1_TITLE = 'Texto I: A adultização e seus fatores'
+ADULTIFICATION_TEXT_1 = (
     'A adultização é um fenômeno em ascensão, que acontece quando crianças são incentivadas, '
     'intencionalmente ou não, a adotarem preocupações, responsabilidades e até mesmo comportamentos adultos. '
     'Esse processo pode ser sutil, manifestando-se na forma como elas se vestem, nos brinquedos e nas '
@@ -200,8 +198,8 @@ ADULTIZACAO_TEXT_1 = (
     'Gislaine Buosi, advogada'
 )
 
-ADULTIZACAO_TEXT_2_TITLE = 'Texto III — O que fazer para atenuar esse quadro?'
-ADULTIZACAO_TEXT_2 = (
+ADULTIFICATION_TEXT_2_TITLE = 'Texto III: O que fazer para atenuar esse quadro?'
+ADULTIFICATION_TEXT_2 = (
     'Sobre a adultização: mas o que fazer para atenuar esse quadro, uma vez que a vida agitada de muitos '
     'pais e responsáveis quase sempre compromete os momentos de atenção e conversas que deveriam ser '
     'dedicados exclusivamente aos pequenos? De acordo com a profissional de Recursos Humanos com formação '
@@ -225,8 +223,8 @@ ADULTIZACAO_TEXT_2 = (
     'Disponível em: https://www.appai.org.br/appai-educacao'
 )
 
-ADULTIZACAO_TEXT_3_TITLE = 'Vídeo de apoio — Adultização Infantil'
-ADULTIZACAO_TEXT_3 = (
+ADULTIFICATION_TEXT_3_TITLE = 'Vídeo de apoio: Adultização Infantil'
+ADULTIFICATION_TEXT_3 = (
     'Vídeo de apoio disponível em: https://www.youtube.com/watch?v=DnqSdQeOrTc\n\n'
     'O vídeo aborda os impactos da era digital na infância e adolescência, discutindo como plataformas '
     'de redes sociais, aplicativos de entretenimento e a exposição precoce a conteúdos adultos '
@@ -279,7 +277,7 @@ A Competência 2 avalia QUATRO aspectos obrigatórios, nesta ordem de prioridade
 1. ABORDAGEM DO TEMA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 - O aluno DEVE abordar o tema proposto com TODAS as palavras-chave e o recorte temático apresentado na proposta.
-- Verifique se o texto aborda o TEMA COMPLETO (não apenas parte dele). O tema do ENEM costuma ter um recorte específico (ex.: "Os desafios da educação inclusiva no Brasil" — o aluno precisa abordar EDUCAÇÃO INCLUSIVA + BRASIL + DESAFIOS, não apenas "educação" de forma genérica).
+- Verifique se o texto aborda o TEMA COMPLETO (não apenas parte dele). O tema do ENEM costuma ter um recorte específico (ex.: "Os desafios da educação inclusiva no Brasil": o aluno precisa abordar EDUCAÇÃO INCLUSIVA + BRASIL + DESAFIOS, não apenas "educação" de forma genérica).
 - Se o aluno escreve sobre um assunto adjacente mas não aborda o recorte temático específico da proposta, isso é TANGENCIAMENTO.
 - Se o aluno ignora completamente o tema ou escreve sobre algo sem relação, isso é FUGA TOTAL AO TEMA.
 
@@ -345,7 +343,7 @@ Os únicos valores válidos são: 0, 40, 80, 120, 160 ou 200.
 - 120 pontos: Desenvolve o tema recorrendo à cópia de trechos dos textos motivadores ou apresenta domínio mediano do tipo textual. Pode apresentar argumentação previsível, repertório baseado em senso comum, desenvolvimento superficial do tema, ou projeto de texto confuso.
 - 80 pontos: Desenvolve o tema tangenciando a proposta (aborda o assunto geral mas não o recorte temático específico), OU apresenta domínio insuficiente do tipo textual, com traços constantes de outros tipos. Repertório fraco ou ausente. Projeto de texto precário.
 - 40 pontos: Apresenta o assunto de forma vaga, com pouco ou nenhum desenvolvimento, e domínio precário do tipo textual dissertativo-argumentativo. Tangenciamento grave. Sem projeto de texto identificável.
-- 0 pontos: ANULAÇÃO — fuga total ao tema, texto não dissertativo-argumentativo, texto em branco, texto insuficiente (até 7 linhas), cópia integral dos textos motivadores, ou partes deliberadamente desconectadas do tema (insultos, orações, propaganda). ATENÇÃO: score 0 na C2 anula TODA a redação.
+- 0 pontos: ANULAÇÃO: fuga total ao tema, texto não dissertativo-argumentativo, texto em branco, texto insuficiente (até 7 linhas), cópia integral dos textos motivadores, ou partes deliberadamente desconectadas do tema (insultos, orações, propaganda). ATENÇÃO: score 0 na C2 anula TODA a redação.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 INSTRUÇÕES FINAIS
@@ -622,27 +620,27 @@ Retorne APENAS um JSON válido com o seguinte esquema:
 PROMPT_SEED_DATA = {
     CompetencyCode.C1: {
         'id': PROMPT_C1_ID,
-        'title': 'Avaliador Competência 1 — Norma Padrão',
+        'title': 'Avaliador Competência 1: Norma Padrão',
         'content': C1_PROMPT_CONTENT,
     },
     CompetencyCode.C2: {
         'id': PROMPT_C2_ID,
-        'title': 'Avaliador Competência 2 — Tema e Repertório',
+        'title': 'Avaliador Competência 2: Tema e Repertório',
         'content': C2_PROMPT_CONTENT,
     },
     CompetencyCode.C3: {
         'id': PROMPT_C3_ID,
-        'title': 'Avaliador Competência 3 — Argumentação',
+        'title': 'Avaliador Competência 3: Argumentação',
         'content': C3_PROMPT_CONTENT,
     },
     CompetencyCode.C4: {
         'id': PROMPT_C4_ID,
-        'title': 'Avaliador Competência 4 — Coesão',
+        'title': 'Avaliador Competência 4: Coesão',
         'content': C4_PROMPT_CONTENT,
     },
     CompetencyCode.C5: {
         'id': PROMPT_C5_ID,
-        'title': 'Avaliador Competência 5 — Intervenção',
+        'title': 'Avaliador Competência 5: Intervenção',
         'content': C5_PROMPT_CONTENT,
     },
 }
@@ -822,7 +820,7 @@ def seed_prompt_c2(db: Session) -> Prompt:
     existing = db.query(Prompt).filter(Prompt.id == PROMPT_C2_ID).first()
     if existing:
         existing.competency_code = CompetencyCode.C2
-        existing.title = 'Avaliador Competência 2 — Tema e Repertório'
+        existing.title = 'Avaliador Competência 2: Tema e Repertório'
         existing.content = C2_PROMPT_CONTENT
         existing.version = max(existing.version or 1, 2)
         existing.is_active = True
@@ -832,7 +830,7 @@ def seed_prompt_c2(db: Session) -> Prompt:
     prompt = Prompt(
         id=PROMPT_C2_ID,
         competency_code=CompetencyCode.C2,
-        title='Avaliador Competência 2 — Tema e Repertório',
+        title='Avaliador Competência 2: Tema e Repertório',
         content=C2_PROMPT_CONTENT,
         version=1,
         is_active=True,
@@ -847,7 +845,7 @@ def seed_prompt_c4(db: Session) -> Prompt:
     existing = db.query(Prompt).filter(Prompt.id == PROMPT_C4_ID).first()
     if existing:
         existing.competency_code = CompetencyCode.C4
-        existing.title = 'Avaliador Competência 4 — Coesão'
+        existing.title = 'Avaliador Competência 4: Coesão'
         existing.content = C4_PROMPT_CONTENT
         existing.version = (existing.version or 0) + 1
         existing.is_active = True
@@ -857,7 +855,7 @@ def seed_prompt_c4(db: Session) -> Prompt:
     prompt = Prompt(
         id=PROMPT_C4_ID,
         competency_code=CompetencyCode.C4,
-        title='Avaliador Competência 4 — Coesão',
+        title='Avaliador Competência 4: Coesão',
         content=C4_PROMPT_CONTENT,
         version=1,
         is_active=True,
@@ -872,7 +870,7 @@ def seed_prompt_c3(db: Session) -> Prompt:
     existing = db.query(Prompt).filter(Prompt.id == PROMPT_C3_ID).first()
     if existing:
         existing.competency_code = CompetencyCode.C3
-        existing.title = 'Avaliador Competência 3 — Argumentação'
+        existing.title = 'Avaliador Competência 3: Argumentação'
         existing.content = C3_PROMPT_CONTENT
         existing.version = max(existing.version or 1, 6)
         existing.is_active = True
@@ -882,7 +880,7 @@ def seed_prompt_c3(db: Session) -> Prompt:
     prompt = Prompt(
         id=PROMPT_C3_ID,
         competency_code=CompetencyCode.C3,
-        title='Avaliador Competência 3 — Argumentação',
+        title='Avaliador Competência 3: Argumentação',
         content=C3_PROMPT_CONTENT,
         version=1,
         is_active=True,
@@ -897,7 +895,7 @@ def seed_prompt_c5(db: Session) -> Prompt:
     existing = db.query(Prompt).filter(Prompt.id == PROMPT_C5_ID).first()
     if existing:
         existing.competency_code = CompetencyCode.C5
-        existing.title = 'Avaliador Competência 5 — Intervenção'
+        existing.title = 'Avaliador Competência 5: Intervenção'
         existing.content = C5_PROMPT_CONTENT
         existing.version = (existing.version or 0) + 1
         existing.is_active = True
@@ -907,7 +905,7 @@ def seed_prompt_c5(db: Session) -> Prompt:
     prompt = Prompt(
         id=PROMPT_C5_ID,
         competency_code=CompetencyCode.C5,
-        title='Avaliador Competência 5 — Intervenção',
+        title='Avaliador Competência 5: Intervenção',
         content=C5_PROMPT_CONTENT,
         version=1,
         is_active=True,
@@ -929,8 +927,8 @@ def seed_axis_infancia(db: Session) -> Axis:
     return axis
 
 
-def seed_theme_adultizacao(db: Session) -> Theme:
-    existing = db.query(Theme).filter(Theme.id == THEME_ADULTIZACAO_ID).first()
+def seed_theme_adultification(db: Session) -> Theme:
+    existing = db.query(Theme).filter(Theme.id == THEME_ADULTIFICATION_ID).first()
     if existing:
         existing.title = 'Adultização de crianças e adolescentes: novos desafios da infância na era digital'
         existing.week_number = 1
@@ -942,7 +940,7 @@ def seed_theme_adultizacao(db: Session) -> Theme:
         db.refresh(existing)
         return existing
     theme = Theme(
-        id=THEME_ADULTIZACAO_ID,
+        id=THEME_ADULTIFICATION_ID,
         title='Adultização de crianças e adolescentes: novos desafios da infância na era digital',
         week_number=1,
         release_date=date(2026, 1, 1),
@@ -956,25 +954,25 @@ def seed_theme_adultizacao(db: Session) -> Theme:
     return theme
 
 
-def seed_theme_axis_adultizacao(db: Session) -> None:
+def seed_theme_axis_adultification(db: Session) -> None:
     existing = (
         db.query(ThemeAxis)
         .filter(
-            ThemeAxis.theme_id == THEME_ADULTIZACAO_ID,
+            ThemeAxis.theme_id == THEME_ADULTIFICATION_ID,
             ThemeAxis.axis_id == AXIS_INFANCIA_ID,
         )
         .first()
     )
     if existing:
         return
-    db.add(ThemeAxis(theme_id=THEME_ADULTIZACAO_ID, axis_id=AXIS_INFANCIA_ID))
+    db.add(ThemeAxis(theme_id=THEME_ADULTIFICATION_ID, axis_id=AXIS_INFANCIA_ID))
     db.commit()
 
 
-def seed_motivational_texts_adultizacao(db: Session) -> None:
+def seed_motivational_texts_adultification(db: Session) -> None:
     existing_count = (
         db.query(MotivationalText)
-        .filter(MotivationalText.theme_id == THEME_ADULTIZACAO_ID)
+        .filter(MotivationalText.theme_id == THEME_ADULTIFICATION_ID)
         .count()
     )
     if existing_count >= 2:
@@ -982,14 +980,14 @@ def seed_motivational_texts_adultizacao(db: Session) -> None:
 
     texts = [
         MotivationalText(
-            theme_id=THEME_ADULTIZACAO_ID,
-            title=ADULTIZACAO_TEXT_1_TITLE,
-            content=ADULTIZACAO_TEXT_1,
+            theme_id=THEME_ADULTIFICATION_ID,
+            title=ADULTIFICATION_TEXT_1_TITLE,
+            content=ADULTIFICATION_TEXT_1,
         ),
         MotivationalText(
-            theme_id=THEME_ADULTIZACAO_ID,
-            title=ADULTIZACAO_TEXT_2_TITLE,
-            content=ADULTIZACAO_TEXT_2,
+            theme_id=THEME_ADULTIFICATION_ID,
+            title=ADULTIFICATION_TEXT_2_TITLE,
+            content=ADULTIFICATION_TEXT_2,
         ),
     ]
     db.add_all(texts)
@@ -997,12 +995,12 @@ def seed_motivational_texts_adultizacao(db: Session) -> None:
 
 
 def seed_laura_user(db: Session) -> User:
-    laura = db.query(User).filter(User.email == 'laura@pracaoficial.com').first()
+    laura = db.query(User).filter(User.id == LAURA_ID).first()
     if not laura:
         laura = User(
             id=LAURA_ID,
             name='Laura Pontara',
-            email='laura@pracaoficial.com',
+            email='laura.pontara@redanubo.com',
             password=hash_password('Senha@123'),
             role=UserRole.STUDENT,
             status=UserStatus.ACTIVE,
@@ -1033,7 +1031,7 @@ def seed_carlos_corrected_essay(db: Session) -> None:
     essay = Essay(
         id=CARLOS_ESSAY_ID,
         user_id=CARLOS_ID,
-        theme_id=THEME_ADULTIZACAO_ID,
+        theme_id=THEME_ADULTIFICATION_ID,
         transcription=CARLOS_ESSAY_TEXT,
         status=EssayStatus.CORRECTED,
         submitted_at=datetime(2026, 3, 18, 14, 22, tzinfo=UTC),
@@ -1074,8 +1072,8 @@ def seed_carlos_corrected_essay(db: Session) -> None:
                 'O candidato demonstra boa compreensão da proposta, abordando o tema '
                 'da adultização na era digital de forma pertinente e com estrutura '
                 'dissertativo-argumentativa clara. O repertório sociocultural é '
-                'legitimado — dados da Consulta Brasil, referência à Constituição '
-                'Federal e à psicóloga Jéssica Cardoso —, porém com uso parcialmente '
+                'legitimado: dados da Consulta Brasil, referência à Constituição '
+                'Federal e à psicóloga Jéssica Cardoso, porém com uso parcialmente '
                 'produtivo, pois as referências sustentam os argumentos sem serem '
                 'plenamente desenvolvidas. O projeto de texto é bem encaminhado.'
             ),
@@ -1279,7 +1277,7 @@ def seed_professor_dashboard_essays(db: Session) -> None:
             'student_name': 'Ana Luísa Ribeiro',
             'student_email': 'ana.luisa@redanubo.com',
             'essay_id': uuid.UUID('44444444-0000-0000-0000-000000000011'),
-            'theme_id': THEME_ADULTIZACAO_ID,
+            'theme_id': THEME_ADULTIFICATION_ID,
             'submitted_at': datetime(2026, 5, 19, 9, 20, tzinfo=UTC),
             'status': EssayStatus.CORRECTED,
             'correction_id': uuid.UUID('44444444-0000-0000-0000-000000000021'),
@@ -1317,7 +1315,7 @@ def seed_professor_dashboard_essays(db: Session) -> None:
             'student_name': 'Clara Mendes',
             'student_email': 'clara.mendes@redanubo.com',
             'essay_id': uuid.UUID('44444444-0000-0000-0000-000000000013'),
-            'theme_id': THEME_ADULTIZACAO_ID,
+            'theme_id': THEME_ADULTIFICATION_ID,
             'submitted_at': datetime(2026, 5, 22, 11, 45, tzinfo=UTC),
             'status': EssayStatus.UNDER_REVIEW,
             'results_released_at': None,
@@ -1337,7 +1335,7 @@ def seed_professor_dashboard_essays(db: Session) -> None:
             'student_name': 'Elisa Nogueira',
             'student_email': 'elisa.nogueira@redanubo.com',
             'essay_id': uuid.UUID('44444444-0000-0000-0000-000000000015'),
-            'theme_id': THEME_ADULTIZACAO_ID,
+            'theme_id': THEME_ADULTIFICATION_ID,
             'submitted_at': datetime(2026, 5, 13, 10, 25, tzinfo=UTC),
             'status': EssayStatus.CORRECTED,
             'correction_id': uuid.UUID('44444444-0000-0000-0000-000000000025'),
@@ -1375,7 +1373,7 @@ def seed_professor_dashboard_essays(db: Session) -> None:
             'student_name': 'Gabriela Souza',
             'student_email': 'gabriela.souza@redanubo.com',
             'essay_id': uuid.UUID('44444444-0000-0000-0000-000000000017'),
-            'theme_id': THEME_ADULTIZACAO_ID,
+            'theme_id': THEME_ADULTIFICATION_ID,
             'submitted_at': datetime(2026, 5, 16, 18, 0, tzinfo=UTC),
             'status': EssayStatus.UNDER_REVIEW,
             'results_released_at': None,
@@ -1413,7 +1411,7 @@ def seed_student_dashboard_essays(db: Session) -> None:
     essays_data = [
         {
             'id': ESSAY_1_ID,
-            'theme_id': THEME_ADULTIZACAO_ID,
+            'theme_id': THEME_ADULTIFICATION_ID,
             'submitted_at': now - timedelta(days=90),
             'released_at': now - timedelta(days=85),
             'correction_id': CORRECTION_1_ID,
@@ -1431,7 +1429,7 @@ def seed_student_dashboard_essays(db: Session) -> None:
         },
         {
             'id': ESSAY_3_ID,
-            'theme_id': THEME_ADULTIZACAO_ID,
+            'theme_id': THEME_ADULTIFICATION_ID,
             'submitted_at': now - timedelta(days=30),
             'released_at': now - timedelta(days=25),
             'correction_id': CORRECTION_3_ID,
@@ -1515,17 +1513,17 @@ def run() -> None:
         print('Seeding C5 prompt...')
         seed_prompt_c5(db)
 
-        print('Seeding adultização axis...')
+        print('Seeding adultification axis...')
         seed_axis_infancia(db)
 
-        print('Seeding adultização theme...')
-        seed_theme_adultizacao(db)
+        print('Seeding adultification theme...')
+        seed_theme_adultification(db)
 
-        print('Seeding adultização theme_axis...')
-        seed_theme_axis_adultizacao(db)
+        print('Seeding adultification theme_axis...')
+        seed_theme_axis_adultification(db)
 
-        print('Seeding adultização motivational texts...')
-        seed_motivational_texts_adultizacao(db)
+        print('Seeding adultification motivational texts...')
+        seed_motivational_texts_adultification(db)
 
         print('Seeding Laura user...')
         seed_laura_user(db)

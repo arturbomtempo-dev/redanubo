@@ -16,8 +16,6 @@ logger = logging.getLogger(__name__)
 
 
 class C1Agent:
-    """Agent responsible for evaluating Competency 1: Norma padrão da língua escrita."""
-
     competency_code = 'C1'
     competency_title = 'Norma padrão da língua escrita'
     provider_name = 'gemini'

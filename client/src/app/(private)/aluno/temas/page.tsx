@@ -34,7 +34,7 @@ function formatThemeDate(isoDate: string): string {
     return `${day} ${month} ${year}`;
 }
 
-export default function AlunoTemasPage() {
+export default function StudentThemesPage() {
     const router = useRouter();
     const [themes, setThemes] = useState<Theme[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -92,7 +92,7 @@ export default function AlunoTemasPage() {
                             <div className="ml-4 flex shrink-0 items-center gap-4">
                                 <div className="text-surface/60 flex items-center gap-2 text-xs">
                                     <span>{formatThemeDate(theme.release_date)}</span>
-                                    <span>—</span>
+                                    <span>-</span>
                                     <span>{formatThemeDate(theme.due_date)}</span>
                                 </div>
                                 <ChevronRight className="text-surface/60 h-4 w-4" />

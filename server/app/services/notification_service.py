@@ -22,11 +22,6 @@ def _send_release_emails_background(
     theme_title: str,
     released_at: datetime,
 ) -> None:
-    """Background task that sends release notification emails.
-
-    Opens its own database session so the calling request can return
-    immediately without waiting for SMTP round-trips.
-    """
     db = SessionLocal()
     try:
         newly_released_essays = (
@@ -82,16 +77,6 @@ def _send_release_emails_background(
 
 
 class NotificationService:
-    """Service responsible for sending email notifications.
-
-    This service is designed to be reusable across features. Each public
-    method corresponds to a specific notification use-case and encapsulates
-    the template rendering, recipient resolution, and sending logic.
-
-    Email sending runs in a background thread so it never blocks the
-    HTTP response to the caller.
-    """
-
     def __init__(self, db: Session):
         self.db = db
 
@@ -101,17 +86,6 @@ class NotificationService:
         theme_title: str,
         released_at: datetime,
     ) -> None:
-        """Dispatch release notification emails in a background thread.
-
-        Only notifies students whose essays:
-        - belong to the given theme,
-        - have status CORRECTED,
-        - have ``results_released_at`` equal to ``released_at`` (just stamped),
-        - have ``email_notified_at`` still NULL (never notified).
-
-        This guarantees idempotency: re-releasing already-released essays
-        won't trigger duplicate emails.
-        """
         thread = Thread(
             target=_send_release_emails_background,
             args=(theme_id, theme_title, released_at),
@@ -120,13 +94,6 @@ class NotificationService:
         thread.start()
 
     def broadcast_testimonial_request(self) -> dict:
-        """Send a testimonial request email to alumni who haven't been notified yet.
-
-        Only targets alumni with ``testimonial_request_sent_at`` still NULL,
-        guaranteeing idempotency: re-running won't email alumni who already
-        received the request. After a successful send the field is stamped with
-        the current UTC timestamp and persisted.
-        """
         subject = 'Compartilhe sua história com a RedaNubo 🎓'
         message = (
             'Esperamos que você esteja bem!\n\n'
@@ -180,11 +147,6 @@ class NotificationService:
         return {'sent': sent_count, 'total': total}
 
     def send_testimonial_request_to_single_alumni(self, user_id: UUID) -> dict:
-        """Send a testimonial request email to a single alumni.
-
-        Stamps ``testimonial_request_sent_at`` after a successful send.
-        Raises ``NotFoundError`` if the user doesn't exist or isn't an alumni.
-        """
         alumnus = (
             self.db.query(User)
             .filter(User.id == user_id, User.role == UserRole.ALUMNI)
@@ -233,7 +195,6 @@ class NotificationService:
         message: str,
         frontend_base: str,
     ) -> str:
-        """Render the testimonial request HTML email for a given alumni."""
         magic_token = create_magic_link_token(str(alumnus.id), alumnus.role)
         testimonial_url = f'{frontend_base}/magic-link?token={magic_token}'
         return render_template(

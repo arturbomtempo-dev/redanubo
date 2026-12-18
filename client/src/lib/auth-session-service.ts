@@ -5,7 +5,7 @@ import {
     setStoredAccessToken,
     setStoredAuthUser,
 } from '@/lib/auth-storage';
-import axiosInstance from '@/lib/axios';
+import { axiosInstance } from '@/lib/axios';
 
 interface RefreshResponse {
     access_token: string;

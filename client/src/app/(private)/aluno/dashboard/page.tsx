@@ -1,7 +1,6 @@
 'use client';
 
-import { ArrowRight, Loader2, TrendingUp, X } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { Loader2, TrendingUp } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
     Bar,
@@ -22,129 +21,23 @@ import { useAuth } from '@/hooks/use-auth';
 import type { EssayOverTime, StudentDashboard } from '@/lib/essay-service';
 import { getStudentDashboard } from '@/lib/essay-service';
 
-const COMPETENCY_LABELS: Record<string, string> = {
-    C1: 'C1 – Língua escrita',
-    C2: 'C2 – Proposta',
-    C3: 'C3 – Projeto',
-    C4: 'C4 – Coesão',
-    C5: 'C5 – Intervenção',
-};
+import { BarTooltip } from './_components/BarTooltip';
+import { EssayModal } from './_components/EssayModal';
+import { StatCard } from './_components/StatCard';
 
 const BAR_BLUE = '#3b82f6';
 
-function StatCard({
-    label,
-    value,
-    sub,
-}: {
-    label: string;
-    value: string | number | null;
-    sub?: string;
-}) {
-    return (
-        <div className="bg-surface rounded-xl border p-5 shadow-sm">
-            <p className="text-text-secondary text-xs font-medium tracking-wider uppercase">
-                {label}
-            </p>
-            <p className="text-text-heading mt-1 text-3xl font-bold">
-                {value !== null && value !== undefined ? value : '–'}
-            </p>
-            {sub && <p className="text-text-secondary mt-0.5 text-xs">{sub}</p>}
-        </div>
-    );
+interface LineDatum {
+    name: string;
+    score: number | null;
+    theme: string;
+    index: number;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function BarTooltip({ active, payload, label }: any) {
-    if (!active || !payload?.length) return null;
-    const fullLabel = COMPETENCY_LABELS[label] ?? label;
-    return (
-        <div className="bg-surface rounded-lg border p-3 text-sm shadow-lg">
-            <p className="text-text-heading mb-1 font-semibold">{fullLabel}</p>
-            <p className="text-primary font-medium">Média: {payload[0]?.value ?? '–'} / 200</p>
-        </div>
-    );
-}
-
-function EssayModal({ essay, onClose }: { essay: EssayOverTime; onClose: () => void }) {
-    const router = useRouter();
-    const releasedDate = essay.released_at
-        ? new Date(essay.released_at).toLocaleDateString('pt-BR', {
-              day: '2-digit',
-              month: 'long',
-              year: 'numeric',
-          })
-        : null;
-
-    return (
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
-            onClick={onClose}
-        >
-            <div
-                className="bg-surface mx-4 w-full max-w-md rounded-2xl border p-6 shadow-xl"
-                onClick={(e) => e.stopPropagation()}
-            >
-                <div className="mb-4 flex items-start justify-between">
-                    <div className="pr-4">
-                        {releasedDate && (
-                            <p className="text-text-secondary mb-1 text-xs">{releasedDate}</p>
-                        )}
-                        <h2 className="text-text-heading text-base leading-snug font-bold">
-                            {essay.theme_title}
-                        </h2>
-                    </div>
-                    <button
-                        onClick={onClose}
-                        className="text-text-secondary hover:text-text-heading mt-0.5 shrink-0 cursor-pointer"
-                    >
-                        <X className="h-5 w-5" />
-                    </button>
-                </div>
-
-                <div className="mb-5 rounded-xl border p-4 text-center">
-                    <p className="text-text-secondary mb-0.5 text-xs">Nota total</p>
-                    <p className="text-primary text-4xl font-bold">
-                        {essay.total_score ?? '–'}
-                        <span className="text-text-secondary text-base font-normal"> / 1000</span>
-                    </p>
-                </div>
-
-                <div className="mb-6 space-y-4">
-                    {['C1', 'C2', 'C3', 'C4', 'C5'].map((code) => {
-                        const score = essay.competency_scores[code] ?? null;
-                        const pct = score !== null ? (score / 200) * 100 : 0;
-                        return (
-                            <div key={code}>
-                                <div className="mb-1.5 flex justify-between text-xs">
-                                    <span className="text-text-heading font-medium">
-                                        {COMPETENCY_LABELS[code]}
-                                    </span>
-                                    <span className="text-text-secondary">
-                                        {score ?? '–'} / 200
-                                    </span>
-                                </div>
-                                <div className="bg-border h-1.5 overflow-hidden rounded-full">
-                                    <div
-                                        className="bg-primary h-full rounded-full transition-all"
-                                        style={{ width: `${pct}%` }}
-                                    />
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-
-                <button
-                    onClick={() => router.push(`/aluno/redacao/correcao?essayId=${essay.essay_id}`)}
-                    className="border-primary text-primary hover:bg-primary flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-medium transition-colors hover:text-white"
-                >
-                    Ver correção completa
-                    <ArrowRight className="h-4 w-4" />
-                </button>
-            </div>
-        </div>
-    );
+interface LineDotProps {
+    cx?: number;
+    cy?: number;
+    payload?: LineDatum;
 }
 
 interface HoveredDot {
@@ -152,11 +45,11 @@ interface HoveredDot {
     cy: number;
     name: string;
     theme: string;
-    nota: number | null;
+    score: number | null;
     index: number;
 }
 
-export default function AlunoDashboardPage() {
+export default function StudentDashboardPage() {
     const { user } = useAuth();
     const [dashboard, setDashboard] = useState<StudentDashboard | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -193,17 +86,17 @@ export default function AlunoDashboardPage() {
 
     const hasData = dashboard && dashboard.total_released > 0;
 
-    const lineData =
+    const lineData: LineDatum[] =
         dashboard?.essays_over_time.map((e) => ({
             name: `Sem ${e.index}`,
-            nota: e.total_score,
+            score: e.total_score,
             theme: e.theme_title,
             index: e.index,
         })) ?? [];
 
     const barData = ['C1', 'C2', 'C3', 'C4', 'C5'].map((code) => ({
-        competencia: code,
-        media: dashboard?.competency_averages[code] ?? null,
+        competency: code,
+        average: dashboard?.competency_averages[code] ?? null,
     }));
 
     function handleDotClick(index: number) {
@@ -211,9 +104,8 @@ export default function AlunoDashboardPage() {
         setSelectedEssay(essay);
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    function renderLineDot(props: any) {
-        const { cx, cy, payload } = props;
+    function renderLineDot({ cx = 0, cy = 0, payload }: LineDotProps) {
+        if (!payload) return <g />;
         const isHovered = hoveredDot?.index === payload.index;
         return (
             <circle
@@ -235,7 +127,7 @@ export default function AlunoDashboardPage() {
                         cy,
                         name: payload.name,
                         theme: payload.theme,
-                        nota: payload.nota,
+                        score: payload.score,
                         index: payload.index,
                     })
                 }
@@ -338,7 +230,7 @@ export default function AlunoDashboardPage() {
                                         )}
                                         <Line
                                             type="monotone"
-                                            dataKey="nota"
+                                            dataKey="score"
                                             stroke="#3b82f6"
                                             strokeWidth={2.5}
                                             dot={renderLineDot}
@@ -371,7 +263,7 @@ export default function AlunoDashboardPage() {
                                         {lastDotRef.current?.theme}
                                     </p>
                                     <p className="text-primary font-medium">
-                                        Nota: {lastDotRef.current?.nota ?? '–'} / 1000
+                                        Nota: {lastDotRef.current?.score ?? '-'} / 1000
                                     </p>
                                 </div>
                             </div>
@@ -382,7 +274,7 @@ export default function AlunoDashboardPage() {
                                 Desempenho por competência
                             </h2>
                             <p className="text-text-secondary mb-4 text-xs">
-                                Média de pontos por competência (0–200)
+                                Média de pontos por competência (0 a 200)
                             </p>
                             <ResponsiveContainer width="100%" height={260}>
                                 <BarChart
@@ -396,7 +288,7 @@ export default function AlunoDashboardPage() {
                                         vertical={false}
                                     />
                                     <XAxis
-                                        dataKey="competencia"
+                                        dataKey="competency"
                                         tick={{ fontSize: 11, fill: '#6b7280' }}
                                         tickLine={false}
                                         axisLine={false}
@@ -410,15 +302,15 @@ export default function AlunoDashboardPage() {
                                     />
                                     <Tooltip content={<BarTooltip />} />
                                     <Bar
-                                        dataKey="media"
+                                        dataKey="average"
                                         fill={BAR_BLUE}
                                         radius={[4, 4, 0, 0]}
                                         maxBarSize={48}
                                     >
                                         {barData.map((entry) => (
                                             <Cell
-                                                key={entry.competencia}
-                                                fill={entry.media !== null ? BAR_BLUE : '#e5e7eb'}
+                                                key={entry.competency}
+                                                fill={entry.average !== null ? BAR_BLUE : '#e5e7eb'}
                                             />
                                         ))}
                                     </Bar>

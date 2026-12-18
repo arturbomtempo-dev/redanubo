@@ -1,11 +1,3 @@
-"""Builds the concrete RAG stack from settings.
-
-Backends are imported lazily so the app stays importable (and the heavy
-sentence-transformers/qdrant-client deps stay unloaded) when RAG is disabled.
-To add a backend, register it here and document the new setting value in
-``HANDOFF_RAG.md``.
-"""
-
 from __future__ import annotations
 
 import logging
@@ -46,10 +38,6 @@ def build_vector_store(config: Settings) -> VectorStore:
 
 
 def build_retriever(config: Settings = settings) -> Retriever | None:
-    """Return a ready Retriever, or None if RAG is off or unavailable.
-
-    Never raises: any backend failure degrades gracefully to no-RAG grading.
-    """
     if not config.rag_enabled:
         return None
     try:
@@ -61,6 +49,6 @@ def build_retriever(config: Settings = settings) -> Retriever | None:
             top_k=config.rag_top_k,
             score_floor=config.rag_score_floor,
         )
-    except Exception as exc:  # noqa: BLE001 - degrade gracefully
+    except Exception as exc:
         logger.warning('RAG retriever unavailable, grading without it: %s', exc)
         return None

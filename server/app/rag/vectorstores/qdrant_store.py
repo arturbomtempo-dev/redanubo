@@ -1,9 +1,3 @@
-"""Qdrant-backed vector store.
-
-Hard-filters by ``theme_key`` (an indexed keyword payload) before ranking by
-cosine similarity, and supports excluding ids (leave-one-out for benchmarks).
-"""
-
 from __future__ import annotations
 
 import uuid
@@ -60,7 +54,7 @@ class QdrantVectorStore:
                 field_name='theme_key',
                 field_schema=models.PayloadSchemaType.KEYWORD,
             )
-        except Exception:  # noqa: BLE001 - index may already exist
+        except Exception:
             pass
 
     def upsert(

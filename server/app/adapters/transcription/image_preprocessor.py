@@ -5,13 +5,7 @@ from app.exceptions.base import DomainValidationError
 
 
 class ImagePreprocessor:
-    """
-    Prepares an image for OCR by applying a sequence of enhancement steps:
-    grayscale conversion, deskew, denoising, contrast enhancement, and upscaling.
-    """
-
     def preprocess(self, image_bytes: bytes) -> np.ndarray:
-        """Apply the full preprocessing pipeline and return an enhanced image array."""
         image = self._decode(image_bytes)
         image = self._to_grayscale(image)
         image = self._deskew(image)
@@ -34,7 +28,6 @@ class ImagePreprocessor:
         return cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 
     def _deskew(self, image: np.ndarray) -> np.ndarray:
-        """Correct slight rotation using Hough line detection."""
         edges = cv2.Canny(image, 50, 150, apertureSize=3)
         lines = cv2.HoughLines(edges, 1, np.pi / 180, threshold=100)
 
@@ -70,10 +63,6 @@ class ImagePreprocessor:
         return cv2.fastNlMeansDenoising(image, h=10)
 
     def _enhance_contrast(self, image: np.ndarray) -> np.ndarray:
-        """
-        Apply CLAHE for adaptive contrast enhancement,
-        better than global thresholding for handwriting.
-        """
         clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
         return clahe.apply(image)
 

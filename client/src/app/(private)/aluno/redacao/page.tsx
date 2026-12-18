@@ -11,7 +11,7 @@ import { UploadOptionCard } from '@/app/(private)/aluno/redacao/_components/Uplo
 import { useAuth } from '@/hooks/use-auth';
 import { saveEssay, saveEssayDraft, transcribeEssayPhoto } from '@/lib/essay-service';
 
-export default function AlunoRedacaoPage() {
+export default function EssaySubmissionPage() {
     const { user } = useAuth();
     const router = useRouter();
     const searchParams = useSearchParams();

@@ -22,19 +22,6 @@ from app.models.enums import CompetencyCode
 
 
 class Prompt(Base):
-    """
-    Model to store and version AI instructions for each competency
-
-    Fields:
-    - id: UUID primary key, auto-generated
-    - competency_code: Enum field to link prompt to a specific ENEM competency
-    - title: Short title for the prompt
-    - content: Detailed instructions for the AI to generate the response
-    - version: Integer to track prompt versions for updates and improvements
-    - is_active: Boolean to indicate if the prompt is currently active for use
-    - created_at: Timestamp for when the prompt was created
-    """
-
     __tablename__ = 'prompts'
     __table_args__ = (
         UniqueConstraint(

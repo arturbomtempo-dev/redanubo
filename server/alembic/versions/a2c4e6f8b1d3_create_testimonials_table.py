@@ -1,11 +1,3 @@
-"""create testimonials table
-
-Revision ID: a2c4e6f8b1d3
-Revises: a1b2c3d4e5f6
-Create Date: 2026-05-02 00:00:00.000000
-
-"""
-
 from collections.abc import Sequence
 
 import sqlalchemy as sa
@@ -20,7 +12,6 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    """Create testimonials table."""
     op.create_table(
         'testimonials',
         sa.Column('id', postgresql.UUID(as_uuid=True), nullable=False),
@@ -42,5 +33,4 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Drop testimonials table."""
     op.drop_table('testimonials')

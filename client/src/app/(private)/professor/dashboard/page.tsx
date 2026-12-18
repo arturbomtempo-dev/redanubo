@@ -12,15 +12,16 @@ import {
     TrendingUp,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 import {
     getTeacherDashboard,
     type TeacherDashboardResponse,
-    type TeacherEssayListItem,
 } from '@/lib/teacher-correction-service';
+
+import { DashboardCard } from './_components/DashboardCard';
+import { EssayRow } from './_components/EssayRow';
 
 const competencyAccent: Record<string, string> = {
     C1: 'var(--color-brand-cyan)',
@@ -40,7 +41,7 @@ const chartFilters = [
 type ChartFilterKey = (typeof chartFilters)[number]['key'];
 
 function formatScore(value: number | null) {
-    if (value === null) return '—';
+    if (value === null) return '-';
     return `${Math.round(value)} pts`;
 }
 
@@ -50,105 +51,7 @@ function formatPercent(value: number | null) {
     return `${sign}${Math.round(value)}%`;
 }
 
-function formatShortDate(value: string) {
-    return new Intl.DateTimeFormat('pt-BR', {
-        day: '2-digit',
-        month: 'short',
-    }).format(new Date(value));
-}
-
-function formatWeekLabel(weekStart: string, weekEnd: string) {
-    const start = new Date(`${weekStart}T12:00:00`);
-    const end = new Date(`${weekEnd}T12:00:00`);
-    return `${new Intl.DateTimeFormat('pt-BR', {
-        day: '2-digit',
-        month: '2-digit',
-    }).format(start)} - ${new Intl.DateTimeFormat('pt-BR', {
-        day: '2-digit',
-        month: '2-digit',
-    }).format(end)}`;
-}
-
-function DashboardCard({
-    title,
-    value,
-    subtitle,
-    icon,
-    tone,
-}: {
-    title: string;
-    value: string;
-    subtitle: string;
-    icon: ReactNode;
-    tone: 'cyan' | 'orange' | 'brick' | 'purple' | 'green';
-}) {
-    const toneClass = {
-        cyan: 'bg-primary-ghost text-primary-dark',
-        orange: 'bg-brand-orange-light/30 text-brand-orange-dark',
-        brick: 'bg-brand-brick-light/35 text-brand-brick-dark',
-        purple: 'bg-brand-purple-light/30 text-brand-purple-dark',
-        green: 'bg-success-ghost text-success-dark',
-    }[tone];
-
-    return (
-        <div className="border-border rounded-3xl border bg-white/85 p-5 shadow-[0_18px_60px_rgba(34,52,84,0.08)] backdrop-blur">
-            <div className="flex items-start justify-between gap-4">
-                <div>
-                    <p className="text-text-secondary text-[0.75rem] font-semibold tracking-[0.24em] uppercase">
-                        {title}
-                    </p>
-                    <p className="text-text-heading mt-3 text-3xl font-semibold">{value}</p>
-                    <p className="text-text-secondary mt-2 text-sm">{subtitle}</p>
-                </div>
-                <div className={`rounded-2xl p-3 ${toneClass}`}>{icon}</div>
-            </div>
-        </div>
-    );
-}
-
-function EssayRow({
-    item,
-    highlight,
-    onOpen,
-}: {
-    item: TeacherEssayListItem;
-    highlight: 'released' | 'pending';
-    onOpen: (essayId: string) => void;
-}) {
-    return (
-        <button
-            type="button"
-            onClick={() => onOpen(item.essay_id)}
-            className="group border-border bg-bg-subtle/70 hover:border-border-strong flex w-full items-center justify-between gap-4 rounded-2xl border px-4 py-3 text-left transition hover:-translate-y-0.5 hover:bg-white"
-        >
-            <div className="min-w-0 space-y-1">
-                <div className="flex items-center gap-2">
-                    <span className="text-text-heading truncate text-sm font-semibold">
-                        {item.student_name}
-                    </span>
-                    <span
-                        className={`rounded-full px-2 py-0.5 text-[0.7rem] font-semibold tracking-[0.18em] uppercase ${highlight === 'released' ? 'bg-success-ghost text-success-dark' : 'bg-warning-ghost text-warning-dark'}`}
-                    >
-                        {highlight === 'released' ? 'Liberada' : 'Aguardando'}
-                    </span>
-                </div>
-                <p className="text-text-secondary truncate text-sm">{item.theme_title}</p>
-                <p className="text-text-secondary text-xs">
-                    Semana {item.week_number ?? '—'} ·{' '}
-                    {item.submitted_at ? formatShortDate(item.submitted_at) : 'sem data'}
-                </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-3">
-                <span className="text-text-heading text-sm font-semibold">
-                    {item.total_score !== null ? `${item.total_score}` : '—'}
-                </span>
-                <ArrowRight className="text-text-secondary h-4 w-4 transition group-hover:translate-x-0.5" />
-            </div>
-        </button>
-    );
-}
-
-export default function ProfessorDashboardPage() {
+export default function TeacherDashboardPage() {
     const router = useRouter();
     const [dashboard, setDashboard] = useState<TeacherDashboardResponse | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -189,7 +92,10 @@ export default function ProfessorDashboardPage() {
         return dashboard.period_metrics[chartFilter];
     }, [dashboard, chartFilter]);
 
-    const selectedCompetencyAverages = selectedPeriodMetrics?.competency_averages ?? [];
+    const selectedCompetencyAverages = useMemo(
+        () => selectedPeriodMetrics?.competency_averages ?? [],
+        [selectedPeriodMetrics]
+    );
 
     const strongestCompetency = useMemo(() => {
         if (selectedCompetencyAverages.length === 0) return null;
@@ -375,7 +281,7 @@ export default function ProfessorDashboardPage() {
                                                         <p className="text-text-heading text-sm font-semibold">
                                                             {average !== null
                                                                 ? Math.round(average)
-                                                                : '—'}{' '}
+                                                                : '-'}{' '}
                                                             / 200
                                                         </p>
                                                     </div>

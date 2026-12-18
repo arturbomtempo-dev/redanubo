@@ -1,21 +1,3 @@
-"""Ingest human-graded reference essays into the vector base (RAG seed).
-
-Reads RAG-only ``.txt`` files produced by the ``redacao-enem-preparacao`` skill
-(TEMA / NOTA_ESPERADA_* / JUSTIFICATIVA_C1..C5 / REDACAO), embeds the essay
-text, and upserts each as one reference into the vector store.
-
-Idempotent: the point id is derived from the filename, so re-running updates
-in place instead of duplicating. Records with no essay or with absent/zeroed
-scores are skipped (a 0/0/0/0/0 reference would be a misleading anchor).
-
-Usage (run from Codigo/server/):
-    python scripts/ingest_rag.py
-    python scripts/ingest_rag.py --dir scripts/input_referencias --recreate
-
-Backend (Qdrant by default) and embedding model (BGE-m3 by default) come from
-the same settings the server uses. See HANDOFF_RAG.md to swap either.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -24,14 +6,13 @@ import sys
 import uuid
 from pathlib import Path
 
-# scripts/ lives inside the server package; parent.parent is the server root.
 SERVER_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SERVER_DIR))
 
-from app.core.config import settings  # noqa: E402
-from app.rag.factory import build_embedding_provider, build_vector_store  # noqa: E402
-from app.rag.interfaces import ReferenceRecord  # noqa: E402
-from app.rag.theme_key import normalize_theme  # noqa: E402
+from app.core.config import settings
+from app.rag.factory import build_embedding_provider, build_vector_store
+from app.rag.interfaces import ReferenceRecord
+from app.rag.theme_key import normalize_theme
 
 COMPETENCIES = ('C1', 'C2', 'C3', 'C4', 'C5')
 
@@ -50,7 +31,6 @@ def _extract_int(text: str, key: str) -> int | None:
 
 
 def _extract_block(text: str, key: str, stop_keys: list[str]) -> str:
-    """Capture multi-line content after ``KEY:`` up to the next label or EOF."""
     lookahead = ''
     if stop_keys:
         lookahead = '(?=\\n(?:' + '|'.join(stop_keys) + '):|\\Z)'
@@ -90,7 +70,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description='Seed the RAG vector base.')
     parser.add_argument(
         '--dir',
-        default=str(Path(__file__).resolve().parent / 'input_referencias'),
+        default=str(Path(__file__).resolve().parent / 'input_references'),
         help='Folder with RAG-only .txt reference files.',
     )
     parser.add_argument(
@@ -114,7 +94,7 @@ def main() -> None:
         try:
             store.client.delete_collection(store.collection)
             print(f'Dropped collection "{store.collection}".')
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             print(f'(could not drop collection: {exc})')
 
     store.ensure_collection(embedder.dimension, distance='cosine')
@@ -124,7 +104,7 @@ def main() -> None:
     for file in files:
         record = parse_reference(file)
         if not record.essay_text or len(record.essay_text) < 80:
-            skipped.append((file.name, 'redação ausente ou muito curta'))
+            skipped.append((file.name, 'essay missing or too short'))
             continue
         if all(score in (None, 0) for score in record.scores.values()):
             skipped.append((file.name, 'notas ausentes/zeradas'))
@@ -145,12 +125,12 @@ def main() -> None:
             f'| scores={record.scores}'
         )
     for name, reason in skipped:
-        print(f'  skip {name} — {reason}')
+        print(f'  skip {name}: {reason}')
 
     if hasattr(store, 'count'):
         try:
             print(f'\nCollection now holds {store.count()} point(s).')
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
 
 

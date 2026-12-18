@@ -7,12 +7,6 @@ from app.exceptions.base import DomainValidationError
 
 
 class GeminiVisionAdapter:
-    """
-    Uses Gemini's multimodal API to transcribe text directly from an image.
-    Handles handwritten and printed text in Brazilian Portuguese,
-    preserving paragraph boundaries without altering the original content.
-    """
-
     api_version = 'v1beta'
 
     def __init__(self, model_name: str | None = None) -> None:
@@ -27,10 +21,6 @@ class GeminiVisionAdapter:
         return bool(self.api_key)
 
     def transcribe(self, image_bytes: bytes, mime_type: str) -> str:
-        """
-        Send the image inline to Gemini Vision and return the full transcribed text.
-        Raises DomainValidationError on API failure or empty response.
-        """
         endpoint = (
             f'https://generativelanguage.googleapis.com/'
             f'{self.api_version}/models/{self.model}'
@@ -95,7 +85,7 @@ class GeminiVisionAdapter:
             'Transcribe ALL text visible in this image exactly '
             'as written by the author. '
             '\n\nRules:\n'
-            '1. Preserve every paragraph break — '
+            '1. Preserve every paragraph break: '
             'separate paragraphs with a blank line.\n'
             '2. Do NOT correct spelling, grammar, punctuation, '
             'or content. Transcribe faithfully.\n'
@@ -105,6 +95,6 @@ class GeminiVisionAdapter:
             '5. For words that are completely illegible, '
             'write [ilegível] in their place.\n'
             '6. Ignore margin annotations, corrections written in '
-            'different ink, or editorial marks — '
+            'different ink, or editorial marks: '
             'transcribe only the main body text written by the student.'
         )

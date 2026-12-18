@@ -7,10 +7,10 @@ import { useAuth } from '@/hooks/use-auth';
 import type { UserRole } from '@/types/auth';
 
 const routeRolePermissions: Record<string, UserRole> = {
-    '/aluno': 'aluno',
-    '/professor': 'professor',
-    '/funcionario': 'funcionario',
-    '/ex-aluno': 'ex-aluno',
+    '/aluno': 'student',
+    '/professor': 'teacher',
+    '/funcionario': 'staff',
+    '/ex-aluno': 'alumni',
 };
 
 export function RouteGuard({ children }: { children: React.ReactNode }) {

@@ -1,5 +1,5 @@
 import { getAuthHeaders } from '@/lib/auth-storage';
-import axiosInstance from '@/lib/axios';
+import { axiosInstance } from '@/lib/axios';
 
 export type AiModelId = 'gemini-1.5-pro' | 'gemini-1.5-flash' | 'gpt-4o-mini' | 'gpt-4o';
 

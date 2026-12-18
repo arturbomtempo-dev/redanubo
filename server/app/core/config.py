@@ -3,8 +3,6 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables (.env file)"""
-
     db_user: str
     db_password: str
     db_host: str
@@ -29,7 +27,6 @@ class Settings(BaseSettings):
 
     use_mock_fallback: bool = True
 
-    # RAG (retrieval-augmented grading). Off by default; see HANDOFF_RAG.md.
     rag_enabled: bool = False
     rag_top_k: int = 3
     rag_score_floor: float = 0.5
@@ -66,7 +63,6 @@ class Settings(BaseSettings):
     @computed_field
     @property
     def database_url(self) -> str:
-        """Construct database URL from individual components"""
         return f'postgresql+psycopg2://{self.db_user}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}'
 
 

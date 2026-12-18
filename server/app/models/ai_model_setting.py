@@ -9,8 +9,6 @@ from app.db.base import Base
 
 
 class AIModelSetting(Base):
-    """Stores the global AI model selected for prompt correction."""
-
     __tablename__ = 'ai_model_settings'
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

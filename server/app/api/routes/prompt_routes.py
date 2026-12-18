@@ -23,7 +23,6 @@ def list_active_prompts(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_staff_user),
 ):
-    """List active prompt version for each competency."""
     return PromptService(db).list_active_prompts()
 
 
@@ -35,7 +34,6 @@ def get_prompt_history(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_staff_user),
 ):
-    """List paginated prompt history for one competency."""
     return PromptService(db).get_history(competency_code, page, page_size)
 
 
@@ -46,7 +44,6 @@ def create_prompt_version(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_staff_user),
 ):
-    """Create a new active prompt version and deactivate current active."""
     return PromptService(db).create_new_version(
         competency_code,
         payload.title,
@@ -61,7 +58,6 @@ def downgrade_prompt_version(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_staff_user),
 ):
-    """Activate a previous prompt version and deactivate the current active one."""
     return PromptService(db).downgrade_version(prompt_id)
 
 
@@ -71,6 +67,5 @@ def delete_prompt_version(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_staff_user),
 ):
-    """Delete an inactive prompt version."""
     PromptService(db).delete_version(prompt_id)
     return PromptDeleteResponse(detail='Prompt version deleted successfully')

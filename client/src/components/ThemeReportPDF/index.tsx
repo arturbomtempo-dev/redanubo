@@ -1,6 +1,15 @@
 'use client';
 
-import { Document, Image, Link, Page, pdf, StyleSheet, Text, View } from '@react-pdf/renderer';
+import {
+    Document,
+    Image as PdfImage,
+    Link,
+    Page,
+    pdf,
+    StyleSheet,
+    Text,
+    View,
+} from '@react-pdf/renderer';
 import type { ReactNode } from 'react';
 
 import type { Theme } from '@/lib/essay-service';
@@ -397,7 +406,7 @@ export interface ThemeReportPDFProps {
 
 export function ThemeReportPDF({ theme }: ThemeReportPDFProps) {
     return (
-        <Document title={`Tema — ${theme.title}`} author="RedaNubo">
+        <Document title={`Tema: ${theme.title}`} author="RedaNubo">
             <Page size="A4" style={styles.page}>
                 <View style={styles.headerRow}>
                     <Text style={styles.brandName}>RedaNubo</Text>
@@ -450,7 +459,7 @@ export function ThemeReportPDF({ theme }: ThemeReportPDFProps) {
                                 </Text>
                                 {text.kind === 'IMAGE' && text.image_url ? (
                                     <View>
-                                        <Image
+                                        <PdfImage
                                             src={text.image_url}
                                             style={styles.motivationalImage}
                                         />

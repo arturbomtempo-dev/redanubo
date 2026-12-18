@@ -8,8 +8,6 @@ from app.models.theme import ThemeAxis
 
 
 class AxisRepository:
-    """Repository for Axis database operations."""
-
     def __init__(self, db: Session):
         self.db = db
 

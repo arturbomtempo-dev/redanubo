@@ -22,7 +22,7 @@ function formatSubmittedAt(isoDate: string): string {
 
 const ITEMS_PER_PAGE = 6;
 
-export default function AlunoNotasPage() {
+export default function StudentGradesPage() {
     const { user } = useAuth();
     const router = useRouter();
     const [essays, setEssays] = useState<StudentEssay[]>([]);

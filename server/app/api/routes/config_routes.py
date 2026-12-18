@@ -18,7 +18,6 @@ def get_current_ai_model(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_staff_user),
 ):
-    """Get current global AI model setting."""
     return ModelConfigService(db).get_current_model()
 
 
@@ -28,5 +27,4 @@ def update_current_ai_model(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_staff_user),
 ):
-    """Update global AI model setting."""
     return ModelConfigService(db).update_current_model(payload.model_name, current_user)

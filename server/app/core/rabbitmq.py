@@ -9,7 +9,6 @@ logger = logging.getLogger(__name__)
 
 
 def get_rabbitmq_connection() -> pika.BlockingConnection:
-    """Create a new blocking connection to RabbitMQ."""
     credentials = pika.PlainCredentials(
         settings.rabbitmq_user, settings.rabbitmq_password
     )
@@ -25,11 +24,6 @@ def get_rabbitmq_connection() -> pika.BlockingConnection:
 
 
 def publish_correction_task(essay_id: str) -> None:
-    """Publish an essay correction task to the RabbitMQ queue.
-
-    The message is a JSON object with the essay_id. The worker will pick it up
-    and run the full competency evaluation cascade (C2 → C1, C3, C4, C5).
-    """
     connection = get_rabbitmq_connection()
     try:
         channel = connection.channel()

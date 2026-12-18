@@ -9,7 +9,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { setStoredAuthUser } from '@/lib/auth-storage';
 import { updateUserToAlumni } from '@/lib/user-service';
 
-export default function AlunoPerfilPage() {
+export default function StudentProfilePage() {
     const { user } = useAuth();
     const router = useRouter();
     const [isConfirming, setIsConfirming] = useState(false);
@@ -20,7 +20,7 @@ export default function AlunoPerfilPage() {
         setIsLoading(true);
         try {
             await updateUserToAlumni(user.id);
-            setStoredAuthUser({ ...user, role: 'ex-aluno' });
+            setStoredAuthUser({ ...user, role: 'alumni' });
             toast.success('Parabéns! Você agora é um ex-aluno.');
             router.push('/ex-aluno/depoimentos');
         } catch {
@@ -52,7 +52,7 @@ export default function AlunoPerfilPage() {
                             <div>
                                 <p className="text-text-secondary text-xs">Nome</p>
                                 <p className="text-text-heading text-sm font-medium">
-                                    {user?.name ?? '—'}
+                                    {user?.name ?? '-'}
                                 </p>
                             </div>
                         </div>
@@ -63,7 +63,7 @@ export default function AlunoPerfilPage() {
                             <div>
                                 <p className="text-text-secondary text-xs">E-mail</p>
                                 <p className="text-text-heading text-sm font-medium">
-                                    {user?.email ?? '—'}
+                                    {user?.email ?? '-'}
                                 </p>
                             </div>
                         </div>

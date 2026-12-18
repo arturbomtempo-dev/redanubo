@@ -37,7 +37,7 @@ function parseCompetency(rawValue: string): CompetencyCode | null {
 export default function PromptCompetencyPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const params = useParams<{ competencia: string }>();
+    const params = useParams<{ competency: string }>();
     const { user } = useAuth();
 
     const [historySearchText, setHistorySearchText] = useState('');
@@ -54,7 +54,7 @@ export default function PromptCompetencyPage() {
     const [deleteTarget, setDeleteTarget] = useState<PromptVersion | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
-    const competencyCode = parseCompetency(params.competencia ?? '');
+    const competencyCode = parseCompetency(params.competency ?? '');
     const shouldFocusNewVersion = searchParams.get('focus') === 'new';
 
     useEffect(() => {

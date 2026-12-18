@@ -1,11 +1,3 @@
-"""add competency_observations table
-
-Revision ID: a1b2c3d4e5f6
-Revises: 30cb37560d40
-Create Date: 2026-05-01 12:00:00.000000
-
-"""
-
 from collections.abc import Sequence
 
 import sqlalchemy as sa

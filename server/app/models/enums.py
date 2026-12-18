@@ -1,32 +1,20 @@
 import enum
 
 
-class UserRole(str, enum.Enum):
-    """
-    User role enumeration for role-based access control
-    """
-
+class UserRole(enum.StrEnum):
     STUDENT = 'STUDENT'
     TEACHER = 'TEACHER'
     STAFF = 'STAFF'
     ALUMNI = 'ALUMNI'
 
 
-class UserStatus(str, enum.Enum):
-    """
-    User status enumeration for account state management
-    """
-
+class UserStatus(enum.StrEnum):
     ACTIVE = 'ACTIVE'
     INACTIVE = 'INACTIVE'
     PENDING_APPROVAL = 'PENDING_APPROVAL'
 
 
-class CompetencyCode(str, enum.Enum):
-    """
-    ENEM evaluation competencies codes
-    """
-
+class CompetencyCode(enum.StrEnum):
     C1 = 'C1'
     C2 = 'C2'
     C3 = 'C3'
@@ -34,23 +22,12 @@ class CompetencyCode(str, enum.Enum):
     C5 = 'C5'
 
 
-class EssayStatus(str, enum.Enum):
-    """
-    Essay lifecycle status
-    """
-
+class EssayStatus(enum.StrEnum):
     SUBMITTED = 'SUBMITTED'
     UNDER_REVIEW = 'UNDER_REVIEW'
     CORRECTED = 'CORRECTED'
 
 
-class MotivationalTextKind(str, enum.Enum):
-    """
-    Kind of motivational text attached to a theme.
-
-    TEXT holds written content; IMAGE holds an uploaded image whose
-    description (stored in ``content``) is what feeds the correction agents.
-    """
-
+class MotivationalTextKind(enum.StrEnum):
     TEXT = 'TEXT'
     IMAGE = 'IMAGE'

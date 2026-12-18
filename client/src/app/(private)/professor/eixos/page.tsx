@@ -18,7 +18,7 @@ type ModalState =
     | { type: 'edit'; axis: Axis }
     | { type: 'delete'; axis: Axis };
 
-export default function ProfessorEixosPage() {
+export default function TeacherAxesPage() {
     const [axes, setAxes] = useState<Axis[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [hasError, setHasError] = useState(false);

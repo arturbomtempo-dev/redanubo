@@ -1,30 +1,18 @@
 # RedaNubo
 
-<table>
-  <tr>
-    <td width="800px">
-      <div align="justify">
-        O <b>RedaNubo</b> é uma plataforma web para <b>correção automatizada de redações do ENEM</b>, que utiliza uma arquitetura de <b>6 agentes de Inteligência Artificial</b> (cinco agentes de competência + um agente auditor) para avaliar redações dissertativo-argumentativas nos mesmos moldes da correção humana oficial do exame. A plataforma cobre todo o ciclo da redação: envio da foto manuscrita, transcrição por IA, revisão pelo aluno, correção assíncrona em fila, liberação controlada dos resultados pelo professor/funcionário e acompanhamento de desempenho ao longo do tempo.
-      </div>
-    </td>
-    <td>
-      <div>
-        <img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/images/projects/reda-nubo/logo.jpg" alt="Logo do RedaNubo" width="120px"/>
-      </div>
-    </td>
-  </tr>
-</table>
+O **RedaNubo** é uma plataforma web para **correção automatizada de redações do ENEM**, que utiliza uma arquitetura de **6 agentes de Inteligência Artificial** (cinco agentes de competência e um agente auditor) para avaliar redações dissertativo-argumentativas nos mesmos moldes da correção humana oficial do exame. A plataforma cobre todo o ciclo da redação: envio da foto manuscrita, transcrição por IA, revisão pelo aluno, correção assíncrona em fila, liberação controlada dos resultados pelo professor/funcionário e acompanhamento de desempenho ao longo do tempo.
+
+O sistema é um monorepo com um **front-end** (Next.js) e uma **API REST** (FastAPI) sobre PostgreSQL, RabbitMQ e Qdrant, com correção feita pelo **Google Gemini**. Foi desenvolvido em parceria com a ONG **[Nubo Educação](https://nuboeducacao.org.br/)**, que atende mais de 7.000 alunos, e toda a infraestrutura de produção roda em planos gratuitos.
 
 ---
 
-## Status do Projeto
+## 🚧 Status do Projeto
 
-[![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/arturbomtempo-dev/reda-nubo/keep-alive.yml?branch=main&label=keep-alive)](https://github.com/arturbomtempo-dev/reda-nubo/actions/workflows/keep-alive.yml)
-[![License](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](#licença)
-![GitHub last commit](https://img.shields.io/github/last-commit/arturbomtempo-dev/reda-nubo?color=007ec6)
-![GitHub repo size](https://img.shields.io/github/repo-size/arturbomtempo-dev/reda-nubo?color=007ec6)
-![GitHub language count](https://img.shields.io/github/languages/count/arturbomtempo-dev/reda-nubo?color=007ec6)
-![GitHub top language](https://img.shields.io/github/languages/top/arturbomtempo-dev/reda-nubo?color=007ec6)
+![Status](https://img.shields.io/badge/Status-Concluído-2ea44f?style=for-the-badge)
+[![Keep-alive](https://img.shields.io/github/actions/workflow/status/arturbomtempo-dev/reda-nubo/keep-alive.yml?branch=main&label=keep-alive&style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/arturbomtempo-dev/reda-nubo/actions/workflows/keep-alive.yml)
+![Agentes de IA](https://img.shields.io/badge/Agentes_de_IA-6-007ec6?style=for-the-badge)
+![GitHub last commit](https://img.shields.io/github/last-commit/arturbomtempo-dev/reda-nubo?color=007ec6&style=for-the-badge)
+[![Licença](https://img.shields.io/badge/Licença-CC_BY_4.0-007ec6?style=for-the-badge&logo=creativecommons&logoColor=white)](#-licença)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-007ec6?style=for-the-badge&logo=react&logoColor=white)
@@ -41,8 +29,10 @@
 
 ---
 
-## Índice
+## 📚 Índice
 
+- [Status do Projeto](#-status-do-projeto)
+- [Índice](#-índice)
 - [Links Úteis](#-links-úteis)
 - [Sobre o Projeto](#-sobre-o-projeto)
 - [Agentes de Correção com IA](#-agentes-de-correção-com-ia)
@@ -63,6 +53,8 @@
 - [Qualidade de Código](#-qualidade-de-código)
 - [Documentações e Referências](#-documentações-e-referências)
 - [Autores](#-autores)
+  - [Autor](#autor)
+  - [Colaboradores](#colaboradores)
 - [Contribuição](#-contribuição)
 - [Agradecimentos](#-agradecimentos)
 - [Licença](#-licença)
@@ -71,10 +63,12 @@
 
 ## 🔗 Links Úteis
 
-- **Projeto hospedado:** [https://redanubo.vercel.app/](https://redanubo.vercel.app/)
-- **API (Back-end):** [https://redanubo-api.onrender.com/](https://redanubo-api.onrender.com/)
-- **Documentação interativa da API (Swagger):** [https://redanubo-api.onrender.com/docs](https://redanubo-api.onrender.com/docs)
-- **Vídeo de apresentação da plataforma:** [Assista no YouTube](https://youtu.be/rJp1p9CMEjc?si=_DarXVjhKDeKGZI9)
+- 🌐 **Aplicação web:** [redanubo.vercel.app](https://redanubo.vercel.app/)
+  > O front-end em produção, hospedado na Vercel.
+- 🖥️ **API:** [redanubo-api.onrender.com](https://redanubo-api.onrender.com/)
+  > A API em produção no Render, com documentação interativa (Swagger) em [`/docs`](https://redanubo-api.onrender.com/docs).
+- 🎬 **Vídeo de apresentação:** [Assista no YouTube](https://youtu.be/rJp1p9CMEjc?si=_DarXVjhKDeKGZI9)
+- 📖 **Documentação:** [Diagramas do sistema](#diagramas-do-sistema) e as [referências](#-documentações-e-referências) das tecnologias utilizadas.
 
 ---
 
@@ -134,9 +128,9 @@ O núcleo do RedaNubo é uma **arquitetura multiagente em cascata**: em vez de p
 
 ---
 
-## 🛠 Tecnologias Utilizadas
+## 🧰 Tecnologias Utilizadas
 
-### Front-end (`client/`)
+### 💻 Front-end ([`client`](./client))
 
 - **[Next.js 16](https://nextjs.org/)** (App Router) + **[React 19](https://react.dev/)**
 - **TypeScript**
@@ -152,7 +146,7 @@ O núcleo do RedaNubo é uma **arquitetura multiagente em cascata**: em vez de p
 - **class-variance-authority**, **clsx**, **tailwind-merge** - utilitários de estilização
 - **ESLint** + **Prettier** (com `prettier-plugin-tailwindcss`) - padronização de código
 
-### Back-end (`server/`)
+### 🖥️ Back-end ([`server`](./server))
 
 - **Python 3.12+**
 - **[FastAPI](https://fastapi.tiangolo.com/)** + **Uvicorn** - framework web assíncrono e servidor ASGI
@@ -168,7 +162,7 @@ O núcleo do RedaNubo é uma **arquitetura multiagente em cascata**: em vez de p
 - **Qdrant Client** - banco vetorial usado pela camada de RAG
 - **Ruff** - lint e formatação de código
 
-### Infraestrutura & DevOps
+### ⚙️ Infraestrutura e DevOps
 
 - **Docker Compose** - orquestra PostgreSQL, RabbitMQ e Qdrant em ambiente local
 - **GitHub Actions** - workflow de keep-alive que evita o "sono" do plano gratuito do Render
@@ -181,7 +175,7 @@ O núcleo do RedaNubo é uma **arquitetura multiagente em cascata**: em vez de p
 
 ---
 
-## 🏗 Arquitetura
+## 🧱 Arquitetura
 
 O RedaNubo é organizado como um **monorepo** com dois projetos independentes - `client/` (Next.js) e `server/` (FastAPI) - que se comunicam exclusivamente por HTTP/JSON.
 
@@ -490,17 +484,28 @@ Como o plano gratuito do Render "adormece" a API após um período de inatividad
 
 ## 👥 Autores
 
-| Nome | Foto | GitHub | LinkedIn |
-| --- | --- | --- | --- |
-| Artur Bomtempo | <div align="center"><img src="https://avatars.githubusercontent.com/u/96635074?v=4" width="70px" height="70px"></div> | <div align="center"><a href="https://github.com/arturbomtempo-dev"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/github.png" width="32px" height="32px"></a></div> | <div align="center"><a href="https://www.linkedin.com/in/artur-bomtempo/"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/linkedin.png" width="32px" height="32px"></a></div> |
-| Eduarda Vieira | <div align="center"><img src="https://avatars.githubusercontent.com/u/159597766?v=4" width="70px" height="70px"></div> | <div align="center"><a href="https://github.com/eduardavieira-dev"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/github.png" width="32px" height="32px"></a></div> | <div align="center"><a href="https://www.linkedin.com/in/eduarda-vieira-gon%C3%A7alves-01a584297/"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/linkedin.png" width="32px" height="32px"></a></div> |
-| Eric Leal | <div align="center"><img src="https://avatars.githubusercontent.com/u/181984841?v=4" width="70px" height="70px"></div> | <div align="center"><a href="https://github.com/Eric-Leal"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/github.png" width="32px" height="32px"></a></div> | <div align="center"><a href="https://www.linkedin.com/in/ericgleal/"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/linkedin.png" width="32px" height="32px"></a></div> |
-| Giuliano Percope | <div align="center"><img src="https://avatars.githubusercontent.com/u/112990487?v=4" width="70px" height="70px"></div> | <div align="center"><a href="https://github.com/GiulianoLBP"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/github.png" width="32px" height="32px"></a></div> | <div align="center"><a href="https://www.linkedin.com/in/giuliano-lb-percope/"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/linkedin.png" width="32px" height="32px"></a></div> |
-| Laura Pontara | <div align="center"><img src="https://avatars.githubusercontent.com/u/179180583?v=4" width="70px" height="70px"></div> | <div align="center"><a href="https://github.com/LauraPontara"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/github.png" width="32px" height="32px"></a></div> | <div align="center"><a href="https://www.linkedin.com/in/laura-pontara/"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/linkedin.png" width="32px" height="32px"></a></div> |
+### Autor
+
+| 👤 Nome | 🖼️ Foto | :octocat: GitHub | 💼 LinkedIn | 📤 Gmail |
+| ------- | -------- | ---------------- | ----------- | -------- |
+| Artur Bomtempo Colen | <div align="center"><img src="https://avatars.githubusercontent.com/u/96635074?v=4" width="70" alt="Artur Bomtempo Colen"></div> | <div align="center"><a href="https://github.com/arturbomtempo-dev"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/github.png" width="50" alt="GitHub"></a></div> | <div align="center"><a href="https://www.linkedin.com/in/artur-bomtempo/"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/linkedin.png" width="50" alt="LinkedIn"></a></div> | <div align="center"><a href="mailto:arturbcolen@gmail.com"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/gmail.png" width="60" alt="Gmail"></a></div> |
+
+### Colaboradores
+
+O RedaNubo foi construído como um projeto em equipe. Estes são os estudantes que o desenvolveram junto com o autor.
+
+| 👤 Nome | 🖼️ Foto | :octocat: GitHub | 💼 LinkedIn |
+| ------- | -------- | ---------------- | ----------- |
+| Eduarda Vieira Gonçalves | <div align="center"><img src="https://avatars.githubusercontent.com/u/159597766?v=4" width="70" alt="Eduarda Vieira Gonçalves"></div> | <div align="center"><a href="https://github.com/eduardavieira-dev"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/github.png" width="50" alt="GitHub"></a></div> | <div align="center"><a href="https://www.linkedin.com/in/eduarda-vieira-gon%C3%A7alves-01a584297/"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/linkedin.png" width="50" alt="LinkedIn"></a></div> |
+| Eric Gregório Leal | <div align="center"><img src="https://avatars.githubusercontent.com/u/181984841?v=4" width="70" alt="Eric Gregório Leal"></div> | <div align="center"><a href="https://github.com/Eric-Leal"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/github.png" width="50" alt="GitHub"></a></div> | <div align="center"><a href="https://www.linkedin.com/in/ericgleal/"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/linkedin.png" width="50" alt="LinkedIn"></a></div> |
+| Giuliano Libanio Beghini Percope | <div align="center"><img src="https://avatars.githubusercontent.com/u/112990487?v=4" width="70" alt="Giuliano Libanio Beghini Percope"></div> | <div align="center"><a href="https://github.com/GiulianoLBP"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/github.png" width="50" alt="GitHub"></a></div> | <div align="center"><a href="https://www.linkedin.com/in/giuliano-lb-percope/"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/linkedin.png" width="50" alt="LinkedIn"></a></div> |
+| Laura Campos Pontara Lopes | <div align="center"><img src="https://avatars.githubusercontent.com/u/179180583?v=4" width="70" alt="Laura Campos Pontara Lopes"></div> | <div align="center"><a href="https://github.com/LauraPontara"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/github.png" width="50" alt="GitHub"></a></div> | <div align="center"><a href="https://www.linkedin.com/in/laura-pontara/"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/linkedin.png" width="50" alt="LinkedIn"></a></div> |
 
 ---
 
 ## 🤝 Contribuição
+
+Contribuições são bem-vindas. Em resumo:
 
 1. Faça um `fork` do projeto.
 2. Crie uma branch para sua feature (`git checkout -b feature/minha-feature`).
@@ -508,19 +513,21 @@ Como o plano gratuito do Render "adormece" a API após um período de inatividad
 4. Faça o `push` para a branch (`git push origin feature/minha-feature`).
 5. Abra um **Pull Request**.
 
+Antes de abri-lo, rode o `ruff` no back-end e o `lint` e o `format` no front-end, conforme descrito em [Qualidade de Código](#-qualidade-de-código).
+
 ---
 
 ## 🙏 Agradecimentos
 
-Gostaríamos de agradecer, de forma especial:
+O RedaNubo começou como um projeto em equipe da disciplina Trabalho Interdisciplinar IV, do curso de Engenharia de Software da PUC Minas, e este repositório não existiria sem as pessoas e instituições envolvidas:
 
-- À **[Nubo Educação](https://nuboeducacao.org.br/)**, por todo o apoio, confiança e parceria durante todo o desenvolvimento do RedaNubo - por abrir as portas de sua operação real para que este projeto pudesse nascer com propósito e impacto genuínos na vida de milhares de alunos.
-- À **Engenharia de Software da PUC Minas**, pelo apoio institucional, estrutura acadêmica e fomento à inovação e às boas práticas de engenharia ao longo de toda a disciplina de Trabalho Interdisciplinar IV.
+- **A equipe:** os [colaboradores](#colaboradores) que projetaram, desenvolveram e testaram o projeto junto com o autor.
+- [**Nubo Educação**](https://nuboeducacao.org.br/): por todo o apoio, confiança e parceria durante o desenvolvimento, abrindo as portas de sua operação real para que o projeto nascesse com propósito e impacto genuínos na vida de milhares de alunos.
+- [**Engenharia de Software da PUC Minas**](https://www.pucminas.br/): pelo apoio institucional, pela estrutura acadêmica e pelo fomento à inovação e às boas práticas de engenharia ao longo da disciplina.
+- **Comunidades open source:** os mantenedores de Next.js, FastAPI, SQLAlchemy, RabbitMQ, Qdrant e das muitas bibliotecas que tornam possível um projeto como este em planos gratuitos.
 
 ---
 
 ## 📄 Licença
 
 Este projeto está distribuído sob a licença **[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)**.
-
----

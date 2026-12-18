@@ -1,17 +1,17 @@
 # RedaNubo
 
-O **RedaNubo** é uma plataforma web para **correção automatizada de redações do ENEM**, que utiliza uma arquitetura de **6 agentes de Inteligência Artificial** (cinco agentes de competência e um agente auditor) para avaliar redações dissertativo-argumentativas nos mesmos moldes da correção humana oficial do exame. A plataforma cobre todo o ciclo da redação: envio da foto manuscrita, transcrição por IA, revisão pelo aluno, correção assíncrona em fila, liberação controlada dos resultados pelo professor/funcionário e acompanhamento de desempenho ao longo do tempo.
+**RedaNubo** is a web platform for the **automated grading of ENEM essays** (ENEM is Brazil's national high school exam). It uses an architecture of **6 Artificial Intelligence agents** (five competency agents and one auditor agent) to evaluate argumentative essays the same way the exam's official human graders do. The platform covers the whole essay cycle: uploading a photo of the handwritten essay, AI transcription, review by the student, asynchronous grading through a queue, controlled release of the results by teachers and staff, and performance tracking over time.
 
-O sistema é um monorepo com um **front-end** (Next.js) e uma **API REST** (FastAPI) sobre PostgreSQL, RabbitMQ e Qdrant, com correção feita pelo **Google Gemini**. Foi desenvolvido em parceria com a ONG **[Nubo Educação](https://nuboeducacao.org.br/)**, que atende mais de 7.000 alunos, e toda a infraestrutura de produção roda em planos gratuitos.
+The system is a monorepo with a **front-end** (Next.js) and a **REST API** (FastAPI) on top of PostgreSQL, RabbitMQ and Qdrant, with grading done by **Google Gemini**. It was built in partnership with the NGO **[Nubo Educação](https://nuboeducacao.org.br/)**, which serves more than 7,000 students, and the whole production infrastructure runs on free tiers.
 
 ---
 
-## 🚧 Status do Projeto
+## 🚧 Project Status
 
-![Status](https://img.shields.io/badge/Status-Concluído-2ea44f?style=for-the-badge)
-![Agentes de IA](https://img.shields.io/badge/Agentes_de_IA-6-007ec6?style=for-the-badge)
-[![Licença do código](https://img.shields.io/badge/Código-MIT-007ec6?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](./LICENSE.md)
-[![Licença da documentação](https://img.shields.io/badge/Docs-CC_BY_4.0-007ec6?style=for-the-badge&logo=creativecommons&logoColor=white)](./docs/LICENSE.md)
+![Status](https://img.shields.io/badge/Status-Complete-2ea44f?style=for-the-badge)
+![AI agents](https://img.shields.io/badge/AI_agents-6-007ec6?style=for-the-badge)
+[![License](https://img.shields.io/badge/Code-MIT-007ec6?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](./LICENSE.md)
+[![Docs license](https://img.shields.io/badge/Docs-CC_BY_4.0-007ec6?style=for-the-badge&logo=creativecommons&logoColor=white)](./docs/LICENSE.md)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-007ec6?style=for-the-badge&logo=react&logoColor=white)
@@ -28,273 +28,273 @@ O sistema é um monorepo com um **front-end** (Next.js) e uma **API REST** (Fast
 
 ---
 
-## 📚 Índice
+## 📚 Table of Contents
 
-- [Status do Projeto](#-status-do-projeto)
-- [Índice](#-índice)
-- [Links Úteis](#-links-úteis)
-- [Sobre o Projeto](#-sobre-o-projeto)
-- [Agentes de Correção com IA](#-agentes-de-correção-com-ia)
-- [Funcionalidades Principais](#-funcionalidades-principais)
-- [Tecnologias Utilizadas](#-tecnologias-utilizadas)
-- [Arquitetura](#-arquitetura)
-  - [Diagramas do Sistema](#diagramas-do-sistema)
-- [Instalação e Execução](#-instalação-e-execução)
-  - [Pré-requisitos](#pré-requisitos)
-  - [Variáveis de Ambiente](#-variáveis-de-ambiente)
+- [Project Status](#-project-status)
+- [Table of Contents](#-table-of-contents)
+- [Useful Links](#-useful-links)
+- [About the Project](#-about-the-project)
+- [AI Grading Agents](#-ai-grading-agents)
+- [Key Features](#-key-features)
+- [Tech Stack](#-tech-stack)
+- [Architecture](#-architecture)
+  - [Diagrams](#diagrams)
+- [Getting Started](#-getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Environment Variables](#-environment-variables)
     - [Back-end (FastAPI)](#back-end-fastapi)
     - [Front-end (Next.js)](#front-end-nextjs)
-  - [Instalação de Dependências](#-instalação-de-dependências)
-  - [Banco de Dados, Fila e Busca Vetorial](#-banco-de-dados-fila-e-busca-vetorial)
-  - [Como Executar a Aplicação](#-como-executar-a-aplicação)
-- [Deploy](#-deploy)
-- [Estrutura de Pastas](#-estrutura-de-pastas)
-- [Qualidade de Código](#-qualidade-de-código)
-- [Documentações e Referências](#-documentações-e-referências)
-- [Autores](#-autores)
-  - [Autor](#autor)
-  - [Colaboradores](#colaboradores)
-- [Contribuição](#-contribuição)
-- [Agradecimentos](#-agradecimentos)
-- [Licença](#-licença)
+  - [Installing Dependencies](#-installing-dependencies)
+  - [Database, Queue and Vector Search](#-database-queue-and-vector-search)
+  - [Running the Application](#-running-the-application)
+- [Deployment](#-deployment)
+- [Project Structure](#-project-structure)
+- [Code Quality](#-code-quality)
+- [Documentation and References](#-documentation-and-references)
+- [Authors](#-authors)
+  - [Author](#author)
+  - [Collaborators](#collaborators)
+- [Contributing](#-contributing)
+- [Acknowledgements](#-acknowledgements)
+- [License](#-license)
 
 ---
 
-## 🔗 Links Úteis
+## 🔗 Useful Links
 
-- **Aplicação web:** [redanubo.vercel.app](https://redanubo.vercel.app/)
-  > O front-end em produção, hospedado na Vercel.
+- **Web app:** [redanubo.vercel.app](https://redanubo.vercel.app/)
+  > The front-end in production, hosted on Vercel.
 - **API:** [redanubo-api.onrender.com](https://redanubo-api.onrender.com/)
-  > A API em produção no Render, com documentação interativa (Swagger) em [`/docs`](https://redanubo-api.onrender.com/docs).
-- **Vídeo de apresentação:** [Assista no YouTube](https://youtu.be/rJp1p9CMEjc?si=_DarXVjhKDeKGZI9)
-- **Documentação:** [diagramas do sistema](./docs/README.md), [guia de contribuição](./CONTRIBUTING.md) e as [referências](#-documentações-e-referências) das tecnologias utilizadas.
+  > The production API on Render, with interactive documentation (Swagger) at [`/docs`](https://redanubo-api.onrender.com/docs).
+- **Demo video:** [Watch on YouTube](https://youtu.be/rJp1p9CMEjc?si=_DarXVjhKDeKGZI9)
+- **Documentation:** [system diagrams](./docs/README.md), [contribution guide](./CONTRIBUTING.md) and the [references](#-documentation-and-references) for the technologies used.
 
 ---
 
-## 📝 Sobre o Projeto
+## 📝 About the Project
 
-O RedaNubo nasceu para resolver um problema real e concreto da **[Nubo Educação](https://nuboeducacao.org.br/)**, uma organização não governamental (ONG) sem fins lucrativos fundada em 2020, com foco em democratizar o acesso à educação de qualidade e à preparação para o ENEM. Em 2026, a Nubo Educação já atende **mais de 7.000 alunos**, o que tornou humanamente inviável corrigir manualmente, competência por competência, o volume de redações produzidas semanalmente por essa base de estudantes.
+RedaNubo was created to solve a real, concrete problem of **[Nubo Educação](https://nuboeducacao.org.br/)**, a non-profit non-governmental organization (NGO) founded in 2020 to democratize access to quality education and ENEM preparation. In 2026, Nubo Educação already serves **more than 7,000 students**, which made it humanly impossible to grade by hand, competency by competency, the volume of essays its students write every week.
 
-Foi a partir dessa dor que surgiu a ideia do **RedaNubo**: uma plataforma capaz de transcrever, corrigir e devolver feedback detalhado sobre redações do ENEM em escala, com qualidade equivalente à de um corretor humano treinado, mas em uma fração do tempo e do custo. O projeto foi desenvolvido para apoiar diretamente a Nubo Educação em sua missão e, ao mesmo tempo, como o produto da disciplina **Trabalho Interdisciplinar IV**, do curso de **Engenharia de Software da PUC Minas**.
+That pain gave rise to **RedaNubo**: a platform that transcribes, grades and returns detailed feedback on ENEM essays at scale, with quality equivalent to a trained human grader, in a fraction of the time and cost. The project was built to directly support Nubo Educação in its mission and, at the same time, as the product of the **Interdisciplinary Project IV** course of the **Software Engineering program at PUC Minas**.
 
-A plataforma atende quatro perfis de usuário, cada um com sua própria área e conjunto de permissões:
+The platform serves four user profiles, each with its own area and set of permissions:
 
-- **Aluno**: envia a foto da redação manuscrita, revisa a transcrição feita pela IA, acompanha o status da correção, visualiza notas e comentários por competência (quando liberados) e acessa um dashboard de evolução ao longo do tempo.
-- **Professor**: cria e gerencia eixos temáticos e temas de redação (com textos motivadores em Markdown/HTML), acompanha as correções da turma e ajusta observações pontuais nas competências avaliadas pela IA.
-- **Funcionário**: administra os prompts dos agentes de IA (com versionamento e downgrade), controla a liberação dos resultados por tema, acompanha o custo estimado de uso da IA e gerencia o relacionamento com ex-alunos (CRM de depoimentos).
-- **Ex-aluno (Alumni)**: autenticado via magic link enviado por e-mail, pode registrar um depoimento em texto e foto sobre sua experiência com a Nubo Educação.
-
----
-
-## 🧠 Agentes de Correção com IA
-
-O núcleo do RedaNubo é uma **arquitetura multiagente em cascata**: em vez de pedir para um único modelo de IA "corrigir a redação inteira", cada uma das 5 competências oficiais do ENEM é avaliada por um **agente especializado e independente**, com seu próprio prompt, sua própria rubrica e sua própria calibração. Um sexto agente audita o conjunto no final. Ao todo, portanto, **6 agentes** compõem o fluxo de correção:
-
-| Agente | Competência avaliada | O que o agente analisa |
-| :----: | --------------------- | ----------------------- |
-| **C1** | Norma padrão da língua escrita | Domínio da norma culta: ortografia, gramática, pontuação e construção sintática. |
-| **C2** | Compreensão da proposta | Entendimento do tema, adequação ao gênero dissertativo-argumentativo e uso de repertório sociocultural legitimado. Avaliado **com prioridade** na cascata: se a nota for 0, a redação inteira é anulada. |
-| **C3** | Seleção, organização e interpretação de argumentos | Qualidade, consistência e organização do projeto de texto e da argumentação apresentada. |
-| **C4** | Conhecimento dos mecanismos linguísticos | Coesão textual: uso de conectivos e demais recursos coesivos entre frases e parágrafos. |
-| **C5** | Proposta de intervenção | Viabilidade, detalhamento e respeito aos direitos humanos da proposta de solução para o problema abordado. |
-| **C6** | Auditor final (LLM-as-a-Judge) | Não é uma competência do ENEM, mas um agente de auditoria: revisa as 5 notas emitidas em conjunto, verifica consistência entre elas e sinaliza discrepâncias antes de a nota final ser fechada. |
-
-**Como a cascata funciona na prática:**
-
-1. A ordem de execução prioriza a **C2** (`C2 → C1 → C3 → C4 → C5 → C6`), pois ela decide se a redação será anulada.
-2. Se o agente C2 atribuir nota 0 (fuga total ao tema, texto não dissertativo-argumentativo, em branco ou cópia integral dos textos motivadores), **todas as demais competências recebem 0 automaticamente**, conforme a regra oficial de anulação do ENEM.
-3. Cada agente de competência é implementado como um adapter independente (padrão `Protocol`), chama o **Google Gemini** (`gemini-2.5-flash` por padrão) via requisição HTTP direta, e retorna uma nota (0 a 200) mais uma justificativa textual.
-4. Opcionalmente, cada agente pode ser **calibrado por RAG** (Retrieval-Augmented Generation): antes de avaliar, o sistema busca redações do mesmo tema já corrigidas por humanos e injeta a nota/justificativa delas como referência de calibragem no prompt, sem que isso afete a API pública.
-5. O processamento é inteiramente **assíncrono**, via fila RabbitMQ: o aluno não espera a IA responder, e um worker dedicado consome a fila e roda a cascata completa em segundo plano.
-6. Para desenvolvimento e testes sem custo de tokens, existe um **fallback com dados mockados** transparente: se a chamada ao Gemini falhar, uma correção simulada é retornada no lugar, mantendo o fluxo completo utilizável offline.
+- **Student:** uploads a photo of the handwritten essay, reviews the AI transcription, follows the grading status, sees scores and comments per competency (once released) and has a dashboard showing their progress over time.
+- **Teacher:** creates and manages thematic axes and essay topics (with prompt texts in Markdown/HTML), follows the class's grading and adjusts specific remarks on the competencies evaluated by the AI.
+- **Staff:** manages the AI agents' prompts (with versioning and rollback), controls when results are released per topic, tracks the estimated cost of AI usage and manages the relationship with alumni (testimonial CRM).
+- **Alumni:** authenticated through a magic link sent by email, can submit a text testimonial and a photo about their experience with Nubo Educação.
 
 ---
 
-## ✨ Funcionalidades Principais
+## 🧠 AI Grading Agents
 
-- **Transcrição de redação por IA:** upload da foto da redação manuscrita, transcrita automaticamente via **Gemini Vision**, com revisão manual pelo aluno antes do envio para correção.
-- **Correção multiagente com 6 agentes de IA:** cascata de competências C1 a C5 do ENEM mais um agente auditor (C6), com regra de anulação automática e calibragem opcional via RAG.
-- **Correção assíncrona via fila:** envio da redação publica uma tarefa no RabbitMQ, processada por um worker dedicado, sem travar a experiência do aluno.
-- **Liberação controlada de resultados:** o funcionário decide quando as notas de um tema ficam visíveis aos alunos, com suporte a liberação individual, em massa e a novas liberações parciais para submissões tardias.
-- **Notificação por e-mail:** ao liberar os resultados, os alunos do tema recebem automaticamente um e-mail com link direto para o resultado, sem duplicidade de envios.
-- **Gestão de temas e eixos temáticos:** CRUD completo de eixos e temas de redação, com textos motivadores em **Markdown/HTML** (negrito, títulos, divisórias, imagens com descrição para a IA).
-- **Dashboard de desempenho do aluno:** gráficos de evolução da nota total e da média por competência ao longo do tempo (Recharts).
-- **Exportação em PDF:** geração de relatórios de correção e de temas em PDF diretamente no navegador (`@react-pdf/renderer`).
-- **Gestão de prompts dos agentes:** versionamento dos prompts de cada competência, com histórico e possibilidade de downgrade para uma versão anterior.
-- **Estimativa de custo de IA:** rastreamento do consumo de tokens por chamada e cálculo do custo estimado em BRL, com preços por modelo configuráveis por um funcionário.
-- **Autenticação e controle de acesso por papel:** login com e-mail/senha e JWT (access + refresh token), além de autenticação via **magic link** para ex-alunos.
-- **Depoimentos de ex-alunos:** ex-alunos autenticados via magic link podem registrar depoimentos em texto e enviar uma foto, exibidos em um painel de CRM para a equipe da Nubo.
+The core of RedaNubo is a **cascading multi-agent architecture**: instead of asking a single AI model to "grade the whole essay", each of the 5 official ENEM competencies is evaluated by a **specialized, independent agent**, with its own prompt, rubric and calibration. A sixth agent audits the whole set at the end. In total, **6 agents** make up the grading flow:
+
+| Agent | Competency evaluated | What the agent analyzes |
+| :---: | -------------------- | ----------------------- |
+| **C1** | Command of standard written Portuguese | Mastery of the formal standard: spelling, grammar, punctuation and sentence construction. |
+| **C2** | Understanding of the prompt | Understanding of the topic, adherence to the argumentative essay genre and use of legitimate sociocultural references. Evaluated **first** in the cascade: if the score is 0, the whole essay is voided. |
+| **C3** | Selection, organization and interpretation of arguments | Quality, consistency and organization of the text plan and of the arguments presented. |
+| **C4** | Knowledge of linguistic mechanisms | Textual cohesion: use of connectives and other cohesive devices between sentences and paragraphs. |
+| **C5** | Intervention proposal | Feasibility, level of detail and respect for human rights in the proposed solution to the problem discussed. |
+| **C6** | Final auditor (LLM-as-a-Judge) | Not an ENEM competency but an audit agent: it reviews the 5 scores together, checks their consistency and flags discrepancies before the final score is closed. |
+
+**How the cascade works in practice:**
+
+1. The execution order puts **C2** first (`C2 → C1 → C3 → C4 → C5 → C6`), because it decides whether the essay is voided.
+2. If the C2 agent gives a score of 0 (complete departure from the topic, a text that is not argumentative, a blank essay or a full copy of the prompt texts), **every other competency automatically receives 0**, following the official ENEM voiding rule.
+3. Each competency agent is implemented as an independent adapter (`Protocol` pattern), calls **Google Gemini** (`gemini-2.5-flash` by default) through a direct HTTP request, and returns a score (0 to 200) plus a written justification.
+4. Optionally, each agent can be **calibrated with RAG** (Retrieval-Augmented Generation): before evaluating, the system retrieves essays on the same topic already graded by humans and injects their score and justification into the prompt as a calibration reference, without affecting the public API.
+5. Processing is fully **asynchronous**, through a RabbitMQ queue: the student does not wait for the AI to respond, and a dedicated worker consumes the queue and runs the full cascade in the background.
+6. For development and testing without token costs, there is a transparent **fallback with mock data**: if the call to Gemini fails, a simulated grading is returned instead, keeping the whole flow usable offline.
 
 ---
 
-## 🧰 Tecnologias Utilizadas
+## ✨ Key Features
+
+- **AI essay transcription:** upload of the handwritten essay photo, transcribed automatically with **Gemini Vision**, with manual review by the student before it is sent for grading.
+- **Multi-agent grading with 6 AI agents:** a cascade of ENEM competencies C1 to C5 plus an auditor agent (C6), with an automatic voiding rule and optional RAG calibration.
+- **Asynchronous grading through a queue:** submitting an essay publishes a task to RabbitMQ, processed by a dedicated worker, without blocking the student's experience.
+- **Controlled release of results:** staff decide when a topic's scores become visible to students, with support for individual and bulk releases and for new partial releases for late submissions.
+- **Email notification:** when results are released, the topic's students automatically receive an email with a direct link to their result, with no duplicate sends.
+- **Topic and thematic axis management:** full CRUD of axes and essay topics, with prompt texts in **Markdown/HTML** (bold, headings, dividers, images with a description for the AI).
+- **Student performance dashboard:** charts of the total score and the average per competency over time (Recharts).
+- **PDF export:** grading and topic reports generated as PDF directly in the browser (`@react-pdf/renderer`).
+- **Agent prompt management:** versioning of each competency's prompts, with history and the option to roll back to a previous version.
+- **AI cost estimate:** tracking of token usage per call and of the estimated cost in BRL, with per-model prices configurable by staff.
+- **Authentication and role-based access control:** email and password login with JWT (access and refresh tokens), plus **magic link** authentication for alumni.
+- **Alumni testimonials:** alumni authenticated through a magic link can submit text testimonials and upload a photo, shown in a CRM panel for the Nubo team.
+
+---
+
+## 🧰 Tech Stack
 
 ### 💻 Front-end ([`client`](./client))
 
 - **[Next.js 16](https://nextjs.org/)** (App Router) + **[React 19](https://react.dev/)**
 - **TypeScript**
-- **[Tailwind CSS 4](https://tailwindcss.com/)** com **shadcn/ui** e **@base-ui/react** como base de componentes
-- **Axios**: cliente HTTP centralizado (`src/lib/axios.ts`)
-- **React Markdown** + **rehype-raw** + **rehype-sanitize**: suporte a Markdown/HTML nos textos motivadores
-- **@react-pdf/renderer**: geração de relatórios de correção/tema em PDF
-- **Recharts**: gráficos do dashboard de desempenho
-- **date-fns** e **react-day-picker**: manipulação e seleção de datas
-- **react-imask**: máscaras de input (CPF, telefone, etc.)
-- **lucide-react**: ícones
-- **sonner**: notificações (toasts)
-- **class-variance-authority**, **clsx**, **tailwind-merge**: utilitários de estilização
-- **ESLint** + **Prettier** (com `prettier-plugin-tailwindcss`): padronização de código
+- **[Tailwind CSS 4](https://tailwindcss.com/)** with **shadcn/ui** and **@base-ui/react** as the component base
+- **Axios**: centralized HTTP client (`src/lib/axios.ts`)
+- **React Markdown** + **rehype-raw** + **rehype-sanitize**: Markdown/HTML support in the prompt texts
+- **@react-pdf/renderer**: PDF grading and topic reports
+- **Recharts**: performance dashboard charts
+- **date-fns** and **react-day-picker**: date handling and selection
+- **react-imask**: input masks (CPF, phone number, etc.)
+- **lucide-react**: icons
+- **sonner**: notifications (toasts)
+- **class-variance-authority**, **clsx**, **tailwind-merge**: styling utilities
+- **ESLint** + **Prettier** (with `prettier-plugin-tailwindcss`): code standards
 
 ### 🐍 Back-end ([`server`](./server))
 
 - **Python 3.12+**
-- **[FastAPI](https://fastapi.tiangolo.com/)** + **Uvicorn**: framework web assíncrono e servidor ASGI
-- **SQLAlchemy 2.0** + **Alembic**: ORM e migrações de banco de dados
-- **PostgreSQL**: banco de dados relacional
-- **Pydantic v2** / **pydantic-settings**: validação de dados e configurações via `.env`
-- **python-jose**, **passlib**, **bcrypt**: autenticação JWT e hashing de senhas
-- **pika**: cliente RabbitMQ (publicação e consumo da fila de correções)
-- **httpx**: chamadas HTTP diretas à API do **Google Gemini** (sem SDK pesado)
-- **Cloudinary**: upload e armazenamento das fotos de redação e de perfil
-- **EasyOCR** + **opencv-python-headless**: OCR de apoio/fallback no pipeline de transcrição
-- **pybars4**: templates de e-mail em Handlebars
-- **Qdrant Client**: banco vetorial usado pela camada de RAG
-- **Ruff**: lint e formatação de código
+- **[FastAPI](https://fastapi.tiangolo.com/)** + **Uvicorn**: asynchronous web framework and ASGI server
+- **SQLAlchemy 2.0** + **Alembic**: ORM and database migrations
+- **PostgreSQL**: relational database
+- **Pydantic v2** / **pydantic-settings**: data validation and settings from `.env`
+- **python-jose**, **passlib**, **bcrypt**: JWT authentication and password hashing
+- **pika**: RabbitMQ client (publishing to and consuming the grading queue)
+- **httpx**: direct HTTP calls to the **Google Gemini** API (no heavy SDK)
+- **Cloudinary**: upload and storage of essay and profile photos
+- **EasyOCR** + **opencv-python-headless**: supporting OCR and fallback in the transcription pipeline
+- **pybars4**: Handlebars email templates
+- **Qdrant Client**: vector database used by the RAG layer
+- **Ruff**: linting and code formatting
 
-### 🔌 Infraestrutura e DevOps
+### 🔌 Infrastructure and DevOps
 
-- **Docker Compose**: orquestra PostgreSQL, RabbitMQ e Qdrant em ambiente local
-- **GitHub Actions**: workflow de keep-alive que evita o "sono" do plano gratuito do Render
-- **Vercel**: deploy do front-end
-- **Render**: deploy da API e do worker de correções
-- **NeonDB**: PostgreSQL gerenciado em produção
-- **CloudAMQP**: RabbitMQ gerenciado em produção
-- **Qdrant Cloud**: banco vetorial gerenciado em produção
-- **Brevo**: envio de e-mail transacional em produção
-
----
-
-## 🧱 Arquitetura
-
-O RedaNubo é organizado como um **monorepo** com dois projetos independentes, `client/` (Next.js) e `server/` (FastAPI), que se comunicam exclusivamente por HTTP/JSON.
-
-### Back-end: arquitetura em camadas
-
-O servidor segue uma **arquitetura em camadas**, separando claramente responsabilidades para facilitar manutenção, testes e evolução:
-
-- **`app/api/routes`**: define as rotas HTTP, contratos de entrada/saída e status codes.
-- **`app/services`**: implementa as regras de negócio e orquestra os casos de uso.
-- **`app/repositories`**: acesso a dados via SQLAlchemy.
-- **`app/schemas`**: contratos de request/response (Pydantic).
-- **`app/models`**: entidades do banco de dados.
-- **`app/adapters`**: integrações externas e os agentes de IA (Gemini, competências, transcrição), seguindo o **padrão Adapter**: cada agente implementa um `Protocol` comum, permitindo trocar ou adicionar provedores de IA sem alterar rotas ou serviços.
-- **`app/rag`**: camada de Retrieval-Augmented Generation, isolada dos agentes por trás das interfaces `EmbeddingProvider` e `VectorStore`, para permitir trocar o modelo de embedding ou o banco vetorial sem tocar na lógica de correção.
-- **`app/handlers`** / **`app/exceptions`**: tratamento centralizado de erros e exceções de domínio.
-- **`app/core`**: configurações (`config.py`), autenticação JWT, e-mail e conexão com RabbitMQ.
-- **`app/utils`**: funções utilitárias reutilizáveis.
-
-**Decisões arquiteturais importantes:**
-
-- **Correção assíncrona via fila (RabbitMQ):** submeter uma redação (`PATCH /essays/{id}/submit`) apenas publica uma mensagem na fila `essay_corrections`; um **worker** dedicado (`python -m app.worker`) consome essa fila e executa a cascata completa em segundo plano. Isso evita sobrecarregar a API com 6 chamadas sequenciais de IA por redação e elimina problemas de rate limit do Gemini. Localmente, a API também inicia uma instância do worker em uma thread de background (`app/main.py`, via `lifespan`) para simplificar o setup de desenvolvimento; em produção, o worker roda como um **serviço Render independente**, podendo escalar separadamente da API.
-- **Liberação controlada de resultados:** as notas ficam armazenadas, mas ocultas, até um funcionário liberar o tema, com controle fino por redação individual (`essays.results_released_at`), não apenas por tema, permitindo que novos envios após uma liberação não vazem notas prematuramente.
-- **Fallback mockado para desenvolvimento:** com `USE_MOCK_FALLBACK=true` (padrão), qualquer falha na API do Gemini é interceptada e uma resposta simulada é usada no lugar, tanto na transcrição quanto na correção, permitindo testar o fluxo completo sem gastar cota da API.
-- **RAG como camada opcional e substituível:** a calibragem por redações de referência é desabilitada por padrão (`RAG_ENABLED=false`/`true` conforme ambiente) e desenhada via interfaces, para que o banco vetorial (Qdrant) e o provedor de embedding (Gemini ou BGE-m3 local) possam ser trocados sem alterar os agentes de competência.
-- **Chamada direta à API do Gemini via `httpx`:** em vez de um SDK oficial, o adapter de correção faz requisições HTTP diretas, reduzindo dependências e dando controle total sobre timeout, tratamento de erro e parsing da resposta.
-
-### Front-end: App Router e camadas de serviço
-
-O front-end segue as convenções do **Next.js App Router**:
-
-- **`src/app/`**: páginas e layouts organizados por grupos de rotas: `(public)` (login, cadastro, magic-link) e `(private)` (áreas de aluno, professor, funcionário e ex-aluno), cada uma protegida por `RouteGuard` de acordo com o papel do usuário.
-- **`src/components/`**: componentes reutilizáveis em múltiplos contextos, sempre no padrão `NomeComponente/index.tsx`.
-- **`src/_components/`**: componentes internos, restritos a um contexto específico (ex.: uma página).
-- **`src/lib/`**: instância única do Axios (`axios.ts`) e um serviço por domínio (`essay-service.ts`, `theme-service.ts`, `user-service.ts` etc.), concentrando toda a integração com a API.
-- **`src/hooks/`** e **`src/providers/`**: hooks customizados e contexto de autenticação (`auth-provider.tsx`) compartilhado pela aplicação.
-- **`src/config/`**: navegação por papel de usuário e mapeamento de roles entre front e back-end.
-
-### Diagramas do Sistema
-
-Para melhor visualização e entendimento da estrutura do sistema, os principais diagramas de modelagem estão disponíveis abaixo.
-
-|                                       Diagrama de Casos de Uso                                       |                                      Modelo de Dados Lógico                                       |
-| :----------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------: |
-| <img src="docs/use-case-diagram.png" alt="Diagrama de Casos de Uso do RedaNubo" width="400"> | <img src="docs/logical-data-model.png" alt="Modelo de Dados Lógico do RedaNubo" width="400"> |
-
-|                                    Modelo de Entidade-Relacionamento (DER)                                    |
-| :-------------------------------------------------------------------------------------------------------: |
-| <img src="docs/entity-relationship-model.jpg" alt="Modelo de Entidade-Relacionamento do RedaNubo" width="800"> |
+- **Docker Compose**: runs PostgreSQL, RabbitMQ and Qdrant locally
+- **GitHub Actions**: keep-alive workflow that prevents Render's free tier from "sleeping"
+- **Vercel**: front-end deployment
+- **Render**: deployment of the API and of the grading worker
+- **NeonDB**: managed PostgreSQL in production
+- **CloudAMQP**: managed RabbitMQ in production
+- **Qdrant Cloud**: managed vector database in production
+- **Brevo**: transactional email in production
 
 ---
 
-## 🔧 Instalação e Execução
+## 🧱 Architecture
 
-### Pré-requisitos
+RedaNubo is organized as a **monorepo** with two independent projects, `client/` (Next.js) and `server/` (FastAPI), which communicate exclusively over HTTP/JSON.
+
+### Back-end: layered architecture
+
+The server follows a **layered architecture**, with clearly separated responsibilities to make maintenance, testing and evolution easier:
+
+- **`app/api/routes`**: defines the HTTP routes, input and output contracts and status codes.
+- **`app/services`**: implements the business rules and orchestrates the use cases.
+- **`app/repositories`**: data access through SQLAlchemy.
+- **`app/schemas`**: request and response contracts (Pydantic).
+- **`app/models`**: database entities.
+- **`app/adapters`**: external integrations and the AI agents (Gemini, competencies, transcription), following the **Adapter pattern**: each agent implements a common `Protocol`, so AI providers can be swapped or added without changing routes or services.
+- **`app/rag`**: the Retrieval-Augmented Generation layer, isolated from the agents behind the `EmbeddingProvider` and `VectorStore` interfaces, so the embedding model or the vector database can be swapped without touching the grading logic.
+- **`app/handlers`** / **`app/exceptions`**: centralized handling of errors and domain exceptions.
+- **`app/core`**: settings (`config.py`), JWT authentication, email and the RabbitMQ connection.
+- **`app/utils`**: reusable utility functions.
+
+**Key architectural decisions:**
+
+- **Asynchronous grading through a queue (RabbitMQ):** submitting an essay (`PATCH /essays/{id}/submit`) only publishes a message to the `essay_corrections` queue; a dedicated **worker** (`python -m app.worker`) consumes that queue and runs the full cascade in the background. This keeps the API from being overloaded with 6 sequential AI calls per essay and removes Gemini rate limit issues. Locally, the API also starts a worker instance in a background thread (`app/main.py`, through `lifespan`) to simplify the development setup; in production, the worker runs as an **independent Render service** and can scale separately from the API.
+- **Controlled release of results:** scores are stored but hidden until a staff member releases the topic, with fine-grained control per essay (`essays.results_released_at`), not only per topic, so new submissions after a release do not leak scores early.
+- **Mock fallback for development:** with `USE_MOCK_FALLBACK=true` (the default), any failure of the Gemini API is intercepted and a simulated response is used instead, in both transcription and grading, so the full flow can be tested without spending API quota.
+- **RAG as an optional, replaceable layer:** calibration with reference essays is disabled by default (`RAG_ENABLED=false`/`true` depending on the environment) and designed around interfaces, so the vector database (Qdrant) and the embedding provider (Gemini or a local BGE-m3) can be swapped without changing the competency agents.
+- **Direct calls to the Gemini API through `httpx`:** instead of an official SDK, the grading adapter makes direct HTTP requests, which reduces dependencies and gives full control over timeouts, error handling and response parsing.
+
+### Front-end: App Router and service layer
+
+The front-end follows the **Next.js App Router** conventions:
+
+- **`src/app/`**: pages and layouts organized in route groups: `(public)` (login, sign-up, magic link) and `(private)` (student, teacher, staff and alumni areas), each protected by a `RouteGuard` according to the user's role.
+- **`src/components/`**: components reused across contexts, always following the `ComponentName/index.tsx` pattern.
+- **`src/_components/`**: internal components restricted to a specific context (for example, a single page).
+- **`src/lib/`**: the single Axios instance (`axios.ts`) and one service per domain (`essay-service.ts`, `theme-service.ts`, `user-service.ts`, etc.), concentrating the whole integration with the API.
+- **`src/hooks/`** and **`src/providers/`**: custom hooks and the authentication context (`auth-provider.tsx`) shared across the application.
+- **`src/config/`**: navigation per user role and the mapping of roles between front-end and back-end.
+
+### Diagrams
+
+The main modeling diagrams are available below and described in the [documentation directory](./docs/README.md).
+
+|                                          Use case diagram                                          |                                        Logical data model                                         |
+| :------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------: |
+| <img src="docs/use-case-diagram.png" alt="RedaNubo use case diagram" width="400"> | <img src="docs/logical-data-model.png" alt="RedaNubo logical data model" width="400"> |
+
+|                                    Entity-relationship model (ERD)                                    |
+| :---------------------------------------------------------------------------------------------------: |
+| <img src="docs/entity-relationship-model.jpg" alt="RedaNubo entity-relationship model" width="800"> |
+
+---
+
+## 🔧 Getting Started
+
+### Prerequisites
 
 - **Python 3.12+**
-- **Node.js 20 LTS** (ou superior) e **npm**
-- **Docker Desktop** (ou Docker Engine + Compose): para PostgreSQL, RabbitMQ e Qdrant locais
+- **Node.js 20 LTS** (or later) and **npm**
+- **Docker Desktop** (or Docker Engine + Compose): for local PostgreSQL, RabbitMQ and Qdrant
 - **Git**
 
-### 🔑 Variáveis de Ambiente
+### 🔑 Environment Variables
 
 #### Back-end (FastAPI)
 
-Copie `server/.env.example` para `server/.env` e preencha os valores. Tabela completa (`app/core/config.py`):
+Copy `server/.env.example` to `server/.env` and fill in the values. Full list (`app/core/config.py`):
 
-| Variável | Padrão | Descrição |
+| Variable | Default | Description |
 | --- | --- | --- |
-| `DB_USER` | - | Usuário do PostgreSQL |
-| `DB_PASSWORD` | - | Senha do PostgreSQL |
-| `DB_HOST` | - | Host do PostgreSQL (`localhost` local / host da NeonDB em produção) |
-| `DB_PORT` | `5432` | Porta do PostgreSQL (`5434` ao usar o `docker-compose.yml` local) |
-| `DB_NAME` | - | Nome do banco de dados |
-| `SECRET_KEY` | - | Chave secreta usada para assinar os tokens JWT |
-| `ALGORITHM` | `HS256` | Algoritmo de assinatura do JWT |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | `120` | Tempo de expiração do access token |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Origens permitidas pelo CORS (separadas por vírgula) |
-| `CLOUDINARY_CLOUD_NAME` | - | Nome da conta Cloudinary (upload de fotos) |
-| `CLOUDINARY_API_KEY` | - | Chave de API do Cloudinary |
-| `CLOUDINARY_API_SECRET` | - | Segredo de API do Cloudinary |
-| `GEMINI_API_KEY` | - | Chave da API do Google Gemini |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Modelo Gemini usado na correção e na transcrição |
-| `GEMINI_TIMEOUT_SECONDS` | `20` (recomendado `200` em produção) | Timeout das chamadas ao Gemini. Valores baixos causam erro 504 em avaliações completas |
-| `ENABLE_JUDGE_AGENT` | `true` | Liga/desliga o agente auditor C6 (LLM-as-a-Judge) |
-| `JUDGE_MAX_SCORE_DELTA` | `40` | Delta máximo de nota tolerado pelo agente auditor antes de sinalizar inconsistência |
-| `USE_MOCK_FALLBACK` | `true` | Ativa o fallback com dados mockados quando a API do Gemini falha |
-| `RAG_ENABLED` | `false` | Liga/desliga a calibragem por RAG |
-| `RAG_TOP_K` | `3` | Número de redações de referência recuperadas por avaliação |
-| `RAG_SCORE_FLOOR` | `0.5` | Similaridade mínima (cosseno) para injetar uma referência |
-| `RAG_JUSTIFICATION_CHAR_LIMIT` | `600` | Truncamento de cada justificativa de referência no prompt |
-| `RAG_EMBEDDING_PROVIDER` | `gemini` | Provedor de embeddings (`gemini` ou `bge-m3` local) |
-| `RAG_EMBEDDING_MODEL` | `text-embedding-004` | Modelo de embedding utilizado |
-| `RAG_VECTOR_STORE` | `qdrant` | Implementação de banco vetorial utilizada |
-| `QDRANT_HOST` / `QDRANT_PORT` | `localhost` / `6333` | Conexão com o Qdrant local |
-| `QDRANT_URL` / `QDRANT_API_KEY` | - | Conexão com o Qdrant Cloud (produção) |
-| `QDRANT_COLLECTION` | `redacoes_referencia` | Nome da coleção vetorial |
-| `RABBITMQ_HOST` | `localhost` | Host do broker RabbitMQ |
-| `RABBITMQ_PORT` | `5672` | Porta AMQP (`5673` ao usar o `docker-compose.yml` local) |
-| `RABBITMQ_USER` | `guest` | Usuário de autenticação do RabbitMQ |
-| `RABBITMQ_PASSWORD` | `guest` | Senha de autenticação do RabbitMQ |
-| `RABBITMQ_VHOST` | `/` | Virtual host (no CloudAMQP free tier, é igual ao `RABBITMQ_USER`) |
-| `CORRECTION_QUEUE` | `essay_corrections` | Nome da fila de correções |
-| `SMTP_HOST` | `smtp.gmail.com` | Host SMTP para envio de e-mail em desenvolvimento |
-| `SMTP_PORT` | `587` | Porta SMTP |
-| `SMTP_USER` / `SMTP_PASSWORD` | - | Credenciais Gmail (com Senha de Aplicativo) para desenvolvimento local |
-| `BREVO_API_KEY` | - | Chave da API da Brevo, usada no lugar do SMTP em produção |
-| `USD_TO_BRL` | `5.0` | Câmbio usado na estimativa de custo de IA |
-| `COST_ESTIMATE_WINDOW_SIZE` | `50` | Janela de correções recentes usada na estimativa de custo |
+| `DB_USER` | - | PostgreSQL user |
+| `DB_PASSWORD` | - | PostgreSQL password |
+| `DB_HOST` | - | PostgreSQL host (`localhost` locally, the NeonDB host in production) |
+| `DB_PORT` | `5432` | PostgreSQL port (`5434` when using the local `docker-compose.yml`) |
+| `DB_NAME` | - | Database name |
+| `SECRET_KEY` | - | Secret key used to sign the JWT tokens |
+| `ALGORITHM` | `HS256` | JWT signing algorithm |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `120` | Access token expiration time |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Origins allowed by CORS (comma-separated) |
+| `CLOUDINARY_CLOUD_NAME` | - | Cloudinary account name (photo uploads) |
+| `CLOUDINARY_API_KEY` | - | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | - | Cloudinary API secret |
+| `GEMINI_API_KEY` | - | Google Gemini API key |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model used for grading and transcription |
+| `GEMINI_TIMEOUT_SECONDS` | `20` (`200` recommended in production) | Timeout of the Gemini calls. Low values cause 504 errors on full evaluations |
+| `ENABLE_JUDGE_AGENT` | `true` | Turns the C6 auditor agent (LLM-as-a-Judge) on or off |
+| `JUDGE_MAX_SCORE_DELTA` | `40` | Maximum score delta tolerated by the auditor agent before flagging an inconsistency |
+| `USE_MOCK_FALLBACK` | `true` | Enables the mock data fallback when the Gemini API fails |
+| `RAG_ENABLED` | `false` | Turns RAG calibration on or off |
+| `RAG_TOP_K` | `3` | Number of reference essays retrieved per evaluation |
+| `RAG_SCORE_FLOOR` | `0.5` | Minimum (cosine) similarity for a reference to be injected |
+| `RAG_JUSTIFICATION_CHAR_LIMIT` | `600` | Truncation of each reference justification in the prompt |
+| `RAG_EMBEDDING_PROVIDER` | `gemini` | Embedding provider (`gemini` or a local `bge-m3`) |
+| `RAG_EMBEDDING_MODEL` | `text-embedding-004` | Embedding model used |
+| `RAG_VECTOR_STORE` | `qdrant` | Vector database implementation used |
+| `QDRANT_HOST` / `QDRANT_PORT` | `localhost` / `6333` | Connection to the local Qdrant |
+| `QDRANT_URL` / `QDRANT_API_KEY` | - | Connection to Qdrant Cloud (production) |
+| `QDRANT_COLLECTION` | `redacoes_referencia` | Vector collection name |
+| `RABBITMQ_HOST` | `localhost` | RabbitMQ broker host |
+| `RABBITMQ_PORT` | `5672` | AMQP port (`5673` when using the local `docker-compose.yml`) |
+| `RABBITMQ_USER` | `guest` | RabbitMQ user |
+| `RABBITMQ_PASSWORD` | `guest` | RabbitMQ password |
+| `RABBITMQ_VHOST` | `/` | Virtual host (on the CloudAMQP free tier, it is the same as `RABBITMQ_USER`) |
+| `CORRECTION_QUEUE` | `essay_corrections` | Grading queue name |
+| `SMTP_HOST` | `smtp.gmail.com` | SMTP host for sending email in development |
+| `SMTP_PORT` | `587` | SMTP port |
+| `SMTP_USER` / `SMTP_PASSWORD` | - | Gmail credentials (with an App Password) for local development |
+| `BREVO_API_KEY` | - | Brevo API key, used instead of SMTP in production |
+| `USD_TO_BRL` | `5.0` | Exchange rate used in the AI cost estimate |
+| `COST_ESTIMATE_WINDOW_SIZE` | `50` | Window of recent gradings used in the cost estimate |
 
 #### Front-end (Next.js)
 
-Copie `client/.env.example` para `client/.env` e ajuste conforme o ambiente:
+Copy `client/.env.example` to `client/.env` and adjust it to your environment:
 
-| Variável | Padrão | Descrição |
+| Variable | Default | Description |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8001` | URL base da API do back-end |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8001` | Base URL of the back-end API |
 
-Em produção (Vercel), essa variável aponta para a API hospedada no Render (`https://redanubo-api.onrender.com`).
+In production (Vercel), this variable points to the API hosted on Render (`https://redanubo-api.onrender.com`).
 
-### 📦 Instalação de Dependências
+### 📦 Installing Dependencies
 
 **Front-end:**
 
@@ -312,38 +312,38 @@ source venv/bin/activate        # Windows: venv\Scripts\activate
 
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python -m pip install -r requirements-dev.txt   # ferramentas de desenvolvimento (Ruff, pytest)
+python -m pip install -r requirements-dev.txt   # development tools (Ruff, pytest)
 ```
 
-> Para rodar a camada de RAG com embeddings locais (`RAG_EMBEDDING_PROVIDER=bge-m3`), instale também `requirements-rag.txt`. Com o provedor padrão (`gemini`), essa etapa é dispensável e evita instalar `sentence-transformers`/`torch` (~2GB).
+> To run the RAG layer with local embeddings (`RAG_EMBEDDING_PROVIDER=bge-m3`), also install `requirements-rag.txt`. With the default provider (`gemini`), this step is not needed and avoids installing `sentence-transformers`/`torch` (~2GB).
 
-### 💾 Banco de Dados, Fila e Busca Vetorial
+### 💾 Database, Queue and Vector Search
 
-O `server/docker-compose.yml` sobe os três serviços de infraestrutura usados em desenvolvimento local:
+`server/docker-compose.yml` starts the three infrastructure services used in local development:
 
 ```bash
 cd server
 docker compose up -d
 ```
 
-| Serviço | Container | Porta(s) | Uso |
+| Service | Container | Port(s) | Purpose |
 | --- | --- | --- | --- |
-| PostgreSQL | `postgres-reda-nubo` | `5434` (host) → `5432` | Banco de dados principal |
-| RabbitMQ | `rabbitmq-reda-nubo` | `5673` (AMQP) e `15673` (painel web) | Fila de correções assíncronas |
-| Qdrant | `qdrant-reda-nubo` | `6333` (HTTP) e `6334` (gRPC) | Banco vetorial da RAG (opcional) |
+| PostgreSQL | `postgres-reda-nubo` | `5434` (host) → `5432` | Main database |
+| RabbitMQ | `rabbitmq-reda-nubo` | `5673` (AMQP) and `15673` (web dashboard) | Asynchronous grading queue |
+| Qdrant | `qdrant-reda-nubo` | `6333` (HTTP) and `6334` (gRPC) | RAG vector database (optional) |
 
-O painel de gerenciamento do RabbitMQ fica disponível em [http://localhost:15673](http://localhost:15673) (usuário/senha padrão: `guest`/`guest`).
+The RabbitMQ management dashboard is available at [http://localhost:15673](http://localhost:15673) (default user and password: `guest`/`guest`).
 
-Com os containers no ar, rode as migrações e, opcionalmente, popule o banco com dados de exemplo:
+With the containers running, apply the migrations and, optionally, seed the database with sample data:
 
 ```bash
 alembic upgrade head
-python seed.py   # idempotente: pode ser executado quantas vezes quiser
+python seed.py   # idempotent: can be run as many times as you like
 ```
 
-### ⚡ Como Executar a Aplicação
+### ⚡ Running the Application
 
-> **Atenção:** o worker de correções também é iniciado automaticamente em uma thread interna quando a API sobe (`app/main.py`), então rodar apenas o Terminal 1 já é suficiente para testar o fluxo completo localmente. Ainda assim, para espelhar fielmente a topologia de produção, onde API e worker são processos/serviços independentes, recomenda-se rodar o worker também em um terminal separado (Terminal 2).
+> **Note:** the grading worker is also started automatically in an internal thread when the API starts (`app/main.py`), so running only Terminal 1 is enough to test the full flow locally. Still, to mirror the production topology, where the API and the worker are independent processes and services, running the worker in a separate terminal (Terminal 2) is recommended.
 
 **Terminal 1: back-end (FastAPI)**
 
@@ -352,9 +352,9 @@ cd server
 uvicorn app.main:app --reload --port 8001
 ```
 
-A API fica disponível em [http://localhost:8001](http://localhost:8001), com documentação interativa em [http://localhost:8001/docs](http://localhost:8001/docs).
+The API is available at [http://localhost:8001](http://localhost:8001), with interactive documentation at [http://localhost:8001/docs](http://localhost:8001/docs).
 
-**Terminal 2: worker de correções (opcional, recomendado)**
+**Terminal 2: grading worker (optional, recommended)**
 
 ```bash
 cd server
@@ -368,99 +368,99 @@ cd client
 npm run dev
 ```
 
-O front-end fica disponível em [http://localhost:3000](http://localhost:3000).
+The front-end is available at [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## 🚀 Deploy
+## 🚀 Deployment
 
-A aplicação está publicada em produção usando exclusivamente **ferramentas gratuitas**, escolhidas para viabilizar os primeiros testes da plataforma durante o desenvolvimento acadêmico. Posteriormente, a equipe da **Nubo Educação** pretende integrar o RedaNubo diretamente à infraestrutura já existente da própria plataforma da ONG.
+The application runs in production exclusively on **free tools**, chosen to make the first tests of the platform possible during its academic development. Later on, the **Nubo Educação** team plans to integrate RedaNubo directly into the NGO's existing platform infrastructure.
 
-| Camada | Provedor | Detalhes |
+| Layer | Provider | Details |
 | --- | --- | --- |
-| **Front-end** | [Vercel](https://vercel.com) | Deploy automático a cada push na branch `main`, com cabeçalhos de segurança e regras de cache/redirect definidos em `client/vercel.json`. |
-| **API e Worker** | [Render](https://render.com) | Dois serviços definidos em `server/render.yaml`, compartilhando o mesmo código-fonte: `redanubo-api` (plano free, roda `uvicorn`) e `redanubo-worker` (plano starter, roda `python -m app.worker` consumindo a fila de correções). |
-| **Banco de dados** | [NeonDB](https://neon.tech) | PostgreSQL gerenciado, plano gratuito. |
-| **Fila de mensageria** | [CloudAMQP](https://www.cloudamqp.com) | RabbitMQ gerenciado, plano gratuito "Little Lemur". |
-| **Busca vetorial (RAG)** | [Qdrant Cloud](https://cloud.qdrant.io) | Plano gratuito, usado para a calibragem opcional dos agentes. |
-| **E-mail transacional** | [Brevo](https://www.brevo.com) | Usado em produção no lugar do SMTP, pois o plano gratuito do Render bloqueia a porta SMTP tradicional. |
+| **Front-end** | [Vercel](https://vercel.com) | Automatic deployment on every push to the `main` branch, with security headers and cache/redirect rules defined in `client/vercel.json`. |
+| **API and worker** | [Render](https://render.com) | Two services defined in `server/render.yaml`, sharing the same source code: `redanubo-api` (free plan, runs `uvicorn`) and `redanubo-worker` (starter plan, runs `python -m app.worker` consuming the grading queue). |
+| **Database** | [NeonDB](https://neon.tech) | Managed PostgreSQL, free plan. |
+| **Message queue** | [CloudAMQP](https://www.cloudamqp.com) | Managed RabbitMQ, free "Little Lemur" plan. |
+| **Vector search (RAG)** | [Qdrant Cloud](https://cloud.qdrant.io) | Free plan, used for the optional calibration of the agents. |
+| **Transactional email** | [Brevo](https://www.brevo.com) | Used in production instead of SMTP, because Render's free plan blocks the standard SMTP port. |
 
-Todas as credenciais de produção são configuradas diretamente no painel do Render. O arquivo `render.yaml` apenas declara quais variáveis existem (`sync: false` indica que o valor é preenchido manualmente, nunca commitado no repositório).
+All production credentials are set directly in the Render dashboard. The `render.yaml` file only declares which variables exist (`sync: false` means the value is filled in manually and never committed to the repository).
 
-Como o plano gratuito do Render "adormece" a API após um período de inatividade, um workflow do **GitHub Actions** (`.github/workflows/keep-alive.yml`) faz um ping em `/health` a cada 5 minutos para manter o serviço ativo.
+Because Render's free plan puts the API to "sleep" after a period of inactivity, a **GitHub Actions** workflow (`.github/workflows/keep-alive.yml`) pings `/health` every 5 minutes to keep the service awake.
 
 ---
 
-## 📂 Estrutura de Pastas
+## 📂 Project Structure
 
 ```
 .
 ├── .github/
 │   └── workflows/
-│       └── keep-alive.yml        # Ping periódico para manter a API do Render ativa
-├── CONTRIBUTING.md                # Guia de contribuição (branches, commits, pull requests)
-├── LICENSE.md                     # Licença MIT do código-fonte
-├── docs/                          # Diagramas de modelagem e licença CC BY 4.0 da documentação
+│       └── keep-alive.yml        # Periodic ping that keeps the Render API awake
+├── CONTRIBUTING.md                # Contribution guide (branching, commits, pull requests)
+├── LICENSE.md                     # MIT license for the source code
+├── docs/                          # Modeling diagrams and the CC BY 4.0 license for the documentation
 │
 ├── client/                        # Front-end (Next.js)
 │   ├── .env.example
-│   ├── vercel.json                # Configuração de deploy na Vercel (headers, cache, redirects)
+│   ├── vercel.json                # Vercel deployment settings (headers, cache, redirects)
 │   ├── package.json
 │   └── src/
 │       ├── app/
-│       │   ├── (public)/          # login, cadastro, magic-link
-│       │   └── (private)/         # aluno, professor, funcionario, ex-aluno
-│       ├── components/            # Componentes reutilizáveis (NomeComponente/index.tsx)
-│       ├── config/                # Navegação e mapeamento de roles por perfil de usuário
-│       ├── hooks/                 # Hooks customizados
-│       ├── lib/                   # Instância do Axios + serviços de integração com a API
-│       ├── providers/             # Contexto de autenticação
-│       ├── types/                 # Tipos TypeScript compartilhados
-│       └── utils/                 # Funções utilitárias
+│       │   ├── (public)/          # login, cadastro (sign-up), magic-link
+│       │   └── (private)/         # aluno (student), professor (teacher), funcionario (staff), ex-aluno (alumni)
+│       ├── components/            # Reusable components (ComponentName/index.tsx)
+│       ├── config/                # Navigation and role mapping per user profile
+│       ├── hooks/                 # Custom hooks
+│       ├── lib/                   # Axios instance + API integration services
+│       ├── providers/             # Authentication context
+│       ├── types/                 # Shared TypeScript types
+│       └── utils/                 # Utility functions
 │
 └── server/                        # Back-end (FastAPI)
     ├── .env.example
-    ├── render.yaml                 # Configuração de deploy no Render (API + Worker)
-    ├── docker-compose.yml          # PostgreSQL + RabbitMQ + Qdrant (ambiente local)
+    ├── render.yaml                 # Render deployment settings (API + worker)
+    ├── docker-compose.yml          # PostgreSQL + RabbitMQ + Qdrant (local environment)
     ├── requirements.txt / requirements-dev.txt / requirements-rag.txt
-    ├── seed.py                     # Popula o banco com dados de exemplo (idempotente)
-    ├── alembic/                    # Migrações do banco de dados
-    ├── scripts/                    # Utilitários de manutenção (ingestão RAG, benchmark de correção, sync de prompts)
+    ├── seed.py                     # Seeds the database with sample data (idempotent)
+    ├── alembic/                    # Database migrations
+    ├── scripts/                    # Maintenance utilities (RAG ingestion, grading benchmark, prompt sync)
     └── app/
-        ├── main.py                 # Entrada da API (inicia também o worker em background)
-        ├── worker.py                # Consumer da fila RabbitMQ (processo standalone)
-        ├── api/routes/              # Endpoints HTTP por domínio
-        ├── services/                # Regras de negócio e orquestração dos casos de uso
-        ├── repositories/            # Acesso a dados via SQLAlchemy
-        ├── schemas/                 # Contratos de request/response (Pydantic)
-        ├── models/                  # Entidades do banco de dados
+        ├── main.py                 # API entry point (also starts the background worker)
+        ├── worker.py                # RabbitMQ queue consumer (standalone process)
+        ├── api/routes/              # HTTP endpoints per domain
+        ├── services/                # Business rules and use case orchestration
+        ├── repositories/            # Data access through SQLAlchemy
+        ├── schemas/                 # Request and response contracts (Pydantic)
+        ├── models/                  # Database entities
         ├── adapters/
-        │   ├── competency/          # Agentes C1 a C5 + agente auditor C6
-        │   ├── correction/          # Integração com o Gemini (correção geral)
-        │   ├── transcription/       # Integração com o Gemini Vision
-        │   └── mock/                # Dados mockados de fallback
+        │   ├── competency/          # Agents C1 to C5 + auditor agent C6
+        │   ├── correction/          # Gemini integration (general grading)
+        │   ├── transcription/       # Gemini Vision integration
+        │   └── mock/                # Mock fallback data
         ├── rag/
-        │   ├── embeddings/          # Implementações de EmbeddingProvider
-        │   └── vectorstores/        # Implementações de VectorStore (Qdrant)
-        ├── core/                    # Configurações, JWT, e-mail e conexão com RabbitMQ
-        ├── handlers/ / exceptions/  # Tratamento centralizado de erros
-        ├── db/                      # Sessão e registro de modelos SQLAlchemy
-        ├── templates/email/         # Templates de e-mail em Handlebars
-        └── utils/                   # Funções utilitárias
+        │   ├── embeddings/          # EmbeddingProvider implementations
+        │   └── vectorstores/        # VectorStore implementations (Qdrant)
+        ├── core/                    # Settings, JWT, email and the RabbitMQ connection
+        ├── handlers/ / exceptions/  # Centralized error handling
+        ├── db/                      # SQLAlchemy session and model registry
+        ├── templates/email/         # Handlebars email templates
+        └── utils/                   # Utility functions
 ```
 
 ---
 
-## 🧪 Qualidade de Código
+## 🧪 Code Quality
 
-- **Back-end:** o padrão de formatação e lint é garantido pelo **Ruff**, configurado em `server/pyproject.toml` (line length 88, regras `E`, `F`, `I`, `B`, `UP`, aspas simples). Para formatar e corrigir tudo:
+- **Back-end:** formatting and linting are enforced by **Ruff**, configured in `server/pyproject.toml` (line length 88, rules `E`, `F`, `I`, `B`, `UP`, single quotes). To format and fix everything:
   ```bash
   cd server
   ./venv/bin/ruff format .
   ./venv/bin/ruff check . --fix
   ```
-  As dependências de desenvolvimento (`requirements-dev.txt`) também incluem `pytest` e `pytest-mock`, disponíveis para a criação de testes automatizados da API.
-- **Front-end:** o padrão de código é garantido por **ESLint** e **Prettier** (com `prettier-plugin-tailwindcss`, que ordena classes Tailwind automaticamente):
+  The development dependencies (`requirements-dev.txt`) also include `pytest` and `pytest-mock`, available for writing automated API tests.
+- **Front-end:** code standards are enforced by **ESLint** and **Prettier** (with `prettier-plugin-tailwindcss`, which sorts Tailwind classes automatically):
   ```bash
   cd client
   npm run lint
@@ -469,33 +469,33 @@ Como o plano gratuito do Render "adormece" a API após um período de inatividad
 
 ---
 
-## 🔗 Documentações e Referências
+## 🔗 Documentation and References
 
-- **Framework/Biblioteca (Front-end):** [Documentação Oficial do Next.js](https://nextjs.org/docs) e [React](https://react.dev/reference/react)
-- **Estilização:** [Tailwind CSS](https://tailwindcss.com/docs) e [shadcn/ui](https://ui.shadcn.com/)
-- **Framework (Back-end):** [Documentação Oficial do FastAPI](https://fastapi.tiangolo.com/)
-- **ORM e migrações:** [SQLAlchemy](https://docs.sqlalchemy.org/) e [Alembic](https://alembic.sqlalchemy.org/)
-- **Mensageria:** [RabbitMQ](https://www.rabbitmq.com/docs)
-- **Busca vetorial:** [Qdrant](https://qdrant.tech/documentation/)
-- **IA:** [Google Gemini API](https://ai.google.dev/gemini-api/docs)
-- **Deploy:** [Vercel](https://vercel.com/docs), [Render](https://render.com/docs), [NeonDB](https://neon.tech/docs), [CloudAMQP](https://www.cloudamqp.com/docs/index.html)
-- **Guia de Estilo:** [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
+- **Front-end framework and library:** [Next.js documentation](https://nextjs.org/docs) and [React](https://react.dev/reference/react)
+- **Styling:** [Tailwind CSS](https://tailwindcss.com/docs) and [shadcn/ui](https://ui.shadcn.com/)
+- **Back-end framework:** [FastAPI documentation](https://fastapi.tiangolo.com/)
+- **ORM and migrations:** [SQLAlchemy](https://docs.sqlalchemy.org/) and [Alembic](https://alembic.sqlalchemy.org/)
+- **Messaging:** [RabbitMQ](https://www.rabbitmq.com/docs)
+- **Vector search:** [Qdrant](https://qdrant.tech/documentation/)
+- **AI:** [Google Gemini API](https://ai.google.dev/gemini-api/docs)
+- **Deployment:** [Vercel](https://vercel.com/docs), [Render](https://render.com/docs), [NeonDB](https://neon.tech/docs), [CloudAMQP](https://www.cloudamqp.com/docs/index.html)
+- **Style guide:** [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and the [contribution guide](./CONTRIBUTING.md)
 
 ---
 
-## 👥 Autores
+## 👥 Authors
 
-### Autor
+### Author
 
-| 👤 Nome | 🖼️ Foto | :octocat: GitHub | 💼 LinkedIn | 📤 Gmail |
+| 👤 Name | 🖼️ Photo | :octocat: GitHub | 💼 LinkedIn | 📤 Gmail |
 | ------- | -------- | ---------------- | ----------- | -------- |
 | Artur Bomtempo Colen | <div align="center"><img src="https://avatars.githubusercontent.com/u/96635074?v=4" width="70" alt="Artur Bomtempo Colen"></div> | <div align="center"><a href="https://github.com/arturbomtempo-dev"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/github.png" width="50" alt="GitHub"></a></div> | <div align="center"><a href="https://www.linkedin.com/in/artur-bomtempo/"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/linkedin.png" width="50" alt="LinkedIn"></a></div> | <div align="center"><a href="mailto:arturbcolen@gmail.com"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/gmail.png" width="60" alt="Gmail"></a></div> |
 
-### Colaboradores
+### Collaborators
 
-O RedaNubo foi construído como um projeto em equipe. Estes são os estudantes que o desenvolveram junto com o autor.
+RedaNubo was built as a team project. These are the students who developed it together with the author.
 
-| 👤 Nome | 🖼️ Foto | :octocat: GitHub |
+| 👤 Name | 🖼️ Photo | :octocat: GitHub |
 | ------- | -------- | ---------------- |
 | Eduarda Vieira Gonçalves | <div align="center"><img src="https://avatars.githubusercontent.com/u/159597766?v=4" width="70" alt="Eduarda Vieira Gonçalves"></div> | <div align="center"><a href="https://github.com/eduardavieira-dev"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/github.png" width="50" alt="GitHub"></a></div> |
 | Eric Gregório Leal | <div align="center"><img src="https://avatars.githubusercontent.com/u/181984841?v=4" width="70" alt="Eric Gregório Leal"></div> | <div align="center"><a href="https://github.com/Eric-Leal"><img src="https://arturbomtempo-dev.github.io/arturbomtempo-cdn/assets/icons/github.png" width="50" alt="GitHub"></a></div> |
@@ -504,30 +504,30 @@ O RedaNubo foi construído como um projeto em equipe. Estes são os estudantes q
 
 ---
 
-## 🤝 Contribuição
+## 🤝 Contributing
 
-Contribuições são bem-vindas. Em resumo:
+Contributions are welcome. The short version:
 
-1. Faça um fork do projeto.
-2. Crie uma branch para a sua alteração (`git checkout -b feat/minha-feature`).
-3. Faça commit das alterações seguindo o [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (`git commit -m 'feat: add my feature'`).
-4. Envie a branch (`git push origin feat/minha-feature`).
-5. Abra um **Pull Request**.
+1. Fork the project.
+2. Create a branch for your change (`git checkout -b feat/my-feature`).
+3. Commit your changes using [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (`git commit -m 'feat: add my feature'`).
+4. Push the branch (`git push origin feat/my-feature`).
+5. Open a **Pull Request**.
 
-Antes de abri-lo, rode `ruff format` e `ruff check` no `server` e `lint` e `format` no `client`. A nomenclatura de branches, as regras de commit e o processo de revisão estão descritos no [`CONTRIBUTING.md`](./CONTRIBUTING.md).
-
----
-
-## 🙏 Agradecimentos
-
-O RedaNubo começou como um projeto em equipe da disciplina Trabalho Interdisciplinar IV, do curso de Engenharia de Software da PUC Minas, desenvolvido em parceria com a [Nubo Educação](https://nuboeducacao.org.br/), que abriu as portas de sua operação real para que o projeto nascesse com propósito e impacto na vida de milhares de alunos. Este repositório não existiria sem as pessoas envolvidas:
-
-- **A equipe:** os [colaboradores](#colaboradores) que projetaram, desenvolveram e testaram o projeto junto com o autor.
-- [**Engenharia de Software da PUC Minas**](https://www.pucminas.br/): pela estrutura acadêmica, pelo formato de projeto interdisciplinar e pelo incentivo às boas práticas de engenharia.
-- **Comunidades de código aberto:** os mantenedores de Next.js, FastAPI, SQLAlchemy, RabbitMQ, Qdrant e das muitas bibliotecas que tornam possível um projeto como este em planos gratuitos.
+Before opening it, run `ruff format` and `ruff check` in `server` and `lint` and `format` in `client`. Branch naming, commit rules and the review process are described in [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 ---
 
-## 📄 Licença
+## 🙏 Acknowledgements
 
-O código-fonte é distribuído sob a **[Licença MIT](./LICENSE.md)**. A documentação, os diagramas e as imagens em [`docs`](./docs) são licenciados sob a **[CC BY 4.0](./docs/LICENSE.md)**.
+RedaNubo started as a team project of the Software Engineering course at PUC Minas, built in partnership with [Nubo Educação](https://nuboeducacao.org.br/), which opened the doors of its real operation so the project could be born with purpose and an impact on the lives of thousands of students. This repository would not exist without the people involved:
+
+- **The team:** the [collaborators](#collaborators) who designed, built and tested the project together with the author.
+- [**Software Engineering at PUC Minas**](https://www.pucminas.br/): for the academic structure, the interdisciplinary project format and the emphasis on sound engineering practices.
+- **Open source communities:** the maintainers of Next.js, FastAPI, SQLAlchemy, RabbitMQ, Qdrant and the many libraries that make a project like this possible on free tiers.
+
+---
+
+## 📄 License
+
+The source code is distributed under the **[MIT License](./LICENSE.md)**. The documentation, diagrams and images in [`docs`](./docs) are licensed under **[CC BY 4.0](./docs/LICENSE.md)**.

@@ -78,3 +78,7 @@ logs/
 .vscode/launch.json
 *.bak
 scripts/results.xlsx
+
+scripts/input_essays/
+scripts/input_examples/
+scripts/input_references/

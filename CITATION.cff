@@ -1,0 +1,50 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it using the metadata from this file.
+type: software
+title: "RedaNubo: Automated Grading of ENEM Essays with AI Agents"
+abstract: >-
+  RedaNubo is a web platform for the automated grading of ENEM essays (Brazil's national high
+  school exam). It uses six Artificial Intelligence agents, five competency agents and one auditor
+  agent, to evaluate argumentative essays the same way the exam's official human graders do. The
+  platform covers the whole essay cycle: uploading a photo of the handwritten essay, AI
+  transcription, review by the student, asynchronous grading through a queue, controlled release
+  of the results by teachers and staff, and performance tracking over time. It was built in
+  partnership with the NGO Nubo Educação, with a Next.js front-end and a FastAPI REST API on top of
+  PostgreSQL, RabbitMQ and Qdrant, and grading done by Google Gemini.
+authors:
+  - given-names: Artur
+    family-names: Bomtempo Colen
+    affiliation: Pontifícia Universidade Católica de Minas Gerais
+  - given-names: Eduarda
+    family-names: Vieira Gonçalves
+    affiliation: Pontifícia Universidade Católica de Minas Gerais
+  - given-names: Eric
+    family-names: Gregório Leal
+    affiliation: Pontifícia Universidade Católica de Minas Gerais
+  - given-names: Giuliano
+    family-names: Libanio Beghini Percope
+    affiliation: Pontifícia Universidade Católica de Minas Gerais
+  - given-names: Laura
+    family-names: Campos Pontara Lopes
+    affiliation: Pontifícia Universidade Católica de Minas Gerais
+  - given-names: Lucila
+    family-names: Ishitani
+    affiliation: Pontifícia Universidade Católica de Minas Gerais
+  - given-names: Soraia
+    family-names: Lúcia da Silva
+    affiliation: Pontifícia Universidade Católica de Minas Gerais
+keywords:
+  - education
+  - ENEM
+  - essay grading
+  - artificial intelligence
+  - AI agents
+  - data analysis
+  - dashboard
+  - social impact
+  - public schools
+  - college entrance exam preparation
+repository-code: https://github.com/arturbomtempo-dev/redanubo
+license: MIT
+version: 1.0.0
+date-released: 2026-07-02
